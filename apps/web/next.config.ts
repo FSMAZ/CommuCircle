@@ -4,6 +4,7 @@ const apiTarget =
   process.env.API_PROXY_TARGET ?? "http://localhost:3001";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   transpilePackages: ["@commucircle/ui"],
   async rewrites() {
     return [

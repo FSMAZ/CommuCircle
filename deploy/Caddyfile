@@ -1,0 +1,29 @@
+{
+	email {$ACME_EMAIL}
+}
+
+commucircle.com, www.commucircle.com {
+	encode gzip zstd
+
+	@uploads path /uploads/*
+	handle @uploads {
+		reverse_proxy api:3001
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+admin.commucircle.com {
+	encode gzip zstd
+
+	@uploads path /uploads/*
+	handle @uploads {
+		reverse_proxy api:3001
+	}
+
+	handle {
+		reverse_proxy admin:3002
+	}
+}

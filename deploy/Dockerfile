@@ -1,0 +1,76 @@
+# syntax=docker/dockerfile:1
+
+FROM node:22-bookworm-slim AS base
+WORKDIR /app
+RUN apt-get update -y && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+
+FROM base AS deps
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/web/package.json apps/web/
+COPY apps/admin/package.json apps/admin/
+COPY apps/mobile/package.json apps/mobile/
+COPY packages/ui/package.json packages/ui/
+COPY packages/domain/package.json packages/domain/
+COPY packages/api-client/package.json packages/api-client/
+COPY packages/config/package.json packages/config/
+COPY services/api/package.json services/api/
+RUN pnpm install --frozen-lockfile
+
+FROM deps AS api-build
+COPY services/api services/api
+WORKDIR /app/services/api
+RUN pnpm exec prisma generate && pnpm run build
+
+FROM base AS api
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=deps /app/node_modules /app/node_modules
+COPY --from=deps /app/services/api/node_modules /app/services/api/node_modules
+COPY --from=api-build /app/services/api/dist /app/services/api/dist
+COPY --from=api-build /app/services/api/prisma /app/services/api/prisma
+COPY --from=api-build /app/services/api/package.json /app/services/api/package.json
+COPY deploy/api-entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh && mkdir -p /app/services/api/uploads
+WORKDIR /app/services/api
+EXPOSE 3001
+ENTRYPOINT ["/entrypoint.sh"]
+
+FROM deps AS web-build
+COPY packages packages
+COPY apps/web apps/web
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV API_PROXY_TARGET=http://api:3001
+WORKDIR /app
+RUN pnpm --filter web build
+
+FROM node:22-bookworm-slim AS web
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+COPY --from=web-build /app/apps/web/public ./public
+COPY --from=web-build /app/apps/web/.next/standalone ./
+COPY --from=web-build /app/apps/web/.next/static ./apps/web/.next/static
+EXPOSE 3000
+CMD ["node", "apps/web/server.js"]
+
+FROM deps AS admin-build
+COPY apps/admin apps/admin
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV API_PROXY_TARGET=http://api:3001
+WORKDIR /app
+RUN pnpm --filter admin build
+
+FROM node:22-bookworm-slim AS admin
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3002
+ENV HOSTNAME=0.0.0.0
+COPY --from=admin-build /app/apps/admin/.next/standalone ./
+COPY --from=admin-build /app/apps/admin/.next/static ./apps/admin/.next/static
+EXPOSE 3002
+CMD ["node", "apps/admin/server.js"]
