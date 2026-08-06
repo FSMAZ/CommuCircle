@@ -44,6 +44,10 @@ services:
       SMTP_FROM: ${SMTP_FROM:-CommuCircle <noreply@commucircle.com>}
     volumes:
       - cc_uploads:/app/services/api/uploads
+    # Host nginx proxies only web/admin; API stays on docker network.
+    # Optional localhost bind for debugging:
+    ports:
+      - "127.0.0.1:3011:3001"
     networks:
       - cc
 
@@ -52,14 +56,14 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile
       target: web
-      args:
-        API_PROXY_TARGET: http://api:3001
     restart: unless-stopped
     depends_on:
       - api
     environment:
       API_PROXY_TARGET: http://api:3001
       NEXT_PUBLIC_API_BASE_URL: ""
+    ports:
+      - "127.0.0.1:3010:3000"
     networks:
       - cc
 
@@ -74,31 +78,14 @@ services:
     environment:
       API_PROXY_TARGET: http://api:3001
       NEXT_PUBLIC_API_BASE_URL: ""
-    networks:
-      - cc
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - cc_caddy_data:/data
-      - cc_caddy_config:/config
-    depends_on:
-      - web
-      - admin
-      - api
+      - "127.0.0.1:3012:3002"
     networks:
       - cc
 
 volumes:
   cc_pg_data:
   cc_uploads:
-  cc_caddy_data:
-  cc_caddy_config:
 
 networks:
   cc:
