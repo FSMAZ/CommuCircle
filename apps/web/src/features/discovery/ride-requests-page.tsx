@@ -1,0 +1,405 @@
+"use client";
+
+import { Button } from "@commucircle/ui";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, Phone } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { routes } from "@/constants/routes";
+import { AuthGate } from "@/features/auth/auth-gate";
+import { getMe } from "@/features/auth/api";
+import { ChatPanel } from "@/features/discovery/chat-panel";
+import {
+  cancelRideRequest,
+  getRideRequest,
+  listRideRequests,
+} from "@/features/discovery/discovery-api";
+import type { RideRequest } from "@/features/discovery/types";
+import { mediaUrl } from "@/lib/media-url";
+import { apiRequest, ApiError } from "@/services/api/client";
+
+function statusLabel(status: RideRequest["status"]) {
+  switch (status) {
+    case "pending":
+      return "Waiting for a reply";
+    case "accepted":
+      return "Seat confirmed";
+    case "declined":
+      return "Declined";
+    case "cancelled":
+      return "Cancelled";
+  }
+}
+
+function RiderGate({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [ok, setOk] = useState(false);
+
+  useEffect(() => {
+    void getMe()
+      .then((me) => {
+        if (me.hasVehicle !== false || !me.riderSetupCompleted) {
+          router.replace(
+            me.hasVehicle === true
+              ? routes.driverDashboard
+              : routes.onboardingReady,
+          );
+          return;
+        }
+        setOk(true);
+      })
+      .catch(() => router.replace(routes.signIn));
+  }, [router]);
+
+  if (!ok) {
+    return (
+      <div className="flex min-h-svh items-center justify-center">
+        <p className="text-[15px] text-[var(--color-fg-muted)]">Just a moment…</p>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+function RequestsList() {
+  const reduce = useReducedMotion();
+  const [items, setItems] = useState<RideRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void listRideRequests()
+      .then((data) => setItems(data.items))
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : "Couldn’t load."),
+      )
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="mx-auto min-h-svh w-full max-w-lg px-5 pb-16 pt-6">
+      <div className="flex items-center gap-2">
+        <Link
+          href={routes.riderDashboard}
+          className="flex size-10 items-center justify-center rounded-full text-[var(--color-fg)] hover:bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]"
+          aria-label="Back"
+        >
+          <ArrowLeft className="size-5" />
+        </Link>
+        <h1 className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+          Your requests
+        </h1>
+      </div>
+
+      {loading ? (
+        <p className="mt-10 text-[15px] text-[var(--color-fg-muted)]">Loading…</p>
+      ) : null}
+      {error ? (
+        <p className="mt-6 text-[13px] text-[var(--color-danger)]">{error}</p>
+      ) : null}
+
+      {!loading && items.length === 0 ? (
+        <div className="mt-10 rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-6">
+          <p className="font-[family-name:var(--font-display)] text-[1.1rem] font-semibold text-[var(--color-fg)]">
+            No requests yet
+          </p>
+          <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
+            Find a nearby pickup and request a seat in one tap.
+          </p>
+          <Button asChild size="lg" className="mt-5 w-full">
+            <Link href={routes.suggestedRides}>Find pickups</Link>
+          </Button>
+        </div>
+      ) : null}
+
+      <div className="mt-8 flex flex-col gap-3">
+        {items.map((req, index) => (
+          <motion.div
+            key={req.id}
+            initial={reduce ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reduce ? 0 : index * 0.04 }}
+          >
+            <Link
+              href={routes.rideRequest(req.id)}
+              className="block rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[15px] font-semibold text-[var(--color-fg)]">
+                    {req.driver.displayName}
+                  </p>
+                  <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
+                    {req.stop.address.split(",")[0]} · {req.walkMinutes} min walk
+                  </p>
+                </div>
+                <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-brand)]">
+                  {statusLabel(req.status)}
+                </span>
+              </div>
+            </Link>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RequestDetail({ id }: { id: string }) {
+  const router = useRouter();
+  const [req, setReq] = useState<RideRequest | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [reportMsg, setReportMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    void getRideRequest(id)
+      .then(setReq)
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : "Not found."),
+      );
+  }, [id]);
+
+  async function onCancel() {
+    if (!req) return;
+    setBusy(true);
+    try {
+      const next = await cancelRideRequest(req.id);
+      setReq(next);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn’t cancel.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onReport() {
+    if (!req?.driver.accountId) return;
+    setBusy(true);
+    setReportMsg(null);
+    try {
+      const res = await apiRequest<{ message: string }>("/v1/me/reports", {
+        method: "POST",
+        body: {
+          targetAccountId: req.driver.accountId,
+          note: `Reported from seat request ${req.id}`,
+        },
+      });
+      setReportMsg(res.message);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn’t report.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!req && !error) {
+    return (
+      <div className="flex min-h-svh items-center justify-center">
+        <p className="text-[15px] text-[var(--color-fg-muted)]">Loading…</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto min-h-svh w-full max-w-lg px-5 pb-16 pt-6">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Back"
+          onClick={() => router.push(routes.rideRequests)}
+          className="flex size-10 items-center justify-center rounded-full text-[var(--color-fg)] hover:bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]"
+        >
+          <ArrowLeft className="size-5" />
+        </button>
+        <h1 className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+          Request status
+        </h1>
+      </div>
+
+      {error ? (
+        <p className="mt-6 text-[13px] text-[var(--color-danger)]">{error}</p>
+      ) : null}
+
+      {req ? (
+        <div className="mt-8 rounded-[24px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-6">
+          <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--color-brand)]">
+            {statusLabel(req.status)}
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            {mediaUrl(req.driver.avatarUrl) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={mediaUrl(req.driver.avatarUrl)!}
+                alt=""
+                className="size-14 rounded-full object-cover"
+              />
+            ) : null}
+            <div>
+              <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold text-[var(--color-fg)]">
+                {req.driver.displayName}
+              </p>
+              <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
+                {req.driver.vehicle || "Shared vehicle"}
+              </p>
+            </div>
+          </div>
+
+          {(req.driver.photos ?? []).length ? (
+            <div className="mt-4 flex gap-2 overflow-x-auto">
+              {req.driver.photos!.slice(0, 4).map((p) => {
+                const src = mediaUrl(p);
+                if (!src) return null;
+                return (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={p}
+                    src={src}
+                    alt=""
+                    className="size-16 shrink-0 rounded-[12px] object-cover"
+                  />
+                );
+              })}
+            </div>
+          ) : null}
+
+            <div className="mt-6 flex flex-col gap-3 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] pt-5 text-[14px]">
+            <div className="flex justify-between gap-4">
+              <span className="text-[var(--color-fg-muted)]">Price</span>
+              <span className="max-w-[60%] text-right text-[13px] font-medium text-[var(--color-fg)]">
+                Agree in chat with the driver
+              </span>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-[var(--color-fg-muted)]">Pickup</span>
+              <span className="max-w-[60%] text-right font-medium text-[var(--color-fg)]">
+                {req.stop.address}
+              </span>
+            </div>
+            <div className="flex justify-between gap-4">
+              <span className="text-[var(--color-fg-muted)]">Walk</span>
+              <span className="font-medium text-[var(--color-fg)]">
+                {req.walkMinutes} min · {req.walkMeters} m
+              </span>
+            </div>
+            {req.stop.arrivalTime ? (
+              <div className="flex justify-between gap-4">
+                <span className="text-[var(--color-fg-muted)]">ETA</span>
+                <span className="font-medium text-[var(--color-fg)]">
+                  {req.stop.arrivalTime}
+                </span>
+              </div>
+            ) : null}
+            <div className="flex justify-between gap-4">
+              <span className="text-[var(--color-fg-muted)]">Route</span>
+              <span className="max-w-[60%] text-right font-medium text-[var(--color-fg)]">
+                {req.route.from.split(",")[0]} → {req.route.to.split(",")[0]}
+              </span>
+            </div>
+          </div>
+
+          <p className="mt-6 text-[13px] leading-relaxed text-[var(--color-fg-muted)]">
+            {req.status === "pending"
+              ? "Waiting for them to accept. Phone unlocks after they confirm your seat."
+              : req.status === "accepted"
+                ? "Seat confirmed. Call or chat to coordinate pickup."
+                : "This request is closed. You can find another pickup anytime."}
+          </p>
+
+          <ChatPanel
+            rideRequestId={req.id}
+            enabled={req.status === "accepted"}
+          />
+
+          <div className="mt-6 flex flex-col gap-3">
+            {req.status === "accepted" && req.driver.contactPhone ? (
+              <>
+                <Button asChild size="lg" className="w-full">
+                  <a href={`tel:${req.driver.contactPhone}`}>
+                    <Phone className="mr-2 size-4" />
+                    Call {req.driver.displayName.split(" ")[0]}
+                  </a>
+                </Button>
+                <Button asChild variant="ghost" size="lg" className="w-full">
+                  <a
+                    href={`https://wa.me/${req.driver.contactPhone.replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                </Button>
+              </>
+            ) : null}
+            {req.status === "accepted" && !req.driver.contactPhone ? (
+              <p className="rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-3 py-2 text-[13px] text-[var(--color-fg-muted)]">
+                Seat is confirmed, but their phone isn’t on file yet. Ask them to
+                add it in setup — chat still works above.
+              </p>
+            ) : null}
+            {req.status === "pending" ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="lg"
+                className="w-full"
+                disabled={busy}
+                onClick={() => void onCancel()}
+              >
+                {busy ? "Cancelling…" : "Cancel request"}
+              </Button>
+            ) : null}
+            {req.driver.accountId ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="lg"
+                className="w-full"
+                disabled={busy}
+                onClick={() => void onReport()}
+              >
+                Report this member
+              </Button>
+            ) : null}
+            {reportMsg ? (
+              <p className="text-center text-[12px] text-[var(--color-brand)]">
+                {reportMsg}
+              </p>
+            ) : null}
+            <Button
+              asChild
+              size="lg"
+              className="w-full"
+              variant={req.status === "accepted" ? "ghost" : "primary"}
+            >
+              <Link href={routes.suggestedRides}>Find another pickup</Link>
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function RideRequestsPage() {
+  return (
+    <AuthGate expectStep="ready">
+      <RiderGate>
+        <RequestsList />
+      </RiderGate>
+    </AuthGate>
+  );
+}
+
+export function RideRequestDetailPage({ id }: { id: string }) {
+  return (
+    <AuthGate expectStep="ready">
+      <RiderGate>
+        <RequestDetail id={id} />
+      </RiderGate>
+    </AuthGate>
+  );
+}

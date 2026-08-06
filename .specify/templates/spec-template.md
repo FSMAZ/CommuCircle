@@ -113,3 +113,17 @@
 - **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
 - **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
 - **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+
+## Constitution Alignment *(mandatory)*
+
+<!--
+  CommuCircle Constitution: `.specify/memory/constitution.md` + `sp/constitution/`.
+  Specs that cannot align must stop and amend the Constitution or cut scope.
+-->
+
+- **Trust impact**: [How this increases or protects trust]
+- **Identity guard**: [Confirm this is NOT marketplace / gig / feed / dating drift]
+- **Mobile-first UX**: [Primary one-handed path summary]
+- **Privacy**: [Data asked, why, retention/visibility notes]
+- **Safety**: [Report / exit / decline paths if people-interaction is involved]
+- **Never-become check**: [Reference `sp/constitution/13-non-negotiable-rules.md`]

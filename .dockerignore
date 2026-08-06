@@ -1,0 +1,17 @@
+node_modules
+.git
+.cursor
+coverage
+dist
+build
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+history
+specs
+.specify
+*.md
+!README.md

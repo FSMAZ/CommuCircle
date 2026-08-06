@@ -1,0 +1,32 @@
+﻿# commuCircle Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2026-08-03
+
+## Active Technologies
+- TypeScript 5.x · Node.js 22 LTS + Next.js (App Router) · React · Tailwind CSS · NestJS · pnpm · Turborepo · Vitest · Playwright · Testing Library · Husky · Commitlint · lint-staged · Prettier · ESLint · Pino · TanStack Query · Zod (domain) (002-project-foundation)
+- None required for Epic 00 runtime health; Postgres 16 + Redis 7 provided via Docker Compose for platform readiness (002-project-foundation)
+
+- TypeScript 5.x · Node.js 22 LTS + Expo (RN) · NestJS · PostgreSQL 16 · Redis 7 · Zod · Argon2id · jose/jsonwebtoken (RS256) · TanStack Query · pnpm workspaces (001-auth-onboarding)
+
+## Project Structure
+
+```text
+src/
+tests/
+```
+
+## Commands
+
+npm test; npm run lint
+
+## Code Style
+
+TypeScript 5.x · Node.js 22 LTS: Follow standard conventions
+
+## Recent Changes
+- 002-project-foundation: Added TypeScript 5.x · Node.js 22 LTS + Next.js (App Router) · React · Tailwind CSS · NestJS · pnpm · Turborepo · Vitest · Playwright · Testing Library · Husky · Commitlint · lint-staged · Prettier · ESLint · Pino · TanStack Query · Zod (domain)
+
+- 001-auth-onboarding: Added TypeScript 5.x · Node.js 22 LTS + Expo (RN) · NestJS · PostgreSQL 16 · Redis 7 · Zod · Argon2id · jose/jsonwebtoken (RS256) · TanStack Query · pnpm workspaces
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->

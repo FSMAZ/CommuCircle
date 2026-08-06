@@ -1,0 +1,77 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { getMe, refreshSession } from "@/features/auth/api";
+import { pathAfterAuth, pathForNextStep } from "@/features/auth/session";
+import { routes } from "@/constants/routes";
+import type { MeResponse, NextStep } from "@/types/api";
+import { ApiError } from "@/services/api/client";
+
+type AuthGateProps = {
+  children: ReactNode;
+  expectStep?: NextStep | "ready";
+};
+
+export function AuthGate({ children, expectStep }: AuthGateProps) {
+  const router = useRouter();
+  const [me, setMe] = useState<MeResponse | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    function routeFor(profile: MeResponse) {
+      if (expectStep === "ready") {
+        if (profile.nextStep !== "none") {
+          router.replace(pathForNextStep(profile.nextStep));
+          return false;
+        }
+        return true;
+      }
+      if (expectStep && profile.nextStep !== expectStep) {
+        if (profile.nextStep === "none") {
+          router.replace(pathAfterAuth(profile));
+          return false;
+        }
+        router.replace(pathForNextStep(profile.nextStep));
+        return false;
+      }
+      return true;
+    }
+
+    (async () => {
+      try {
+        let profile: MeResponse;
+        try {
+          profile = await getMe();
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.status !== 401) throw error;
+          await refreshSession();
+          profile = await getMe();
+        }
+        if (cancelled) return;
+        if (!routeFor(profile)) return;
+        setMe(profile);
+        setReady(true);
+      } catch {
+        if (!cancelled) router.replace(routes.signIn);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [expectStep, router]);
+
+  if (!ready || !me) {
+    return (
+      <div className="flex min-h-svh items-center justify-center bg-[var(--color-bg)]">
+        <p className="text-[15px] text-[var(--color-fg-muted)]">Just a moment…</p>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}

@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+coverage/
+.turbo/
+.expo/
+web-build/
+.next/
+**/.next/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!.env*.example
+
+# Logs & debug
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Test / cache
+.cache/
+tmp/
+temp/
+
+# Native / mobile
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Uploaded media (local/dev only; production uses a volume)
+services/api/uploads/
+**/uploads/**
+
+# Misc
+*.local

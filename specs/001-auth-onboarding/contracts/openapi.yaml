@@ -1,0 +1,631 @@
+openapi: 3.0.3
+info:
+  title: CommuCircle API — Epic 01 Authentication & Onboarding
+  version: 1.0.0
+  description: |
+    REST contract for account registration, session management (JWT access + rotating refresh),
+    email/phone verification, password reset, consents, and trusted devices.
+servers:
+  - url: https://api.commucircle.local/v1
+    description: Local/staging prefix includes /v1 in paths below as /v1/...
+tags:
+  - name: Auth
+  - name: Me
+  - name: Verification
+  - name: Devices
+  - name: Sessions
+paths:
+  /v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Create account and start session
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created; limited session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+
+  /v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+
+  /v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke current session refresh credentials
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Error'
+
+  /v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token and issue new access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: New tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+
+  /v1/auth/password/forgot:
+    post:
+      tags: [Auth]
+      summary: Request password reset (non-enumerating response)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '202':
+          description: Always accepted from client perspective
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '429':
+          $ref: '#/components/responses/Error'
+
+  /v1/auth/password/reset:
+    post:
+      tags: [Auth]
+      summary: Complete password reset; revokes all sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '204':
+          description: Password updated
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+
+  /v1/me:
+    get:
+      tags: [Me]
+      summary: Current account and onboarding state
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          $ref: '#/components/responses/Error'
+    patch:
+      tags: [Me]
+      summary: Update display name
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName]
+              properties:
+                displayName:
+                  type: string
+                  minLength: 2
+                  maxLength: 40
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/email:
+    patch:
+      tags: [Verification]
+      summary: Correct email while unverified
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Email updated; verification reset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/email/verification:
+    post:
+      tags: [Verification]
+      summary: Issue email verification OTP
+      security:
+        - bearerAuth: []
+      responses:
+        '202':
+          description: Challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChallengeIssuedResponse'
+        '429':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/email/verification/confirm:
+    post:
+      tags: [Verification]
+      summary: Confirm email OTP
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpConfirmRequest'
+      responses:
+        '200':
+          description: Email verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/phone/verification:
+    post:
+      tags: [Verification]
+      summary: Set pending phone and issue SMS OTP
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phoneE164]
+              properties:
+                phoneE164:
+                  type: string
+                  description: E.164 format
+                  example: "+923001234567"
+      responses:
+        '202':
+          description: Challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChallengeIssuedResponse'
+        '409':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/phone/verification/confirm:
+    post:
+      tags: [Verification]
+      summary: Confirm phone OTP
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpConfirmRequest'
+      responses:
+        '200':
+          description: Phone verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/consents:
+    post:
+      tags: [Me]
+      summary: Accept required consents; may complete onboarding
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [acceptances]
+              properties:
+                acceptances:
+                  type: array
+                  items:
+                    type: object
+                    required: [code, version]
+                    properties:
+                      code:
+                        type: string
+                      version:
+                        type: string
+      responses:
+        '200':
+          description: Consents recorded; onboarding may be completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/devices:
+    get:
+      tags: [Devices]
+      summary: List trusted devices
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Device list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeviceListResponse'
+    post:
+      tags: [Devices]
+      summary: Trust current device
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustDeviceRequest'
+      responses:
+        '201':
+          description: Device trusted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '400':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/devices/{deviceId}:
+    delete:
+      tags: [Devices]
+      summary: Revoke a trusted device and bound sessions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Revoked
+        '404':
+          $ref: '#/components/responses/Error'
+
+  /v1/me/sessions/revoke-all:
+    post:
+      tags: [Sessions]
+      summary: Revoke all sessions for the account
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: All sessions revoked
+        '401':
+          $ref: '#/components/responses/Error'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        maxLength: 128
+  responses:
+    Error:
+      description: Error envelope
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code:
+              type: string
+              example: INVALID_CREDENTIALS
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+            request_id:
+              type: string
+    RegisterRequest:
+      type: object
+      required: [email, password, displayName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        displayName:
+          type: string
+          minLength: 2
+          maxLength: 40
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        rememberMe:
+          type: boolean
+          default: false
+        device:
+          $ref: '#/components/schemas/DeviceHint'
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+    PasswordResetRequest:
+      type: object
+      required: [email, otp, newPassword]
+      properties:
+        email:
+          type: string
+          format: email
+        otp:
+          type: string
+          pattern: '^[0-9]{6}$'
+        newPassword:
+          type: string
+          minLength: 8
+    OtpConfirmRequest:
+      type: object
+      required: [otp]
+      properties:
+        otp:
+          type: string
+          pattern: '^[0-9]{6}$'
+    DeviceHint:
+      type: object
+      properties:
+        fingerprint:
+          type: string
+        label:
+          type: string
+        userAgent:
+          type: string
+    TrustDeviceRequest:
+      type: object
+      required: [fingerprint, label]
+      properties:
+        fingerprint:
+          type: string
+        label:
+          type: string
+          maxLength: 64
+    AuthSessionResponse:
+      type: object
+      required: [accessToken, refreshToken, expiresIn, tokenType, me]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+          description: Access token lifetime seconds (900)
+        tokenType:
+          type: string
+          enum: [Bearer]
+        me:
+          $ref: '#/components/schemas/MeResponse'
+    MeResponse:
+      type: object
+      required:
+        - id
+        - email
+        - displayName
+        - emailVerified
+        - phoneVerified
+        - onboardingState
+        - nextStep
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+        phoneE164:
+          type: string
+          nullable: true
+        emailVerified:
+          type: boolean
+        phoneVerified:
+          type: boolean
+        onboardingState:
+          type: string
+          enum: [started, email_verified, phone_verified, completed]
+        nextStep:
+          type: string
+          enum:
+            - verify_email
+            - verify_phone
+            - accept_consents
+            - none
+        requiredConsents:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              version:
+                type: string
+    ChallengeIssuedResponse:
+      type: object
+      required: [destinationMasked, expiresIn, resendAvailableIn]
+      properties:
+        destinationMasked:
+          type: string
+          example: a***@example.com
+        expiresIn:
+          type: integer
+          description: Seconds until OTP expiry
+        resendAvailableIn:
+          type: integer
+          description: Seconds until resend allowed
+    Device:
+      type: object
+      required: [id, label, trustedAt, lastActiveAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        trustedAt:
+          type: string
+          format: date-time
+        lastActiveAt:
+          type: string
+          format: date-time
+        isCurrent:
+          type: boolean
+    DeviceListResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Device'
+    MessageResponse:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+```
+

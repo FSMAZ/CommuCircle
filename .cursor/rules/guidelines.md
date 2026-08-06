@@ -198,7 +198,8 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 
 ## Basic Project Structure
 
-- `.specify/memory/constitution.md` — Project principles
+- `.specify/memory/constitution.md` — Governance index + Constitution Check gates
+- `sp/constitution/` — Full CommuCircle product DNA (binding)
 - `specs/<feature>/spec.md` — Feature requirements
 - `specs/<feature>/plan.md` — Architecture decisions
 - `specs/<feature>/tasks.md` — Testable tasks with cases
@@ -207,4 +208,4 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 - `.specify/` — SpecKit Plus templates and scripts
 
 ## Code Standards
-See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+See `.specify/memory/constitution.md` and `sp/constitution/` for product philosophy, design system, UX, engineering, security, performance, and non-negotiable identity rules.

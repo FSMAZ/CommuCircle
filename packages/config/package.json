@@ -1,0 +1,6 @@
+{
+  "name": "@commucircle/config",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Shared TypeScript/ESLint baselines, implemented in T002"
+}

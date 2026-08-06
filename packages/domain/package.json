@@ -1,0 +1,6 @@
+{
+  "name": "@commucircle/domain",
+  "private": true,
+  "version": "0.0.0",
+  "description": "CommuCircle shared domain (Zod schemas, state machines), later tasks"
+}

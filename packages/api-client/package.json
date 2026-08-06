@@ -1,0 +1,6 @@
+{
+  "name": "@commucircle/api-client",
+  "private": true,
+  "version": "0.0.0",
+  "description": "CommuCircle typed API client, later tasks"
+}

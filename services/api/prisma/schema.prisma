@@ -1,0 +1,479 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OnboardingState {
+  started
+  email_verified
+  phone_verified
+  completed
+}
+
+enum ChallengePurpose {
+  email_verify
+  phone_verify
+  password_reset
+}
+
+enum RouteStopKind {
+  pickup
+  dropoff
+}
+
+enum ScheduleMode {
+  weekdays
+  weekends
+  custom
+}
+
+/// fixed = regular commute corridor; custom = purpose trip (school drop, errand, etc.)
+enum RouteKind {
+  fixed
+  custom
+}
+
+enum DailyRouteStatus {
+  active
+  archived
+}
+
+enum RideRequestStatus {
+  pending
+  accepted
+  declined
+  cancelled
+}
+
+enum CommuteTripStatus {
+  active
+  paused
+  finished
+}
+
+enum AccountRole {
+  user
+  admin
+}
+
+enum ReviewStatus {
+  not_required
+  pending
+  approved
+  rejected
+}
+
+model Account {
+  id              String          @id @default(uuid()) @db.Uuid
+  email           String          @unique
+  passwordHash    String?         @map("password_hash")
+  googleSub       String?         @unique @map("google_sub")
+  emailVerifiedAt DateTime?       @map("email_verified_at")
+  phoneE164       String?         @unique @map("phone_e164")
+  phoneVerifiedAt DateTime?       @map("phone_verified_at")
+  onboardingState OnboardingState @default(started) @map("onboarding_state")
+  role            AccountRole     @default(user)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  profile             Profile?
+  sessions            Session[]
+  challenges          VerificationChallenge[]
+  devices             TrustedDevice[]
+  consents            ConsentAcknowledgement[]
+  securityLogs        SecurityEvent[]
+  dailyRoutes          DailyRoute[]
+  rideRequestsAsRider  RideRequest[] @relation("RideRequestsAsRider")
+  rideRequestsAsDriver RideRequest[] @relation("RideRequestsAsDriver")
+  commuteTrips         CommuteTrip[]
+  favoriteDrivers      FavoriteDriver[] @relation("FavoriteDriverOwner")
+  favoritedByRiders    FavoriteDriver[] @relation("FavoriteDriverTarget")
+  savedRoutes          RiderSavedRoute[]
+  notifications        AppNotification[]
+  reviewsWritten       CommuteReview[] @relation("ReviewsWritten")
+  reviewsReceived      CommuteReview[] @relation("ReviewsReceived")
+  conversationsAsRider  Conversation[] @relation("ConversationRider")
+  conversationsAsDriver Conversation[] @relation("ConversationDriver")
+  chatMessagesSent      ChatMessage[]
+  reviewsGivenAsAdmin   Profile[] @relation("ProfileReviewedBy")
+
+  @@map("accounts")
+}
+
+model Profile {
+  accountId   String   @id @map("account_id") @db.Uuid
+  displayName String   @map("display_name")
+  avatarUrl   String?  @map("avatar_url") @db.Text
+  persona     String?
+  hasVehicle  Boolean? @map("has_vehicle")
+  driverData  Json?    @map("driver_data")
+  riderData   Json?    @map("rider_data")
+  commutePrefs Json?   @map("commute_prefs")
+  homeArea    String?  @map("home_area")
+  workArea    String?  @map("work_area")
+  notificationsEnabled Boolean? @map("notifications_enabled")
+  /// Current product onboarding step id for resume (e.g. welcome, avatar, ...)
+  setupStep   String?  @map("setup_step")
+  setupCompletedAt DateTime? @map("setup_completed_at")
+  driverSetupStep String? @map("driver_setup_step")
+  driverSetupCompletedAt DateTime? @map("driver_setup_completed_at")
+  riderSetupStep String? @map("rider_setup_step")
+  riderSetupCompletedAt DateTime? @map("rider_setup_completed_at")
+  /// Post-dashboard details (vehicles, NIC, verifications).
+  detailsSetupCompletedAt DateTime? @map("details_setup_completed_at")
+  nic         String?  @map("nic")
+  reviewStatus ReviewStatus @default(not_required) @map("review_status")
+  reviewNote  String?  @map("review_note") @db.Text
+  reviewedAt  DateTime? @map("reviewed_at")
+  reviewedById String? @map("reviewed_by_id") @db.Uuid
+  reportedAt  DateTime? @map("reported_at")
+  reportNote  String?  @map("report_note") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  reviewedBy Account? @relation("ProfileReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([reviewStatus])
+  @@map("profiles")
+}
+
+model ConsentAcknowledgement {
+  id             String   @id @default(uuid()) @db.Uuid
+  accountId      String   @map("account_id") @db.Uuid
+  consentCode    String   @map("consent_code")
+  consentVersion String   @map("consent_version")
+  acceptedAt     DateTime @default(now()) @map("accepted_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, consentCode, consentVersion])
+  @@map("consent_acknowledgements")
+}
+
+model VerificationChallenge {
+  id          String           @id @default(uuid()) @db.Uuid
+  accountId   String?          @map("account_id") @db.Uuid
+  purpose     ChallengePurpose
+  destination String
+  codeHash    String           @map("code_hash")
+  attempts    Int              @default(0)
+  maxAttempts Int              @default(5) @map("max_attempts")
+  expiresAt   DateTime         @map("expires_at")
+  consumedAt  DateTime?        @map("consumed_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  replacedBy  String?          @map("replaced_by") @db.Uuid
+
+  account Account? @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, purpose])
+  @@index([destination, purpose])
+  @@map("verification_challenges")
+}
+
+model Session {
+  id         String    @id @default(uuid()) @db.Uuid
+  accountId  String    @map("account_id") @db.Uuid
+  familyId   String    @map("family_id") @db.Uuid
+  rememberMe Boolean   @default(false) @map("remember_me")
+  deviceId   String?   @map("device_id") @db.Uuid
+  userAgent  String?   @map("user_agent")
+  ipHash     String?   @map("ip_hash")
+  revokedAt  DateTime? @map("revoked_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at")
+
+  account       Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  device        TrustedDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  refreshTokens RefreshToken[]
+
+  @@index([accountId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  sessionId  String    @map("session_id") @db.Uuid
+  familyId   String    @map("family_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at")
+  rotatedAt  DateTime? @map("rotated_at")
+  revokedAt  DateTime? @map("revoked_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  replacedBy String?   @map("replaced_by") @db.Uuid
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model TrustedDevice {
+  id                     String    @id @default(uuid()) @db.Uuid
+  accountId              String    @map("account_id") @db.Uuid
+  label                  String
+  deviceFingerprintHash  String    @map("device_fingerprint_hash")
+  trustedAt              DateTime  @default(now()) @map("trusted_at")
+  lastActiveAt           DateTime  @default(now()) @map("last_active_at")
+  revokedAt              DateTime? @map("revoked_at")
+
+  account  Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@index([accountId])
+  @@map("trusted_devices")
+}
+
+model SecurityEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  accountId String?  @map("account_id") @db.Uuid
+  eventCode String   @map("event_code")
+  metadata  Json     @default("{}")
+  requestId String?  @map("request_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  account Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([accountId, createdAt(sort: Desc)])
+  @@map("security_events")
+}
+
+/// Reusable recurring commute corridor for drivers.
+model DailyRoute {
+  id               String           @id @default(uuid()) @db.Uuid
+  accountId        String           @map("account_id") @db.Uuid
+  name             String?
+  homeAddress      String           @map("home_address")
+  homeLat          Float            @map("home_lat")
+  homeLng          Float            @map("home_lng")
+  homePlaceId      String?          @map("home_place_id")
+  destAddress      String           @map("dest_address")
+  destLat          Float            @map("dest_lat")
+  destLng          Float            @map("dest_lng")
+  destPlaceId      String?          @map("dest_place_id")
+  homeArrivalTime  String?          @map("home_arrival_time")
+  destArrivalTime  String?          @map("dest_arrival_time")
+  homeRadiusMeters Int              @default(200) @map("home_radius_meters")
+  destRadiusMeters Int              @default(200) @map("dest_radius_meters")
+  encodedPolyline  String?          @map("encoded_polyline") @db.Text
+  distanceMeters   Int?             @map("distance_meters")
+  durationSeconds  Int?             @map("duration_seconds")
+  seatsAvailable   Int              @map("seats_available")
+  routeKind        RouteKind        @default(fixed) @map("route_kind")
+  scheduleMode     ScheduleMode     @default(weekdays) @map("schedule_mode")
+  scheduleDays     String[]         @default([]) @map("schedule_days")
+  status           DailyRouteStatus @default(active)
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  account      Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  stops        RouteStop[]
+  rideRequests RideRequest[]
+  commuteTrips CommuteTrip[]
+
+  @@index([accountId, status])
+  @@map("daily_routes")
+}
+
+model RouteStop {
+  id            String        @id @default(uuid()) @db.Uuid
+  dailyRouteId  String        @map("daily_route_id") @db.Uuid
+  kind          RouteStopKind
+  sequence      Int
+  address       String
+  lat           Float
+  lng           Float
+  placeId       String?       @map("place_id")
+  radiusMeters  Int           @default(200) @map("radius_meters")
+  arrivalTime   String?       @map("arrival_time")
+  optional      Boolean       @default(false)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  dailyRoute   DailyRoute    @relation(fields: [dailyRouteId], references: [id], onDelete: Cascade)
+  rideRequests RideRequest[]
+
+  @@index([dailyRouteId, sequence])
+  @@map("route_stops")
+}
+
+/// Rider seat request against a driver's daily route pickup (or home anchor).
+model RideRequest {
+  id              String            @id @default(uuid()) @db.Uuid
+  riderAccountId  String            @map("rider_account_id") @db.Uuid
+  driverAccountId String            @map("driver_account_id") @db.Uuid
+  dailyRouteId    String            @map("daily_route_id") @db.Uuid
+  /// Null when boarding at the route home anchor.
+  stopId          String?           @map("stop_id") @db.Uuid
+  status          RideRequestStatus @default(pending)
+  riderHomeAddress String           @map("rider_home_address")
+  riderHomeLat    Float             @map("rider_home_lat")
+  riderHomeLng    Float             @map("rider_home_lng")
+  riderDestAddress String           @map("rider_dest_address")
+  riderDestLat    Float             @map("rider_dest_lat")
+  riderDestLng    Float             @map("rider_dest_lng")
+  walkMeters      Int               @map("walk_meters")
+  walkMinutes     Int               @map("walk_minutes")
+  note            String?           @db.Text
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  rider        Account       @relation("RideRequestsAsRider", fields: [riderAccountId], references: [id], onDelete: Cascade)
+  driver       Account       @relation("RideRequestsAsDriver", fields: [driverAccountId], references: [id], onDelete: Cascade)
+  route        DailyRoute    @relation(fields: [dailyRouteId], references: [id], onDelete: Cascade)
+  stop         RouteStop?    @relation(fields: [stopId], references: [id], onDelete: SetNull)
+  conversation Conversation?
+
+  @@index([riderAccountId, status])
+  @@index([driverAccountId, status])
+  @@index([dailyRouteId])
+  @@map("ride_requests")
+}
+
+/// Areas discovered from custom driver routes — living catalog.
+model CommunityArea {
+  id        String   @id @default(uuid()) @db.Uuid
+  slug      String   @unique
+  name      String
+  cityId    String?  @map("city_id")
+  cityName  String?  @map("city_name")
+  lat       Float
+  lng       Float
+  useCount  Int      @default(1) @map("use_count")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([cityId])
+  @@index([useCount(sort: Desc)])
+  @@map("community_areas")
+}
+
+model Conversation {
+  id               String   @id @default(uuid()) @db.Uuid
+  rideRequestId    String   @unique @map("ride_request_id") @db.Uuid
+  riderAccountId   String   @map("rider_account_id") @db.Uuid
+  driverAccountId  String   @map("driver_account_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  rideRequest RideRequest  @relation(fields: [rideRequestId], references: [id], onDelete: Cascade)
+  rider       Account      @relation("ConversationRider", fields: [riderAccountId], references: [id], onDelete: Cascade)
+  driver      Account      @relation("ConversationDriver", fields: [driverAccountId], references: [id], onDelete: Cascade)
+  messages    ChatMessage[]
+
+  @@index([riderAccountId])
+  @@index([driverAccountId])
+  @@map("conversations")
+}
+
+model ChatMessage {
+  id               String   @id @default(uuid()) @db.Uuid
+  conversationId   String   @map("conversation_id") @db.Uuid
+  senderAccountId  String   @map("sender_account_id") @db.Uuid
+  body             String   @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       Account      @relation(fields: [senderAccountId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("chat_messages")
+}
+
+/// One real-world run of a recurring DailyRoute on a given service day.
+model CommuteTrip {
+  id           String            @id @default(uuid()) @db.Uuid
+  accountId    String            @map("account_id") @db.Uuid
+  dailyRouteId String            @map("daily_route_id") @db.Uuid
+  /// Calendar day in YYYY-MM-DD (driver-local / UTC date for v1).
+  serviceDate  String            @map("service_date")
+  status       CommuteTripStatus @default(active)
+  startedAt    DateTime          @map("started_at")
+  pausedAt     DateTime?         @map("paused_at")
+  finishedAt   DateTime?         @map("finished_at")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  account Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  route   DailyRoute @relation(fields: [dailyRouteId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, dailyRouteId, serviceDate])
+  @@index([accountId, serviceDate])
+  @@index([accountId, status])
+  @@map("commute_trips")
+}
+
+model FavoriteDriver {
+  id              String   @id @default(uuid()) @db.Uuid
+  riderAccountId  String   @map("rider_account_id") @db.Uuid
+  driverAccountId String   @map("driver_account_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  rider  Account @relation("FavoriteDriverOwner", fields: [riderAccountId], references: [id], onDelete: Cascade)
+  driver Account @relation("FavoriteDriverTarget", fields: [driverAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([riderAccountId, driverAccountId])
+  @@index([riderAccountId])
+  @@map("favorite_drivers")
+}
+
+/// Rider’s saved home → destination corridors for quick rediscovery.
+model RiderSavedRoute {
+  id          String   @id @default(uuid()) @db.Uuid
+  accountId   String   @map("account_id") @db.Uuid
+  name        String?
+  homeAddress String   @map("home_address")
+  homeLat     Float    @map("home_lat")
+  homeLng     Float    @map("home_lng")
+  destAddress String   @map("dest_address")
+  destLat     Float    @map("dest_lat")
+  destLng     Float    @map("dest_lng")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("rider_saved_routes")
+}
+
+model AppNotification {
+  id        String    @id @default(uuid()) @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  title     String
+  body      String
+  kind      String    @default("info")
+  href      String?
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, createdAt(sort: Desc)])
+  @@map("app_notifications")
+}
+
+/// Trust signal after an accepted ride — both sides can rate each other once per request.
+model CommuteReview {
+  id               String   @id @default(uuid()) @db.Uuid
+  authorAccountId  String   @map("author_account_id") @db.Uuid
+  subjectAccountId String   @map("subject_account_id") @db.Uuid
+  rideRequestId    String   @map("ride_request_id") @db.Uuid
+  /// 1–5 stars
+  rating           Int
+  body             String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  author  Account @relation("ReviewsWritten", fields: [authorAccountId], references: [id], onDelete: Cascade)
+  subject Account @relation("ReviewsReceived", fields: [subjectAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([authorAccountId, rideRequestId])
+  @@index([subjectAccountId, createdAt(sort: Desc)])
+  @@index([authorAccountId])
+  @@map("commute_reviews")
+}

@@ -150,12 +150,18 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
+Constitution-driven categories (include when the feature touches the surface):
+
 - [ ] TXXX [P] Documentation updates in docs/
 - [ ] TXXX Code cleanup and refactoring
-- [ ] TXXX Performance optimization across all stories
+- [ ] TXXX Performance: habitual-path budgets / skeletons / no jank (see `sp/constitution/10-performance.md`)
+- [ ] TXXX [P] Accessibility AA pass on touched screens (`sp/constitution/11-accessibility.md`)
+- [ ] TXXX Design System compliance — no one-off UI (`sp/constitution/03-design-system.md`)
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
+- [ ] TXXX Security/privacy hardening + AuthZ tests (`sp/constitution/09-security.md`)
+- [ ] TXXX Observability: structured logs/metrics for new paths (`sp/constitution/12-infrastructure.md`)
 - [ ] TXXX Run quickstart.md validation
+- [ ] TXXX Constitution G12 never-become self-check
 
 ---
 

@@ -29,9 +29,25 @@
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*  
+*Source: `.specify/memory/constitution.md` + `sp/constitution/` (CommuCircle DNA v1.0.0)*
 
-[Gates determined based on constitution file]
+| Gate | Status (Pass/Fail) | Notes |
+|------|--------------------|-------|
+| G1 Trust — increases or protects trust; no dark patterns | | |
+| G2 Identity — not marketplace / gig / social-feed / dating drift | | |
+| G3 Mobile-first — thumb-zone; desktop is adaptation only | | |
+| G4 Design System — tokens/components only; no one-off UI | | |
+| G5 Visual — no purple/neon/cyberpunk/random gradient identity | | |
+| G6 Motion — explains state; honors reduced motion | | |
+| G7 Privacy — minimization + explainable sensitive asks | | |
+| G8 Security — server AuthZ; sessions; fail closed | | |
+| G9 Performance — habitual path budgets respected | | |
+| G10 A11y — WCAG 2.2 AA for touched flows | | |
+| G11 Data — schema docs (relationships, constraints, indexes, migrations, backups, scale) if DB changes | | |
+| G12 Never-become — checked against `sp/constitution/13-non-negotiable-rules.md` | | |
+
+G2 and G12 are non-waivable without a Constitution amendment. Other fails require entries in Complexity Tracking.
 
 ## Project Structure
 

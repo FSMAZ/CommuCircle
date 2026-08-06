@@ -1,0 +1,10 @@
+# CommuCircle monorepo workspaces
+# Epic 00 — Project Foundation (specs/002-project-foundation)
+# Constitution: sp/constitution/05-engineering.md
+#
+# Allowed roots only. Do not add package locations outside these globs
+# without amending the foundation plan.
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "services/*"

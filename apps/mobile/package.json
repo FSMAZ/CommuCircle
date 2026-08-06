@@ -1,0 +1,6 @@
+{
+  "name": "mobile",
+  "private": true,
+  "version": "0.0.0",
+  "description": "CommuCircle mobile-first client (Expo), scaffolded in later tasks"
+}

@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: CommuCircle API — Epic 00 Foundation
+  version: 0.1.0
+  description: |
+    Minimal platform contract for health/readiness and the standard error envelope.
+    Product resources are intentionally absent.
+servers:
+  - url: http://localhost:3001
+    description: Local API
+tags:
+  - name: Platform
+paths:
+  /v1/health:
+    get:
+      tags: [Platform]
+      summary: Liveness probe
+      operationId: getHealth
+      responses:
+        '200':
+          description: Process is alive
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /v1/ready:
+    get:
+      tags: [Platform]
+      summary: Readiness probe
+      operationId: getReady
+      responses:
+        '200':
+          description: Ready to accept traffic
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+        '503':
+          description: Not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+          example: api
+        timestamp:
+          type: string
+          format: date-time
+        requestId:
+          type: string
+    ReadyResponse:
+      type: object
+      required: [status, checks]
+      properties:
+        status:
+          type: string
+          enum: [ready, degraded, not_ready]
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [up, down, skipped]
+          example:
+            postgres: skipped
+            redis: skipped
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+            request_id:
+              type: string
