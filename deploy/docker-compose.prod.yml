@@ -63,7 +63,7 @@ services:
       API_PROXY_TARGET: http://api:3001
       NEXT_PUBLIC_API_BASE_URL: ""
     ports:
-      - "127.0.0.1:3010:3000"
+      - "127.0.0.1:3030:3000"
     networks:
       - cc
 

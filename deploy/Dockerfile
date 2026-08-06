@@ -38,7 +38,9 @@ EXPOSE 3001
 ENTRYPOINT ["/entrypoint.sh"]
 
 FROM deps AS web-build
-COPY packages packages
+# Copy package sources only — full `COPY packages` clobbers pnpm's node_modules symlinks.
+COPY packages/ui/src packages/ui/src
+COPY packages/ui/tsconfig.json packages/ui/tsconfig.json
 COPY apps/web apps/web
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV API_PROXY_TARGET=http://api:3001
