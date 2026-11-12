@@ -36,14 +36,24 @@ services:
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.commucircle.com}
       WEB_APP_URL: ${WEB_APP_URL:-https://commucircle.com}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      MAIL_ADAPTER: ${MAIL_ADAPTER:-console}
+      MAIL_ADAPTER: ${MAIL_ADAPTER:-smtp}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-CommuCircle <noreply@commucircle.com>}
+      FIREBASE_SERVICE_ACCOUNT_PATH: ${FIREBASE_SERVICE_ACCOUNT_PATH:-secrets/commu-circle-firebase-adminsdk-fbsvc-435ce6590a.json}
+      # Launch preview: admin sees post-launch before 14 Sep 2026; normal users stay pre-launch.
+      COMMUCIRCLE_LAUNCH_PREVIEW_ENABLED: ${COMMUCIRCLE_LAUNCH_PREVIEW_ENABLED:-false}
+      COMMUCIRCLE_LAUNCH_PREVIEW_EMAILS: ${COMMUCIRCLE_LAUNCH_PREVIEW_EMAILS:-}
+      COMMUCIRCLE_LAUNCH_PREVIEW_ACCOUNT_IDS: ${COMMUCIRCLE_LAUNCH_PREVIEW_ACCOUNT_IDS:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@commucircle.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Road-following routes (OSRM). Falls back to public router if unset.
+      OSRM_URL: ${OSRM_URL:-https://router.project-osrm.org}
     volumes:
       - cc_uploads:/app/services/api/uploads
+      - ../services/api/secrets:/app/services/api/secrets:ro
     # Host nginx proxies only web/admin; API stays on docker network.
     # Optional localhost bind for debugging:
     ports:
@@ -56,6 +66,9 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile
       target: web
+      args:
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
     restart: unless-stopped
     depends_on:
       - api

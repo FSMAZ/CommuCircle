@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { AuthInput, AuthLabel } from "@/components/auth/auth-field";
+import { AuthInput, AuthLabel, AuthPasswordInput } from "@/components/auth/auth-field";
 import { GoogleAuthButton } from "@/features/auth/google-button";
 import { googleAuth, loginAccount } from "@/features/auth/api";
 import { getDeviceHint, pathAfterAuth } from "@/features/auth/session";
@@ -144,10 +144,9 @@ export function SignInForm() {
             Forgot password?
           </Link>
         </div>
-        <AuthInput
+        <AuthPasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="current-password"
           required
           placeholder="Password"

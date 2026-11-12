@@ -1,5 +1,6 @@
 import type { DeviceHint, MeResponse, NextStep } from "@/types/api";
 import { routes } from "@/constants/routes";
+import { pathAfterOnboardingComplete } from "@/features/launch/launch-routing";
 
 const DEVICE_KEY = "cc_device_fp";
 
@@ -13,6 +14,8 @@ export function pathForNextStep(nextStep: NextStep): string {
       return routes.onboardingConsents;
     case "product_onboarding":
       return routes.onboardingSetup;
+    case "weekly_schedule":
+      return routes.weeklySchedule;
     case "driver_setup":
       return routes.onboardingDriver;
     case "rider_setup":
@@ -26,28 +29,16 @@ export function pathForNextStep(nextStep: NextStep): string {
 
 export function pathAfterAuth(me: MeResponse): string {
   if (me.nextStep === "none") {
-    // After short onboarding, finish car/rider details before the dashboard.
-    if (me.hasVehicle === false && me.setupCompleted) {
-      return me.detailsSetupCompleted
-        ? routes.riderDashboard
-        : routes.detailsSetup;
-    }
-    if (me.hasVehicle === true && me.setupCompleted) {
-      return me.detailsSetupCompleted
-        ? routes.driverDashboard
-        : routes.detailsSetup;
+    if (me.setupCompleted) {
+      return pathAfterOnboardingComplete(me);
     }
     return routes.onboardingReady;
   }
   if (me.nextStep === "rider_setup") {
-    return me.detailsSetupCompleted
-      ? routes.riderDashboard
-      : routes.detailsSetup;
+    return routes.riderDashboard;
   }
   if (me.nextStep === "driver_setup") {
-    return me.detailsSetupCompleted
-      ? routes.driverDashboard
-      : routes.detailsSetup;
+    return routes.driverDashboard;
   }
   return pathForNextStep(me.nextStep);
 }

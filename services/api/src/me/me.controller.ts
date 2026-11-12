@@ -7,15 +7,29 @@ import {
   Patch,
   Post,
 } from "@nestjs/common";
-import { IsOptional, IsString, IsUUID, MaxLength } from "class-validator";
+import {
+  IsArray,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from "class-validator";
 import { AuthService } from "../auth/auth.service";
 import { ConsentsDto, OtpConfirmDto, PatchMeDto } from "../auth/auth.dto";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import { sanitizeDisplayName } from "../common/text-sanitize";
 import { PrismaService } from "../prisma/prisma.service";
 
 class ReportDto {
   @IsUUID()
   targetAccountId!: string;
+
+  /** Structured feedback category labels (e.g. "Over speeding"). */
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  @MaxLength(60, { each: true })
+  categories?: string[];
 
   @IsOptional()
   @IsString()
@@ -39,7 +53,7 @@ export class MeController {
   async patch(@CurrentUser() user: AuthUser, @Body() body: PatchMeDto) {
     await this.prisma.profile.update({
       where: { accountId: user.accountId },
-      data: { displayName: body.displayName.trim() },
+      data: { displayName: sanitizeDisplayName(body.displayName) },
     });
     return this.auth.buildMe(user.accountId);
   }
@@ -94,9 +108,20 @@ export class MeController {
         message: "That member was not found.",
       });
     }
+    const categories = (body.categories ?? [])
+      .map((c) => c.trim())
+      .filter(Boolean)
+      .slice(0, 12);
+    const detail =
+      [
+        categories.length ? `Feedback: ${categories.join(", ")}` : "",
+        body.note?.trim() || "",
+      ]
+        .filter(Boolean)
+        .join(" — ") || "Reported";
     const note = [
       target.reportNote,
-      `[${new Date().toISOString()}] by ${user.accountId}: ${body.note?.trim() || "Reported"}`,
+      `[${new Date().toISOString()}] by ${user.accountId}: ${detail}`,
     ]
       .filter(Boolean)
       .join("\n")

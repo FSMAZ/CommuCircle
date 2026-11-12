@@ -1,0 +1,7 @@
+slug,name,name_ur,aliases,category,lat,lng,city_id,area,address,verification,is_active,source,source_license,osm_id,wikidata_id,wikidata_lat,wikidata_lng,agreement_m,verified_at,notes
+khi-test-campus-alpha,Test Campus Alpha,,TCA|Alpha Varsity,university,24.9300,67.1100,karachi,Gulshan-e-Iqbal,,desk_verified,true,test-fixture,test-only,,,,,,2026-11-10,Synthetic test fixture (not a real place)
+khi-test-mall-beta,Test Mall Beta,,Beta Shopping Centre,shopping_mall,24.8200,67.0300,karachi,Clifton,,desk_verified,true,test-fixture,test-only,,,,,,2026-11-10,Synthetic test fixture (not a real place)
+khi-test-hospital-gamma,Test Hospital Gamma,,,hospital,24.8900,67.0700,karachi,PECHS,,field_verified,true,test-fixture,test-only,,,,,,2026-11-10,Synthetic test fixture (not a real place)
+khi-test-nipa-chowrangi,Test Nipa Chowrangi,,Test Nipa Chowk,landmark,24.9170,67.0970,karachi,Gulshan-e-Iqbal,,desk_verified,true,test-fixture,test-only,,,,,,2026-11-10,Synthetic test fixture (not a real place)
+khi-test-hidden-candidate,Test Hidden Candidate,,,landmark,24.9000,67.1000,karachi,,,candidate,false,test-fixture,test-only,,,,,,,Synthetic test fixture (not a real place)
+khi-test-inactive-verified,Test Inactive Verified,,,landmark,24.9010,67.1010,karachi,,,desk_verified,false,test-fixture,test-only,,,,,,2026-11-10,Synthetic test fixture (not a real place)

@@ -6,7 +6,7 @@ export function pageMetadata({
   title,
   description,
   path,
-  image = "/images/landing/hero-commute.jpg",
+  image = "/images/landing/Banner_commu.png",
 }: {
   title: string;
   description: string;

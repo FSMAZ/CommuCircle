@@ -15,7 +15,8 @@
   }
 
   body {
-    @apply min-h-full;
+    @apply min-h-full font-sans antialiased;
+    font-family: var(--font-sans);
     overflow-x: clip;
   }
 

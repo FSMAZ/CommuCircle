@@ -5,6 +5,7 @@ import {
   overlapsText,
   walkMinutesFromMeters,
 } from "./geo";
+import { isStructuredPlace } from "./structured-corridor";
 
 export type MatchPlace = {
   address: string;
@@ -78,6 +79,67 @@ type RouteBundle = DailyRoute & {
 const DEST_RADIUS_M = 2000;
 /** Hard reject only beyond this (city-scale corridors still match). */
 const DEST_HARD_MAX_M = 9000;
+const BOARD_RADIUS_M = 5000;
+
+function structuredBoardingMatch(
+  home: MatchPlace,
+  route: DailyRoute,
+  stops: RouteStop[],
+  radiusMeters: number,
+): boolean {
+  if (!isStructuredPlace(home)) return false;
+  if (
+    haversineMeters(home, { lat: route.homeLat, lng: route.homeLng }) <=
+    Math.max(radiusMeters, BOARD_RADIUS_M)
+  ) {
+    return true;
+  }
+  return stops.some(
+    (s) =>
+      haversineMeters(home, s) <=
+      Math.max(radiusMeters, s.radiusMeters, 3500),
+  );
+}
+
+function structuredDestinationMatch(
+  destination: MatchPlace,
+  route: DailyRoute,
+  stops: RouteStop[],
+): boolean {
+  if (!isStructuredPlace(destination)) return false;
+  if (
+    haversineMeters(destination, {
+      lat: route.destLat,
+      lng: route.destLng,
+    }) <= DEST_RADIUS_M
+  ) {
+    return true;
+  }
+  return stops.some((s) => haversineMeters(destination, s) <= DEST_RADIUS_M);
+}
+
+function textCorridorMatch(
+  home: MatchPlace,
+  destination: MatchPlace,
+  route: DailyRoute,
+  stops: RouteStop[],
+  riderProfile: Profile,
+  driverProfile: Profile | null,
+): boolean {
+  const homeText =
+    overlapsText(home.address, route.homeAddress) ||
+    overlapsText(home.address, driverProfile?.homeArea) ||
+    overlapsText(riderProfile.homeArea, route.homeAddress) ||
+    overlapsText(riderProfile.homeArea, driverProfile?.homeArea) ||
+    stops.some((s) => overlapsText(home.address, s.address));
+  const destText =
+    overlapsText(destination.address, route.destAddress) ||
+    overlapsText(destination.address, driverProfile?.workArea) ||
+    overlapsText(riderProfile.workArea, route.destAddress) ||
+    overlapsText(riderProfile.workArea, driverProfile?.workArea) ||
+    stops.some((s) => overlapsText(destination.address, s.address));
+  return homeText && destText;
+}
 
 function minutesFromHhmm(value?: string | null) {
   if (!value || !/^\d{2}:\d{2}$/.test(value)) return null;
@@ -344,24 +406,51 @@ export function scoreRouteForRider(input: {
     (s) => haversineMeters(home, s) <= Math.max(radiusMeters, s.radiusMeters, 3500),
   );
   const driverProfile = route.account.profile;
+  const riderHomeStructured = isStructuredPlace(home);
+  const riderDestStructured = isStructuredPlace(destination);
+  const structuredBoard = structuredBoardingMatch(
+    home,
+    route,
+    route.stops,
+    radiusMeters,
+  );
+  const structuredDest = structuredDestinationMatch(
+    destination,
+    route,
+    route.stops,
+  );
   const textCorridor =
-    (overlapsText(home.address, route.homeAddress) ||
-      overlapsText(home.address, driverProfile?.homeArea) ||
-      overlapsText(riderProfile.homeArea, route.homeAddress) ||
-      overlapsText(riderProfile.homeArea, driverProfile?.homeArea) ||
-      route.stops.some((s) => overlapsText(home.address, s.address))) &&
-    (overlapsText(destination.address, route.destAddress) ||
-      overlapsText(destination.address, driverProfile?.workArea) ||
-      overlapsText(riderProfile.workArea, route.destAddress) ||
-      overlapsText(riderProfile.workArea, driverProfile?.workArea) ||
-      route.stops.some((s) => overlapsText(destination.address, s.address)));
+    !riderHomeStructured || !riderDestStructured
+      ? textCorridorMatch(
+          home,
+          destination,
+          route,
+          route.stops,
+          riderProfile,
+          driverProfile,
+        )
+      : false;
+
+  const corridorCompatible =
+    riderHomeStructured && riderDestStructured
+      ? structuredBoard && (structuredDest || nearDrop)
+      : (riderHomeStructured ? structuredBoard : textCorridor) &&
+        (riderDestStructured ? structuredDest || nearDrop : textCorridor);
 
   // Keep corridors that share a boarding stop even when ends are farther apart.
   if (
+    !corridorCompatible &&
     destDistance > DEST_HARD_MAX_M &&
     !nearDrop &&
     !textCorridor &&
     !(nearHomeBoard || nearAnyBoardStop)
+  ) {
+    return [];
+  }
+  if (
+    riderHomeStructured &&
+    riderDestStructured &&
+    !corridorCompatible
   ) {
     return [];
   }
@@ -429,8 +518,13 @@ export function scoreRouteForRider(input: {
       const walkMeters = Math.round(
         haversineMeters(home, { lat: stop.lat, lng: stop.lng }),
       );
-      // Same named corridor: allow up to ~5 km walk/pickup so catalog jitter still matches.
-      const corridorBoost = textCorridor ? 5000 : 2500;
+      // Structured coords: honor stop radius; text-only corridors get a wider band.
+      const corridorBoost =
+        riderHomeStructured && structuredBoard
+          ? Math.max(radiusMeters, stop.radiusMeters, 2500)
+          : textCorridor
+            ? 5000
+            : 2500;
       const effectiveRadius = Math.max(
         radiusMeters,
         stop.radiusMeters,

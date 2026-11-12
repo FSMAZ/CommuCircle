@@ -13,7 +13,7 @@ export function PrivacyPage() {
         compact
         title="Privacy Policy"
         description="How we think about your information, with the same calm care we bring to the commute."
-        imageSrc="/images/landing/morning-street.jpg"
+        imageSrc="/images/landing/cc-morning-commute.jpg"
         imageAlt="Quiet street representing careful handling of personal space"
       />
 

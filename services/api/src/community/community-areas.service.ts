@@ -79,8 +79,16 @@ export class CommunityAreasService {
     }
   }
 
-  async listPopular(limit = 20) {
+  async listPopular(limit = 20, q?: string) {
     const items = await this.prisma.communityArea.findMany({
+      where: q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" } },
+              { cityName: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : undefined,
       orderBy: [{ useCount: "desc" }, { name: "asc" }],
       take: limit,
     });

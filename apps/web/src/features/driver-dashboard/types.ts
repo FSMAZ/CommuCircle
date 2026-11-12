@@ -60,6 +60,8 @@ export type RiderReputation = {
   persona: string | null;
   homeArea?: string | null;
   workArea?: string | null;
+  nicOnFile?: boolean;
+  memberSince?: string | null;
   phoneVerified?: boolean;
   contactPhone?: string | null;
   ratingAvg?: number | null;
@@ -68,7 +70,7 @@ export type RiderReputation = {
 
 export type DashboardRequest = {
   id: string;
-  status: "pending" | "accepted" | "declined" | "cancelled";
+  status: "pending" | "accepted" | "rejected" | "declined" | "cancelled";
   walkMeters: number;
   walkMinutes: number;
   note: string | null;

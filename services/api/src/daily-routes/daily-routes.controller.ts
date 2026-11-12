@@ -8,12 +8,15 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from "@nestjs/common";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import { PreLaunchGuard } from "../common/pre-launch.guard";
 import { UpsertDailyRouteDto } from "./daily-routes.dto";
 import { DailyRoutesService } from "./daily-routes.service";
 
 @Controller("v1/me/daily-routes")
+@UseGuards(PreLaunchGuard)
 export class DailyRoutesController {
   constructor(private readonly routes: DailyRoutesService) {}
 

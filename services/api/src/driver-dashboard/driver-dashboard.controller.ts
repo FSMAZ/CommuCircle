@@ -7,12 +7,15 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from "@nestjs/common";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import { PreLaunchGuard } from "../common/pre-launch.guard";
 import { CreateReviewDto, StartTripDto } from "./driver-dashboard.dto";
 import { DriverDashboardService } from "./driver-dashboard.service";
 
 @Controller("v1/me/driver")
+@UseGuards(PreLaunchGuard)
 export class DriverDashboardController {
   constructor(private readonly dashboard: DriverDashboardService) {}
 

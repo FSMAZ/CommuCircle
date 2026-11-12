@@ -1,18 +1,29 @@
-import { APP_NAME, APP_TAGLINE } from "@/constants/app";
+import {
+  APP_DESCRIPTION,
+  APP_NAME,
+  APP_SUBTAGLINE,
+  APP_TAGLINE,
+} from "@/constants/app";
 
 export const siteConfig = {
   name: APP_NAME,
   tagline: APP_TAGLINE,
-  description:
-    "CommuCircle is the safest way to share your daily commute, with verified people from your company or university, on routes you already take.",
+  subtagline: APP_SUBTAGLINE,
+  description: `${APP_DESCRIPTION} CommuCircle connects people in Pakistan who share similar routes and schedules for calmer, more human daily commutes.`,
   locale: "en",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://commucircle.com",
   keywords: [
-    "commute sharing",
+    "commute sharing Pakistan",
+    "daily seat sharing",
     "trusted carpool",
-    "company commute",
+    "shared commute",
+    "Captain Circler",
+    "workplace commute",
     "university rideshare",
-    "daily commute",
-    "safe ride sharing",
   ],
+  social: {
+    linkedin: "https://www.linkedin.com/company/commucircle/",
+    instagram: "https://www.instagram.com/commucircle/",
+    x: "https://x.com/CommuCircle",
+  },
 } as const;

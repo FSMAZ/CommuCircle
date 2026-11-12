@@ -20,6 +20,7 @@ import {
 } from "./auth.dto";
 import { AuthGuard } from "../common/auth.guard";
 import { CurrentUser, Public, type AuthUser } from "../common/auth.decorators";
+import { enforceRateLimit } from "../common/simple-rate-limit";
 
 @Controller("v1/auth")
 export class AuthController {
@@ -33,6 +34,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
+    enforceRateLimit(res, authKey(req, "register"), 8, 15 * 60_000);
     const result = await this.auth.register({
       ...body,
       ip: req.ip,
@@ -55,6 +57,12 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
+    enforceRateLimit(
+      res,
+      authKey(req, "login", body.email),
+      20,
+      15 * 60_000,
+    );
     const result = await this.auth.login({
       ...body,
       ip: req.ip,
@@ -77,6 +85,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
+    enforceRateLimit(res, authKey(req, "google"), 20, 15 * 60_000);
     const result = await this.auth.googleSignIn({
       ...body,
       ip: req.ip,
@@ -99,6 +108,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
+    enforceRateLimit(res, authKey(req, "refresh"), 60, 15 * 60_000);
     const refreshToken =
       body.refreshToken ?? (req.cookies?.cc_refresh as string | undefined);
     if (!refreshToken) {
@@ -134,14 +144,30 @@ export class AuthController {
   @Public()
   @Post("password/forgot")
   @HttpCode(202)
-  forgot(@Body() body: ForgotPasswordDto) {
+  forgot(
+    @Body() body: ForgotPasswordDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    enforceRateLimit(res, authKey(req, "forgot", body.email), 5, 15 * 60_000);
     return this.auth.forgotPassword(body.email);
   }
 
   @Public()
   @Post("password/reset")
   @HttpCode(204)
-  async reset(@Body() body: ResetPasswordDto) {
+  async reset(
+    @Body() body: ResetPasswordDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    enforceRateLimit(res, authKey(req, "reset", body.email), 8, 15 * 60_000);
     await this.auth.resetPassword(body);
   }
+}
+
+function authKey(req: Request, action: string, email?: string): string {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const who = email?.trim().toLowerCase();
+  return who ? `auth:${action}:${ip}:${who}` : `auth:${action}:${ip}`;
 }

@@ -1,8 +1,10 @@
 /*
   CommuCircle Design Tokens
+  Brand palette: ./brand-colors.css (edit colors there only)
   Source of truth: sp/constitution (02, 03, 04)
-  Never hardcode brand values outside this file.
 */
+
+@import "./brand-colors.css";
 
 :root,
 [data-theme="light"] {
@@ -16,13 +18,8 @@
   --cc-surface: #ffffff;
   --cc-surface-muted: #f5f0e8;
   --cc-line: #e7e0d6;
-  --cc-brand: #0f5c4c;
-  --cc-brand-hover: #0b4a3d;
-  --cc-brand-subtle: #e6f2ee;
-  --cc-terracotta: #c46a3a;
-  --cc-terracotta-subtle: #f8ede6;
-  --cc-success: #2f6f4e;
-  --cc-success-subtle: #e8f2ec;
+  --cc-terracotta: var(--cc-accent);
+  --cc-terracotta-subtle: var(--cc-accent-subtle);
   --cc-warning: #a16207;
   --cc-warning-subtle: #f7efd9;
   --cc-danger: #b42318;
@@ -105,14 +102,6 @@
   --shadow-xl: var(--elev-4);
 
   /* Glossy gel button (Halo-style, brand-tinted) */
-  --color-brand-shine: color-mix(in srgb, var(--cc-brand) 72%, white);
-  --color-brand-depth: color-mix(in srgb, var(--cc-brand) 82%, black);
-  --gradient-button-primary: linear-gradient(
-    180deg,
-    var(--color-brand-shine) 0%,
-    var(--cc-brand) 48%,
-    var(--color-brand-depth) 100%
-  );
   --gradient-button-gloss: linear-gradient(
     180deg,
     rgb(255 255 255 / 0.55) 0%,
@@ -122,13 +111,13 @@
   --shadow-button:
     0 1px 0 rgb(255 255 255 / 0.28) inset,
     0 -2px 6px rgb(0 0 0 / 0.18) inset,
-    0 8px 22px rgb(15 92 76 / 0.32),
-    0 2px 6px rgb(15 92 76 / 0.2);
+    0 8px 22px rgb(2 88 51 / 0.32),
+    0 2px 6px rgb(0 158 70 / 0.2);
   --shadow-button-hover:
     0 1px 0 rgb(255 255 255 / 0.34) inset,
     0 -2px 6px rgb(0 0 0 / 0.16) inset,
-    0 12px 30px rgb(15 92 76 / 0.4),
-    0 4px 10px rgb(15 92 76 / 0.24);
+    0 12px 30px rgb(2 88 51 / 0.4),
+    0 4px 10px rgb(0 158 70 / 0.24);
   --shadow-button-secondary:
     0 1px 0 rgb(255 255 255 / 0.7) inset,
     0 6px 18px rgb(28 25 23 / 0.08);
@@ -159,13 +148,8 @@
   --cc-surface: #1c1917;
   --cc-surface-muted: #292524;
   --cc-line: #44403c;
-  --cc-brand: #3d9b86;
-  --cc-brand-hover: #4aaf98;
-  --cc-brand-subtle: #16352e;
-  --cc-terracotta: #d4845a;
-  --cc-terracotta-subtle: #3a241a;
-  --cc-success: #4fa37a;
-  --cc-success-subtle: #163024;
+  --cc-terracotta: var(--cc-accent);
+  --cc-terracotta-subtle: var(--cc-accent-subtle);
   --cc-warning: #d4a017;
   --cc-warning-subtle: #33260a;
   --cc-danger: #e15b50;
@@ -273,8 +257,8 @@
   --bp-xl: 1440px;
 
   /*     Type faces (app injects Next font vars)     */
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-monda), system-ui, sans-serif;
+  --font-display: var(--font-monda), system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 
   /*     Avatar     */
@@ -345,8 +329,8 @@
   --color-danger: var(--cc-danger);
   --color-info: var(--cc-info);
 
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-monda), system-ui, sans-serif;
+  --font-display: var(--font-monda), system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 
   --radius-sm: 8px;

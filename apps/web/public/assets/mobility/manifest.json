@@ -1,0 +1,1689 @@
+{
+  "version": "1.0.0",
+  "generator": "tools/3d/generate_assets.py",
+  "contract": {
+    "units": "meters",
+    "upAxis": "+Y",
+    "forwardAxis": "+Z",
+    "leftAxis": "+X",
+    "origin": "ground-plane point at the vehicle centre-line, mid-wheelbase (pedestrian: between the feet)",
+    "handedness": "right-handed (glTF 2.0)",
+    "headingConvention": "GPS heading = degrees clockwise from true north; model yaw (rotation about +Y, CCW seen from above) = 180deg - heading in the ENU-Y-up world frame (X=east, Y=up, Z=south)"
+  },
+  "brand": {
+    "green": "#009E46",
+    "deepGreen": "#22695A",
+    "yellow": "#FFC72C"
+  },
+  "lodPolicy": {
+    "metric": "apparentLengthPx",
+    "lod0MinPx": 110,
+    "lod1MinPx": 40,
+    "lod2MinPx": 10,
+    "belowMin": "instanced-marker",
+    "hysteresis": 0.15
+  },
+  "models": {
+    "bike.commuter": {
+      "type": "bike",
+      "variant": "commuter",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/bikes/commuter/bike-lod0.glb",
+        "1": "/assets/mobility/bikes/commuter/bike-lod1.glb",
+        "2": "/assets/mobility/bikes/commuter/bike-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "turn_left",
+        "turn_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 0.96,
+          "note": "engine/idle vibration on body"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 1.834690109696439
+        },
+        "turn_left": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": 22,
+          "leanDeg": -16,
+          "note": "pose clip: LoopOnce + clampWhenFinished"
+        },
+        "turn_right": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": -22,
+          "leanDeg": 16,
+          "note": "pose clip: LoopOnce + clampWhenFinished"
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on"
+        ],
+        "brake": [
+          "light_brake_on"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_rear",
+          "light_indicator_l_on_front"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_rear",
+          "light_indicator_r_on_front"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 2.005,
+        "width": 0.844,
+        "height": 1.206
+      },
+      "referenceLengthM": 2.005,
+      "wheelRadius": 0.292,
+      "maxSteerDeg": 38,
+      "defaultColors": {
+        "body": "#009E46",
+        "accent": "#22695A"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 29974,
+          "drawCalls": 33,
+          "materials": 17,
+          "bytes": 680608,
+          "sha256": "6387fce1d1de5b8e",
+          "budget": [
+            20000,
+            35000
+          ],
+          "inBudget": true,
+          "q": 0.8314,
+          "seconds": 0.4
+        },
+        "1": {
+          "triangles": 11134,
+          "drawCalls": 33,
+          "materials": 17,
+          "bytes": 300340,
+          "sha256": "0431adfada9e69ab",
+          "budget": [
+            8000,
+            15000
+          ],
+          "inBudget": true,
+          "q": 0.55,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 2864,
+          "drawCalls": 19,
+          "materials": 10,
+          "bytes": 82640,
+          "sha256": "40f8395242c8f528",
+          "budget": [
+            1000,
+            3000
+          ],
+          "inBudget": true,
+          "q": 0.1656,
+          "seconds": 0.3
+        }
+      },
+      "mobility": {
+        "type": "bike",
+        "variant": "commuter",
+        "wheelbase": 1.25,
+        "wheelRadius": 0.292,
+        "maxSteerDeg": 38,
+        "forwardAxis": "+Z"
+      }
+    },
+    "bike.default": {
+      "type": "bike",
+      "variant": "commuter",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/bikes/commuter/bike-lod0.glb",
+        "1": "/assets/mobility/bikes/commuter/bike-lod1.glb",
+        "2": "/assets/mobility/bikes/commuter/bike-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "turn_left",
+        "turn_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 0.96,
+          "note": "engine/idle vibration on body"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 1.834690109696439
+        },
+        "turn_left": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": 22,
+          "leanDeg": -16,
+          "note": "pose clip: LoopOnce + clampWhenFinished"
+        },
+        "turn_right": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": -22,
+          "leanDeg": 16,
+          "note": "pose clip: LoopOnce + clampWhenFinished"
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on"
+        ],
+        "brake": [
+          "light_brake_on"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_rear",
+          "light_indicator_l_on_front"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_rear",
+          "light_indicator_r_on_front"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 2.005,
+        "width": 0.844,
+        "height": 1.206
+      },
+      "referenceLengthM": 2.005,
+      "wheelRadius": 0.292,
+      "maxSteerDeg": 38,
+      "defaultColors": {
+        "body": "#009E46",
+        "accent": "#22695A"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 29974,
+          "drawCalls": 33,
+          "materials": 17,
+          "bytes": 680608,
+          "sha256": "6387fce1d1de5b8e",
+          "budget": [
+            20000,
+            35000
+          ],
+          "inBudget": true,
+          "q": 0.8314,
+          "seconds": 0.4
+        },
+        "1": {
+          "triangles": 11134,
+          "drawCalls": 33,
+          "materials": 17,
+          "bytes": 300340,
+          "sha256": "0431adfada9e69ab",
+          "budget": [
+            8000,
+            15000
+          ],
+          "inBudget": true,
+          "q": 0.55,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 2864,
+          "drawCalls": 19,
+          "materials": 10,
+          "bytes": 82640,
+          "sha256": "40f8395242c8f528",
+          "budget": [
+            1000,
+            3000
+          ],
+          "inBudget": true,
+          "q": 0.1656,
+          "seconds": 0.3
+        }
+      },
+      "mobility": {
+        "type": "bike",
+        "variant": "commuter",
+        "wheelbase": 1.25,
+        "wheelRadius": 0.292,
+        "maxSteerDeg": 38,
+        "forwardAxis": "+Z"
+      },
+      "alias": "bike.commuter"
+    },
+    "bike.electric": {
+      "type": "bike",
+      "variant": "electric",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/bikes/electric/bike-lod0.glb",
+        "1": "/assets/mobility/bikes/electric/bike-lod1.glb",
+        "2": "/assets/mobility/bikes/electric/bike-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "turn_left",
+        "turn_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 0.96,
+          "note": "engine/idle vibration on body"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 1.82212373908208
+        },
+        "turn_left": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": 22,
+          "leanDeg": -16,
+          "note": "pose clip: LoopOnce + clampWhenFinished"
+        },
+        "turn_right": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": -22,
+          "leanDeg": 16,
+          "note": "pose clip: LoopOnce + clampWhenFinished"
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on"
+        ],
+        "brake": [
+          "light_brake_on"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_rear",
+          "light_indicator_l_on_front"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_rear",
+          "light_indicator_r_on_front"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 2.005,
+        "width": 0.844,
+        "height": 1.21
+      },
+      "referenceLengthM": 2.005,
+      "wheelRadius": 0.29,
+      "maxSteerDeg": 38,
+      "defaultColors": {
+        "accent": "#009E46",
+        "body": "#FFC72C"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 30054,
+          "drawCalls": 32,
+          "materials": 16,
+          "bytes": 654200,
+          "sha256": "2b9be26a026c2253",
+          "budget": [
+            20000,
+            35000
+          ],
+          "inBudget": true,
+          "q": 0.9161,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 10826,
+          "drawCalls": 32,
+          "materials": 16,
+          "bytes": 288876,
+          "sha256": "5754a6a3692047d5",
+          "budget": [
+            8000,
+            15000
+          ],
+          "inBudget": true,
+          "q": 0.5975,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 2756,
+          "drawCalls": 19,
+          "materials": 10,
+          "bytes": 79796,
+          "sha256": "3d620e3f3e4524ba",
+          "budget": [
+            1000,
+            3000
+          ],
+          "inBudget": true,
+          "q": 0.1747,
+          "seconds": 0.3
+        }
+      },
+      "mobility": {
+        "type": "bike",
+        "variant": "electric",
+        "wheelbase": 1.28,
+        "wheelRadius": 0.29,
+        "maxSteerDeg": 38,
+        "forwardAxis": "+Z"
+      }
+    },
+    "bike.sport": {
+      "type": "bike",
+      "variant": "sport",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/bikes/sport/bike-lod0.glb",
+        "1": "/assets/mobility/bikes/sport/bike-lod1.glb",
+        "2": "/assets/mobility/bikes/sport/bike-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "turn_left",
+        "turn_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 0.96,
+          "note": "engine/idle vibration on body"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 1.8849555921538759
+        },
+        "turn_left": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": 22,
+          "leanDeg": -16,
+          "note": "pose clip: LoopOnce + clampWhenFinished"
+        },
+        "turn_right": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": -22,
+          "leanDeg": 16,
+          "note": "pose clip: LoopOnce + clampWhenFinished"
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on_l",
+          "light_head_on_r"
+        ],
+        "brake": [
+          "light_brake_on"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_rear",
+          "light_indicator_l_on_front"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_rear",
+          "light_indicator_r_on_front"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 1.933,
+        "width": 0.732,
+        "height": 1.162
+      },
+      "referenceLengthM": 1.933,
+      "wheelRadius": 0.3,
+      "maxSteerDeg": 38,
+      "defaultColors": {
+        "body": "#22695A",
+        "accent": "#FFC72C"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 30514,
+          "drawCalls": 34,
+          "materials": 17,
+          "bytes": 690172,
+          "sha256": "2cb44e5e073528fa",
+          "budget": [
+            20000,
+            35000
+          ],
+          "inBudget": true,
+          "q": 0.8886,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 11158,
+          "drawCalls": 34,
+          "materials": 17,
+          "bytes": 305588,
+          "sha256": "06956303104cf91d",
+          "budget": [
+            8000,
+            15000
+          ],
+          "inBudget": true,
+          "q": 0.6261,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 2116,
+          "drawCalls": 18,
+          "materials": 10,
+          "bytes": 68384,
+          "sha256": "cb10c2e5c2e5effd",
+          "budget": [
+            1000,
+            3000
+          ],
+          "inBudget": true,
+          "q": 0.2218,
+          "seconds": 0.0
+        }
+      },
+      "mobility": {
+        "type": "bike",
+        "variant": "sport",
+        "wheelbase": 1.33,
+        "wheelRadius": 0.3,
+        "maxSteerDeg": 38,
+        "forwardAxis": "+Z"
+      }
+    },
+    "car.default": {
+      "type": "car",
+      "variant": "sedan",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/cars/sedan/car-lod0.glb",
+        "1": "/assets/mobility/cars/sedan/car-lod1.glb",
+        "2": "/assets/mobility/cars/sedan/car-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "turning",
+        "turn_left",
+        "turn_right",
+        "braking",
+        "indicator_left",
+        "indicator_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 0.99,
+          "note": "idle engine vibration"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 2.1362830044410597
+        },
+        "turning": {
+          "loop": true,
+          "duration": 4.0,
+          "note": "steering sweep +-30 deg (demo); drive steering procedurally in production"
+        },
+        "turn_left": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": 26
+        },
+        "turn_right": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": -26
+        },
+        "braking": {
+          "loop": false,
+          "duration": 0.9,
+          "note": "brake lights + 1.2 deg nose dive"
+        },
+        "indicator_left": {
+          "loop": true,
+          "duration": 0.66
+        },
+        "indicator_right": {
+          "loop": true,
+          "duration": 0.66
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on_l",
+          "light_head_on_r"
+        ],
+        "brake": [
+          "light_brake_on_l",
+          "light_brake_on_r"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_front",
+          "light_indicator_l_on_rear",
+          "light_indicator_l_on_side"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_front",
+          "light_indicator_r_on_rear",
+          "light_indicator_r_on_side"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 4.644,
+        "width": 2.053,
+        "height": 1.459
+      },
+      "referenceLengthM": 4.644,
+      "wheelRadius": 0.34,
+      "maxSteerDeg": 34,
+      "defaultColors": {
+        "body": "#22695A",
+        "accent": "#009E46"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 36644,
+          "drawCalls": 48,
+          "materials": 16,
+          "bytes": 778008,
+          "sha256": "9d2f1a7d7f6d4d62",
+          "budget": [
+            25000,
+            45000
+          ],
+          "inBudget": true,
+          "q": 0.5258,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 13322,
+          "drawCalls": 42,
+          "materials": 15,
+          "bytes": 332104,
+          "sha256": "e09f20f230258520",
+          "budget": [
+            10000,
+            18000
+          ],
+          "inBudget": true,
+          "q": 0.55,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 2648,
+          "drawCalls": 22,
+          "materials": 10,
+          "bytes": 85360,
+          "sha256": "010b0af87852d5f7",
+          "budget": [
+            1000,
+            4000
+          ],
+          "inBudget": true,
+          "q": 0.3,
+          "seconds": 0.0
+        }
+      },
+      "mobility": {
+        "type": "car",
+        "variant": "sedan",
+        "wheelbase": 2.7,
+        "wheelRadius": 0.34,
+        "maxSteerDeg": 34,
+        "forwardAxis": "+Z"
+      },
+      "alias": "car.sedan"
+    },
+    "car.hatchback": {
+      "type": "car",
+      "variant": "hatchback",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/cars/hatchback/car-lod0.glb",
+        "1": "/assets/mobility/cars/hatchback/car-lod1.glb",
+        "2": "/assets/mobility/cars/hatchback/car-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "turning",
+        "turn_left",
+        "turn_right",
+        "braking",
+        "indicator_left",
+        "indicator_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 0.99,
+          "note": "idle engine vibration"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 1.8849555921538759
+        },
+        "turning": {
+          "loop": true,
+          "duration": 4.0,
+          "note": "steering sweep +-30 deg (demo); drive steering procedurally in production"
+        },
+        "turn_left": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": 26
+        },
+        "turn_right": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": -26
+        },
+        "braking": {
+          "loop": false,
+          "duration": 0.9,
+          "note": "brake lights + 1.2 deg nose dive"
+        },
+        "indicator_left": {
+          "loop": true,
+          "duration": 0.66
+        },
+        "indicator_right": {
+          "loop": true,
+          "duration": 0.66
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on_l",
+          "light_head_on_r"
+        ],
+        "brake": [
+          "light_brake_on_l",
+          "light_brake_on_r"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_front",
+          "light_indicator_l_on_rear",
+          "light_indicator_l_on_side"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_front",
+          "light_indicator_r_on_rear",
+          "light_indicator_r_on_side"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 4.137,
+        "width": 1.956,
+        "height": 1.535
+      },
+      "referenceLengthM": 4.137,
+      "wheelRadius": 0.3,
+      "maxSteerDeg": 34,
+      "defaultColors": {
+        "body": "#FFC72C",
+        "accent": "#22695A"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 36644,
+          "drawCalls": 48,
+          "materials": 16,
+          "bytes": 777924,
+          "sha256": "5ed0fd028913be4f",
+          "budget": [
+            25000,
+            45000
+          ],
+          "inBudget": true,
+          "q": 0.5264,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 13322,
+          "drawCalls": 42,
+          "materials": 15,
+          "bytes": 332048,
+          "sha256": "e08b60ebec866b5d",
+          "budget": [
+            10000,
+            18000
+          ],
+          "inBudget": true,
+          "q": 0.55,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 2648,
+          "drawCalls": 22,
+          "materials": 10,
+          "bytes": 85360,
+          "sha256": "2633b53d448b77f0",
+          "budget": [
+            1000,
+            4000
+          ],
+          "inBudget": true,
+          "q": 0.3,
+          "seconds": 0.0
+        }
+      },
+      "mobility": {
+        "type": "car",
+        "variant": "hatchback",
+        "wheelbase": 2.43,
+        "wheelRadius": 0.3,
+        "maxSteerDeg": 34,
+        "forwardAxis": "+Z"
+      }
+    },
+    "car.sedan": {
+      "type": "car",
+      "variant": "sedan",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/cars/sedan/car-lod0.glb",
+        "1": "/assets/mobility/cars/sedan/car-lod1.glb",
+        "2": "/assets/mobility/cars/sedan/car-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "turning",
+        "turn_left",
+        "turn_right",
+        "braking",
+        "indicator_left",
+        "indicator_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 0.99,
+          "note": "idle engine vibration"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 2.1362830044410597
+        },
+        "turning": {
+          "loop": true,
+          "duration": 4.0,
+          "note": "steering sweep +-30 deg (demo); drive steering procedurally in production"
+        },
+        "turn_left": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": 26
+        },
+        "turn_right": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": -26
+        },
+        "braking": {
+          "loop": false,
+          "duration": 0.9,
+          "note": "brake lights + 1.2 deg nose dive"
+        },
+        "indicator_left": {
+          "loop": true,
+          "duration": 0.66
+        },
+        "indicator_right": {
+          "loop": true,
+          "duration": 0.66
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on_l",
+          "light_head_on_r"
+        ],
+        "brake": [
+          "light_brake_on_l",
+          "light_brake_on_r"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_front",
+          "light_indicator_l_on_rear",
+          "light_indicator_l_on_side"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_front",
+          "light_indicator_r_on_rear",
+          "light_indicator_r_on_side"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 4.644,
+        "width": 2.053,
+        "height": 1.459
+      },
+      "referenceLengthM": 4.644,
+      "wheelRadius": 0.34,
+      "maxSteerDeg": 34,
+      "defaultColors": {
+        "body": "#22695A",
+        "accent": "#009E46"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 36644,
+          "drawCalls": 48,
+          "materials": 16,
+          "bytes": 778008,
+          "sha256": "9d2f1a7d7f6d4d62",
+          "budget": [
+            25000,
+            45000
+          ],
+          "inBudget": true,
+          "q": 0.5258,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 13322,
+          "drawCalls": 42,
+          "materials": 15,
+          "bytes": 332104,
+          "sha256": "e09f20f230258520",
+          "budget": [
+            10000,
+            18000
+          ],
+          "inBudget": true,
+          "q": 0.55,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 2648,
+          "drawCalls": 22,
+          "materials": 10,
+          "bytes": 85360,
+          "sha256": "010b0af87852d5f7",
+          "budget": [
+            1000,
+            4000
+          ],
+          "inBudget": true,
+          "q": 0.3,
+          "seconds": 0.0
+        }
+      },
+      "mobility": {
+        "type": "car",
+        "variant": "sedan",
+        "wheelbase": 2.7,
+        "wheelRadius": 0.34,
+        "maxSteerDeg": 34,
+        "forwardAxis": "+Z"
+      }
+    },
+    "car.suv": {
+      "type": "car",
+      "variant": "suv",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/cars/suv/car-lod0.glb",
+        "1": "/assets/mobility/cars/suv/car-lod1.glb",
+        "2": "/assets/mobility/cars/suv/car-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "turning",
+        "turn_left",
+        "turn_right",
+        "braking",
+        "indicator_left",
+        "indicator_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 0.99,
+          "note": "idle engine vibration"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 2.419026343264141
+        },
+        "turning": {
+          "loop": true,
+          "duration": 4.0,
+          "note": "steering sweep +-30 deg (demo); drive steering procedurally in production"
+        },
+        "turn_left": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": 26
+        },
+        "turn_right": {
+          "loop": false,
+          "duration": 1.0,
+          "steerDeg": -26
+        },
+        "braking": {
+          "loop": false,
+          "duration": 0.9,
+          "note": "brake lights + 1.2 deg nose dive"
+        },
+        "indicator_left": {
+          "loop": true,
+          "duration": 0.66
+        },
+        "indicator_right": {
+          "loop": true,
+          "duration": 0.66
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on_l",
+          "light_head_on_r"
+        ],
+        "brake": [
+          "light_brake_on_l",
+          "light_brake_on_r"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_front",
+          "light_indicator_l_on_rear",
+          "light_indicator_l_on_side"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_front",
+          "light_indicator_r_on_rear",
+          "light_indicator_r_on_side"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 4.774,
+        "width": 2.158,
+        "height": 1.87
+      },
+      "referenceLengthM": 4.774,
+      "wheelRadius": 0.385,
+      "maxSteerDeg": 34,
+      "defaultColors": {
+        "body": "#009E46",
+        "accent": "#22695A"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 36956,
+          "drawCalls": 49,
+          "materials": 16,
+          "bytes": 784808,
+          "sha256": "53bad230a37ff651",
+          "budget": [
+            25000,
+            45000
+          ],
+          "inBudget": true,
+          "q": 0.5251,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 13634,
+          "drawCalls": 43,
+          "materials": 15,
+          "bytes": 338872,
+          "sha256": "ef8b0946c44356f4",
+          "budget": [
+            10000,
+            18000
+          ],
+          "inBudget": true,
+          "q": 0.55,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 2648,
+          "drawCalls": 22,
+          "materials": 10,
+          "bytes": 85332,
+          "sha256": "b6f174252b823336",
+          "budget": [
+            1000,
+            4000
+          ],
+          "inBudget": true,
+          "q": 0.3,
+          "seconds": 0.0
+        }
+      },
+      "mobility": {
+        "type": "car",
+        "variant": "suv",
+        "wheelbase": 2.8,
+        "wheelRadius": 0.385,
+        "maxSteerDeg": 34,
+        "forwardAxis": "+Z"
+      }
+    },
+    "pedestrian.default": {
+      "type": "pedestrian",
+      "variant": "standard",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/pedestrians/standard/pedestrian-lod0.glb",
+        "1": "/assets/mobility/pedestrians/standard/pedestrian-lod1.glb",
+        "2": "/assets/mobility/pedestrians/standard/pedestrian-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "run"
+      ],
+      "clips": {
+        "walk": {
+          "duration": 1.06,
+          "referenceSpeedMps": 1.592,
+          "loop": true,
+          "stanceSamples": 38
+        },
+        "run": {
+          "duration": 0.7,
+          "referenceSpeedMps": 4.038,
+          "loop": true,
+          "stanceSamples": 16
+        },
+        "idle": {
+          "duration": 4.0,
+          "loop": true
+        }
+      },
+      "lights": {},
+      "overrideMaterials": [
+        "MAT_top",
+        "MAT_bottom",
+        "MAT_shoes",
+        "MAT_skin",
+        "MAT_hair"
+      ],
+      "dimensions": {
+        "length": 0.309,
+        "width": 0.53,
+        "height": 1.775
+      },
+      "referenceLengthM": 0.309,
+      "wheelRadius": null,
+      "maxSteerDeg": null,
+      "defaultColors": {
+        "top": "#22695A",
+        "skin": "#B98462",
+        "hair": "#14100E",
+        "bottom": "#232B2E",
+        "shoes": "#FFC72C"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 11794,
+          "drawCalls": 7,
+          "materials": 7,
+          "bytes": 472204,
+          "sha256": "dfe676d641d18c94",
+          "budget": [
+            8000,
+            18000
+          ],
+          "inBudget": true,
+          "q": 1.0901,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 5436,
+          "drawCalls": 7,
+          "materials": 7,
+          "bytes": 263048,
+          "sha256": "a656645ea73109ad",
+          "budget": [
+            3000,
+            8000
+          ],
+          "inBudget": true,
+          "q": 0.9608,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 1184,
+          "drawCalls": 6,
+          "materials": 6,
+          "bytes": 115592,
+          "sha256": "a7e5ef6ecd52c188",
+          "budget": [
+            500,
+            2000
+          ],
+          "inBudget": true,
+          "q": 0.273,
+          "seconds": 0.1
+        }
+      },
+      "mobility": {
+        "type": "pedestrian",
+        "variant": "standard",
+        "heightM": 1.74,
+        "forwardAxis": "+Z",
+        "skeleton": [
+          "Hips",
+          "Spine",
+          "Chest",
+          "Neck",
+          "Head",
+          "Shoulder_L",
+          "UpperArm_L",
+          "Forearm_L",
+          "Hand_L",
+          "Shoulder_R",
+          "UpperArm_R",
+          "Forearm_R",
+          "Hand_R",
+          "UpLeg_L",
+          "LoLeg_L",
+          "Foot_L",
+          "Toe_L",
+          "UpLeg_R",
+          "LoLeg_R",
+          "Foot_R",
+          "Toe_R"
+        ]
+      },
+      "alias": "pedestrian.standard"
+    },
+    "pedestrian.standard": {
+      "type": "pedestrian",
+      "variant": "standard",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/pedestrians/standard/pedestrian-lod0.glb",
+        "1": "/assets/mobility/pedestrians/standard/pedestrian-lod1.glb",
+        "2": "/assets/mobility/pedestrians/standard/pedestrian-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "walk",
+        "run"
+      ],
+      "clips": {
+        "walk": {
+          "duration": 1.06,
+          "referenceSpeedMps": 1.592,
+          "loop": true,
+          "stanceSamples": 38
+        },
+        "run": {
+          "duration": 0.7,
+          "referenceSpeedMps": 4.038,
+          "loop": true,
+          "stanceSamples": 16
+        },
+        "idle": {
+          "duration": 4.0,
+          "loop": true
+        }
+      },
+      "lights": {},
+      "overrideMaterials": [
+        "MAT_top",
+        "MAT_bottom",
+        "MAT_shoes",
+        "MAT_skin",
+        "MAT_hair"
+      ],
+      "dimensions": {
+        "length": 0.309,
+        "width": 0.53,
+        "height": 1.775
+      },
+      "referenceLengthM": 0.309,
+      "wheelRadius": null,
+      "maxSteerDeg": null,
+      "defaultColors": {
+        "top": "#22695A",
+        "skin": "#B98462",
+        "hair": "#14100E",
+        "bottom": "#232B2E",
+        "shoes": "#FFC72C"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 11794,
+          "drawCalls": 7,
+          "materials": 7,
+          "bytes": 472204,
+          "sha256": "dfe676d641d18c94",
+          "budget": [
+            8000,
+            18000
+          ],
+          "inBudget": true,
+          "q": 1.0901,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 5436,
+          "drawCalls": 7,
+          "materials": 7,
+          "bytes": 263048,
+          "sha256": "a656645ea73109ad",
+          "budget": [
+            3000,
+            8000
+          ],
+          "inBudget": true,
+          "q": 0.9608,
+          "seconds": 0.1
+        },
+        "2": {
+          "triangles": 1184,
+          "drawCalls": 6,
+          "materials": 6,
+          "bytes": 115592,
+          "sha256": "a7e5ef6ecd52c188",
+          "budget": [
+            500,
+            2000
+          ],
+          "inBudget": true,
+          "q": 0.273,
+          "seconds": 0.1
+        }
+      },
+      "mobility": {
+        "type": "pedestrian",
+        "variant": "standard",
+        "heightM": 1.74,
+        "forwardAxis": "+Z",
+        "skeleton": [
+          "Hips",
+          "Spine",
+          "Chest",
+          "Neck",
+          "Head",
+          "Shoulder_L",
+          "UpperArm_L",
+          "Forearm_L",
+          "Hand_L",
+          "Shoulder_R",
+          "UpperArm_R",
+          "Forearm_R",
+          "Hand_R",
+          "UpLeg_L",
+          "LoLeg_L",
+          "Foot_L",
+          "Toe_L",
+          "UpLeg_R",
+          "LoLeg_R",
+          "Foot_R",
+          "Toe_R"
+        ]
+      }
+    },
+    "rickshaw.default": {
+      "type": "rickshaw",
+      "variant": "standard",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/rickshaws/standard/rickshaw-lod0.glb",
+        "1": "/assets/mobility/rickshaws/standard/rickshaw-lod1.glb",
+        "2": "/assets/mobility/rickshaws/standard/rickshaw-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "steering",
+        "braking",
+        "indicator_left",
+        "indicator_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 1.0,
+          "note": "2-stroke/CNG idle shudder"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 1.4765485471872026
+        },
+        "steering": {
+          "loop": true,
+          "duration": 4.0,
+          "note": "steering sweep +-35 deg (demo)"
+        },
+        "braking": {
+          "loop": false,
+          "duration": 0.9,
+          "note": "brake lights + nose dive"
+        },
+        "indicator_left": {
+          "loop": true,
+          "duration": 0.66
+        },
+        "indicator_right": {
+          "loop": true,
+          "duration": 0.66
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on"
+        ],
+        "brake": [
+          "light_brake_on_l",
+          "light_brake_on_r"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_front",
+          "light_indicator_l_on_rear"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_front",
+          "light_indicator_r_on_rear"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 2.763,
+        "width": 1.628,
+        "height": 1.829
+      },
+      "referenceLengthM": 2.763,
+      "wheelRadius": 0.235,
+      "maxSteerDeg": 42,
+      "defaultColors": {
+        "body": "#009E46",
+        "accent": "#FFC72C"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 30014,
+          "drawCalls": 35,
+          "materials": 19,
+          "bytes": 642740,
+          "sha256": "0b734e524864dca0",
+          "budget": [
+            20000,
+            35000
+          ],
+          "inBudget": true,
+          "q": 0.7618,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 11186,
+          "drawCalls": 35,
+          "materials": 19,
+          "bytes": 294008,
+          "sha256": "774c51713d2d3c03",
+          "budget": [
+            8000,
+            15000
+          ],
+          "inBudget": true,
+          "q": 0.5927,
+          "seconds": 0.0
+        },
+        "2": {
+          "triangles": 2492,
+          "drawCalls": 21,
+          "materials": 11,
+          "bytes": 82816,
+          "sha256": "e9d95c652580db1d",
+          "budget": [
+            1000,
+            3000
+          ],
+          "inBudget": true,
+          "q": 0.1805,
+          "seconds": 0.1
+        }
+      },
+      "mobility": {
+        "type": "rickshaw",
+        "variant": "standard",
+        "wheelbase": 1.88,
+        "wheelRadius": 0.235,
+        "maxSteerDeg": 42,
+        "forwardAxis": "+Z"
+      },
+      "alias": "rickshaw.standard"
+    },
+    "rickshaw.standard": {
+      "type": "rickshaw",
+      "variant": "standard",
+      "units": "meters",
+      "forwardAxis": "+Z",
+      "upAxis": "+Y",
+      "origin": "ground-center",
+      "lod": {
+        "0": "/assets/mobility/rickshaws/standard/rickshaw-lod0.glb",
+        "1": "/assets/mobility/rickshaws/standard/rickshaw-lod1.glb",
+        "2": "/assets/mobility/rickshaws/standard/rickshaw-lod2.glb"
+      },
+      "animations": [
+        "idle",
+        "moving",
+        "steering",
+        "braking",
+        "indicator_left",
+        "indicator_right"
+      ],
+      "clips": {
+        "idle": {
+          "loop": true,
+          "duration": 1.0,
+          "note": "2-stroke/CNG idle shudder"
+        },
+        "moving": {
+          "loop": true,
+          "referenceSpeedMps": 1.0,
+          "duration": 1.4765485471872026
+        },
+        "steering": {
+          "loop": true,
+          "duration": 4.0,
+          "note": "steering sweep +-35 deg (demo)"
+        },
+        "braking": {
+          "loop": false,
+          "duration": 0.9,
+          "note": "brake lights + nose dive"
+        },
+        "indicator_left": {
+          "loop": true,
+          "duration": 0.66
+        },
+        "indicator_right": {
+          "loop": true,
+          "duration": 0.66
+        }
+      },
+      "lights": {
+        "head": [
+          "light_head_on"
+        ],
+        "brake": [
+          "light_brake_on_l",
+          "light_brake_on_r"
+        ],
+        "indicator_l": [
+          "light_indicator_l_on_front",
+          "light_indicator_l_on_rear"
+        ],
+        "indicator_r": [
+          "light_indicator_r_on_front",
+          "light_indicator_r_on_rear"
+        ]
+      },
+      "overrideMaterials": [
+        "MAT_body",
+        "MAT_accent"
+      ],
+      "dimensions": {
+        "length": 2.763,
+        "width": 1.628,
+        "height": 1.829
+      },
+      "referenceLengthM": 2.763,
+      "wheelRadius": 0.235,
+      "maxSteerDeg": 42,
+      "defaultColors": {
+        "body": "#009E46",
+        "accent": "#FFC72C"
+      },
+      "lodStats": {
+        "0": {
+          "triangles": 30014,
+          "drawCalls": 35,
+          "materials": 19,
+          "bytes": 642740,
+          "sha256": "0b734e524864dca0",
+          "budget": [
+            20000,
+            35000
+          ],
+          "inBudget": true,
+          "q": 0.7618,
+          "seconds": 0.1
+        },
+        "1": {
+          "triangles": 11186,
+          "drawCalls": 35,
+          "materials": 19,
+          "bytes": 294008,
+          "sha256": "774c51713d2d3c03",
+          "budget": [
+            8000,
+            15000
+          ],
+          "inBudget": true,
+          "q": 0.5927,
+          "seconds": 0.0
+        },
+        "2": {
+          "triangles": 2492,
+          "drawCalls": 21,
+          "materials": 11,
+          "bytes": 82816,
+          "sha256": "e9d95c652580db1d",
+          "budget": [
+            1000,
+            3000
+          ],
+          "inBudget": true,
+          "q": 0.1805,
+          "seconds": 0.1
+        }
+      },
+      "mobility": {
+        "type": "rickshaw",
+        "variant": "standard",
+        "wheelbase": 1.88,
+        "wheelRadius": 0.235,
+        "maxSteerDeg": 42,
+        "forwardAxis": "+Z"
+      }
+    }
+  }
+}

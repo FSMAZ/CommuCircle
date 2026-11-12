@@ -1,9 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Check } from "lucide-react";
 
 import type { RouteStop } from "@/features/onboarding/corridor-engine";
-import { CorridorMap } from "@/features/onboarding/corridor-map";
+
+const CorridorMap = dynamic(
+  () =>
+    import("@/features/onboarding/corridor-map").then((mod) => mod.CorridorMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-56 items-center justify-center rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] text-[13px] text-[var(--color-fg-muted)]">
+        Loading map…
+      </div>
+    ),
+  },
+);
 
 type CorridorRoutesStepProps = {
   cityName: string;

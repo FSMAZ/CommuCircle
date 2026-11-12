@@ -1,0 +1,14 @@
+category,osm_name,osm_id,wikidata_id,lat,lng,agreement_m,reason
+college_school,NCR-CET College,node/5134493324,Q15983478,24.860455,67.070001,3165,OSM/Wikidata disagree: 3165 m > 500 m tolerance
+hospital,جناح ہسپتال,node/8950847479,Q11046934,24.852475,67.045914,496,duplicate of Q11046934; closer OSM object kept
+hospital,Holy Family Hospital,way/687246886,Q6847595,24.872157,67.028036,811,OSM/Wikidata disagree: 811 m > 500 m tolerance
+hospital,Liaquat National Hospital,relation/17336275,Q6540194,24.892280,67.068245,873,OSM/Wikidata disagree: 873 m > 500 m tolerance
+railway_station,بادل نالا,node/13368860507,Q18346558,24.844825,67.367164,,disused/abandoned lifecycle tag
+landmark,Manora Fort,node/5664187589,Q18708384,24.789771,66.979547,,private access
+landmark,Bagh e Karachi,way/26581277,Q123630958,24.913992,67.106832,,no wikidata coordinate (P625)
+landmark,Urban Forest,way/487765038,Q107490362,24.823646,67.031949,2220,OSM/Wikidata disagree: 2220 m > 600 m tolerance
+landmark,KMC Football Stadium,way/665629968,Q5009925,24.861590,67.008903,2134,OSM/Wikidata disagree: 2134 m > 600 m tolerance
+landmark,باغ قائد اعظم,way/687678645,Q4841612,24.874701,67.039850,3277,OSM/Wikidata disagree: 3277 m > 600 m tolerance
+landmark,"National Stadium, Karachi",node/5091305056,Q3007369,24.892804,67.082938,400,duplicate of Q3007369; closer OSM object kept
+landmark,Nishan-e-Pakistan,way/1372241607,Q25223275,24.796273,67.037528,,private access
+landmark,Martyrs of Karsaz Monument,way/1529927445,Q2393199,24.874286,67.096647,10118,OSM/Wikidata disagree: 10118 m > 600 m tolerance

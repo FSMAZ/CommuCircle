@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 
-import { siteConfig } from "@/config/site";
+import { APP_DESCRIPTION, APP_TAGLINE } from "@/constants/app";
 import { HomePage } from "@/features/marketing/home-page";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${siteConfig.name}, The safest way to share your daily commute`,
+    absolute: `CommuCircle | ${APP_TAGLINE}`,
   },
-  description: siteConfig.description,
+  description: `${APP_DESCRIPTION} ${siteConfig.description}`,
   keywords: [...siteConfig.keywords],
   alternates: { canonical: "/" },
   openGraph: {
@@ -15,22 +16,22 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: siteConfig.url,
     siteName: siteConfig.name,
-    title: `${siteConfig.name}, Safest daily commute sharing`,
-    description: siteConfig.description,
+    title: `CommuCircle | ${APP_TAGLINE}`,
+    description: APP_DESCRIPTION,
     images: [
       {
-        url: "/images/landing/hero-commute.jpg",
+        url: "/images/landing/cc-map-hero.jpg",
         width: 2400,
         height: 1600,
-        alt: "Calm dawn road, CommuCircle commute",
+        alt: "CommuCircle, move together across Pakistan",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name}, Safest daily commute sharing`,
-    description: siteConfig.description,
-    images: ["/images/landing/hero-commute.jpg"],
+    title: `CommuCircle | ${APP_TAGLINE}`,
+    description: APP_DESCRIPTION,
+    images: ["/images/landing/cc-map-hero.jpg"],
   },
   robots: { index: true, follow: true },
 };

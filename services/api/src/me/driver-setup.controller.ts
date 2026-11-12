@@ -6,11 +6,12 @@ import {
   HttpCode,
   Patch,
   Post,
+  UseGuards,
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { AuthService } from "../auth/auth.service";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
-import { ensureDefaultDailyRoute } from "../daily-routes/ensure-default-route";
+import { PreLaunchGuard } from "../common/pre-launch.guard";
 import { PrismaService } from "../prisma/prisma.service";
 import { DriverSetupPatchDto } from "./driver-setup.dto";
 
@@ -30,6 +31,7 @@ type DriverDataShape = {
 };
 
 @Controller("v1/me/driver-setup")
+@UseGuards(PreLaunchGuard)
 export class DriverSetupController {
   constructor(
     private readonly auth: AuthService,
@@ -167,7 +169,7 @@ export class DriverSetupController {
       },
     });
 
-    await ensureDefaultDailyRoute(this.prisma, user.accountId, profile);
+    void profile;
 
     return this.auth.buildMe(user.accountId);
   }

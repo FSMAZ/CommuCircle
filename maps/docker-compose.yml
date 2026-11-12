@@ -1,0 +1,56 @@
+services:
+  maps-postgis:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: commucircle_maps
+      POSTGRES_PASSWORD: commucircle_maps
+      POSTGRES_DB: commucircle_maps
+    volumes:
+      - maps_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U commucircle_maps -d commucircle_maps"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  osrm:
+    profiles: ["osrm"]
+    image: ghcr.io/project-osrm/osrm-backend:latest
+    restart: unless-stopped
+    command: osrm-routed --algorithm mld /data/pakistan-260805.osrm
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../data:/data:ro
+
+  tiles:
+    profiles: ["tiles"]
+    image: maptiler/tileserver-gl:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./tiles:/data
+
+  maps-api:
+    build:
+      context: ../services/maps-api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      OSRM_URL: http://host.docker.internal:5000
+      DATABASE_URL: postgresql://commucircle_maps:commucircle_maps@maps-postgis:5432/commucircle_maps
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      maps-postgis:
+        condition: service_healthy
+
+volumes:
+  maps_pg_data:

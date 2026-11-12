@@ -13,7 +13,7 @@ export function TermsPage() {
         compact
         title="Terms of Service"
         description="The ground rules for using CommuCircle’s public website and early conversations with our team."
-        imageSrc="/images/landing/hero-commute.jpg"
+        imageSrc="/images/landing/cc-dawn-journey.jpg"
         imageAlt="Open road representing clear terms for the journey ahead"
       />
 

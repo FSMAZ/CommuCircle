@@ -13,7 +13,8 @@ import type {
   StopKind,
   UpsertDailyRouteBody,
 } from "@/features/routes/types";
-import { WEEKDAYS, WEEKENDS } from "@/features/routes/types";
+import { WEEKDAYS, WEEKENDS, ALL_DAYS } from "@/features/routes/types";
+import { arrangeStopsAlongJourney } from "@/features/routes/route-draft-logic";
 
 function newClientId() {
   return crypto.randomUUID();
@@ -68,11 +69,23 @@ export function useRouteDraft(initial?: RouteDraft) {
   const [draft, setDraft] = useState<RouteDraft>(initial ?? emptyDraft());
 
   const setHome = useCallback((home: PlacePoint | null) => {
-    setDraft((d) => ({ ...d, home }));
+    setDraft((d) => ({
+      ...d,
+      home,
+      encodedPolyline: null,
+      distanceMeters: null,
+      durationSeconds: null,
+    }));
   }, []);
 
   const setDestination = useCallback((destination: PlacePoint | null) => {
-    setDraft((d) => ({ ...d, destination }));
+    setDraft((d) => ({
+      ...d,
+      destination,
+      encodedPolyline: null,
+      distanceMeters: null,
+      durationSeconds: null,
+    }));
   }, []);
 
   const addStop = useCallback((kind: StopKind, place: PlacePoint) => {
@@ -101,8 +114,11 @@ export function useRouteDraft(initial?: RouteDraft) {
     (clientId: string, patch: Partial<DraftStop>) => {
       setDraft((d) => ({
         ...d,
-        stops: d.stops.map((s) =>
-          s.clientId === clientId ? { ...s, ...patch } : s,
+        stops: arrangeStopsAlongJourney(
+          d.stops.map((s) =>
+            s.clientId === clientId ? { ...s, ...patch } : s,
+          ),
+          { home: d.home, destination: d.destination },
         ),
       }));
     },
@@ -113,6 +129,9 @@ export function useRouteDraft(initial?: RouteDraft) {
     setDraft((d) => ({
       ...d,
       stops: d.stops.filter((s) => s.clientId !== clientId),
+      encodedPolyline: null,
+      distanceMeters: null,
+      durationSeconds: null,
     }));
   }, []);
 
@@ -122,13 +141,56 @@ export function useRouteDraft(initial?: RouteDraft) {
       if (index < 0) return d;
       const next = index + direction;
       if (next < 0 || next >= d.stops.length) return d;
-      const a = d.stops[index]!;
-      const b = d.stops[next]!;
-      if (a.kind !== b.kind) return d;
       const stops = d.stops.slice();
-      stops[index] = b;
-      stops[next] = a;
+      [stops[index], stops[next]] = [stops[next]!, stops[index]!];
       return { ...d, stops };
+    });
+  }, []);
+
+  const reorderStop = useCallback((fromIndex: number, toIndex: number) => {
+    setDraft((d) => {
+      if (
+        fromIndex === toIndex ||
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= d.stops.length ||
+        toIndex >= d.stops.length
+      ) {
+        return d;
+      }
+      const stops = d.stops.slice();
+      const [moved] = stops.splice(fromIndex, 1);
+      stops.splice(toIndex, 0, moved!);
+      return { ...d, stops };
+    });
+  }, []);
+
+  const addEmptyStop = useCallback(() => {
+    setDraft((d) => {
+      let lat = 24.8607;
+      let lng = 67.0011;
+      if (d.home && d.destination) {
+        lat = (d.home.lat + d.destination.lat) / 2;
+        lng = (d.home.lng + d.destination.lng) / 2;
+      } else if (d.home) {
+        lat = d.home.lat;
+        lng = d.home.lng;
+      } else if (d.destination) {
+        lat = d.destination.lat;
+        lng = d.destination.lng;
+      }
+      const stop: DraftStop = {
+        clientId: newClientId(),
+        kind: "pickup",
+        address: "",
+        lat,
+        lng,
+        placeId: null,
+        radiusMeters: 250,
+        arrivalTime: null,
+        optional: false,
+      };
+      return { ...d, stops: [...d.stops, stop] };
     });
   }, []);
 
@@ -148,6 +210,9 @@ export function useRouteDraft(initial?: RouteDraft) {
       }
       if (scheduleMode === "weekends") {
         return { ...d, scheduleMode, scheduleDays: [...WEEKENDS] };
+      }
+      if (scheduleMode === "daily") {
+        return { ...d, scheduleMode, scheduleDays: [...ALL_DAYS] };
       }
       return { ...d, scheduleMode };
     });
@@ -170,7 +235,18 @@ export function useRouteDraft(initial?: RouteDraft) {
       durationSeconds: number | null;
       durationInTrafficSeconds?: number | null;
     }) => {
-      setDraft((d) => ({ ...d, ...patch }));
+      setDraft((d) => {
+        // Skip no-op updates so an unchanged route geometry never forces a
+        // re-render loop (which previously reloaded the map continuously).
+        if (
+          d.encodedPolyline === patch.encodedPolyline &&
+          d.distanceMeters === patch.distanceMeters &&
+          d.durationSeconds === patch.durationSeconds
+        ) {
+          return d;
+        }
+        return { ...d, ...patch };
+      });
     },
     [],
   );
@@ -190,7 +266,9 @@ export function useRouteDraft(initial?: RouteDraft) {
       name: draft.name.trim() || null,
       home: draft.home,
       destination: draft.destination,
-      stops: draft.stops.map((s, sequence) => ({
+      stops: draft.stops
+        .filter((s) => s.address.trim())
+        .map((s, sequence) => ({
         kind: s.kind,
         sequence,
         address: s.address,
@@ -221,6 +299,8 @@ export function useRouteDraft(initial?: RouteDraft) {
     updateStop,
     removeStop,
     moveStop,
+    reorderStop,
+    addEmptyStop,
     setRouteKind,
     setScheduleMode,
     toggleDay,

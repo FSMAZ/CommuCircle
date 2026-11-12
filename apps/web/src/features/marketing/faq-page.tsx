@@ -9,6 +9,7 @@ import { SiteShell } from "@/components/marketing/site-shell";
 import { routes } from "@/constants/routes";
 import { faqPageItems } from "@/features/marketing/content/faq";
 import { siteConfig } from "@/config/site";
+import { jsonLdScript } from "@/lib/json-ld";
 
 function FaqJsonLd() {
   const data = {
@@ -23,7 +24,7 @@ function FaqJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: jsonLdScript(data) }}
     />
   );
 }
@@ -36,7 +37,7 @@ export function FaqPage() {
         compact
         title="Questions, answered without the spin."
         description={`Straight language about ${siteConfig.name}, what we are, what we aren’t, and how trust works here.`}
-        imageSrc="/images/landing/morning-street.jpg"
+        imageSrc="/images/landing/cc-morning-commute.jpg"
         imageAlt="Calm street scene for thoughtful reading"
       />
 

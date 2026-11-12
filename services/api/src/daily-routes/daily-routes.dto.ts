@@ -19,6 +19,7 @@ import {
 export enum ScheduleModeDto {
   weekdays = "weekdays",
   weekends = "weekends",
+  daily = "daily",
   custom = "custom",
 }
 

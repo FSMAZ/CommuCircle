@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { APP_NAME } from "@/constants/app";
+import { BrandLogo } from "@/components/brand-logo";
 
 type OnboardingShellProps = {
   progress: number;
@@ -13,6 +13,7 @@ type OnboardingShellProps = {
   subtitle?: string;
   onBack?: () => void;
   canBack?: boolean;
+  stepLabel?: string;
   children: ReactNode;
   footer?: ReactNode;
   saving?: boolean;
@@ -27,6 +28,7 @@ export function OnboardingShell({
   children,
   footer,
   saving,
+  stepLabel,
 }: OnboardingShellProps) {
   const reduce = useReducedMotion();
 
@@ -51,12 +53,10 @@ export function OnboardingShell({
           ) : (
             <span className="size-10" />
           )}
-          <p className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-tight text-[var(--color-fg)]">
-            {APP_NAME}
-          </p>
+          <BrandLogo size={26} showName={false} link={false} />
         </div>
-        <p className="text-[12px] text-[var(--color-fg-muted)]">
-          {saving ? "Saving…" : `${Math.round(progress * 100)}%`}
+        <p className="text-[12px] font-medium text-[var(--color-fg-muted)]">
+          {saving ? "Saving…" : (stepLabel ?? `${Math.round(progress * 100)}%`)}
         </p>
       </header>
 

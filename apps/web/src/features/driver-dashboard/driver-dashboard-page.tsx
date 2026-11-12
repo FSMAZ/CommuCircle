@@ -15,6 +15,7 @@ import {
   Plus,
   Square,
   Star,
+  Trash2,
   UserRound,
   Users,
   Inbox,
@@ -33,7 +34,9 @@ import {
 import { PremiumAtmosphere } from "@/components/app/premium-atmosphere";
 import { APP_NAME } from "@/constants/app";
 import { routes } from "@/constants/routes";
+import { estimateSeatFarePkr } from "@/lib/commute-pricing";
 import { AuthGate } from "@/features/auth/auth-gate";
+import { isCaptainAccount } from "@/features/auth/captain-access";
 import { getMe } from "@/features/auth/api";
 import {
   acceptRideRequest,
@@ -47,31 +50,43 @@ import {
   startTrip,
 } from "@/features/driver-dashboard/dashboard-api";
 import { ChatPanel } from "@/features/discovery/chat-panel";
-import { DashboardMap } from "@/features/driver-dashboard/dashboard-map";
+import { archiveDailyRoute } from "@/features/routes/routes-api";
+import { DashboardLeafletMap } from "@/features/routes/map/route-map-canvas";
+import "@/features/routes/map/route-map.css";
 import type {
   DashboardRequest,
   DriverDashboard,
   DriverTab,
 } from "@/features/driver-dashboard/types";
 import { MemberProfilePanel } from "@/features/profile/member-profile-panel";
-import type { MeResponse } from "@/types/api";
 import {
-  getGoogleMapsApiKey,
-  GoogleMapsProvider,
-} from "@/features/routes/map/google-maps-provider";
+  ProfileDetailCard,
+  type PersonCard,
+} from "@/features/profile/profile-detail-card";
+import type { MeResponse } from "@/types/api";
 import { ApiError } from "@/services/api/client";
+
+/** Map an accepted/pending rider into the shared full profile card. */
+function riderToPersonCard(r: DashboardRequest["rider"]): PersonCard {
+  return {
+    accountId: r.accountId,
+    displayName: r.displayName,
+    avatarUrl: r.avatarUrl,
+    role: "circler",
+    persona: r.persona,
+    ratingAvg: r.ratingAvg,
+    reviewCount: r.reviewCount,
+    nicOnFile: r.nicOnFile,
+    phoneVerified: r.phoneVerified,
+    contactPhone: r.contactPhone,
+    homeArea: r.homeArea,
+    workArea: r.workArea,
+    memberSince: r.memberSince,
+  };
+}
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const GUIDE_KEY = "cc_driver_guide_seen";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
-}
 
 function formatWhen(iso: string) {
   try {
@@ -141,7 +156,7 @@ function DriverGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     void getMe()
       .then((me) => {
-        if (me.hasVehicle !== true) {
+        if (!isCaptainAccount(me)) {
           router.replace(
             me.hasVehicle === false
               ? routes.riderDashboard
@@ -239,24 +254,6 @@ function ReviewAlerts({
   }
 
   return null;
-}
-
-function Avatar({ name, url }: { name: string; url: string | null }) {
-  if (url) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={url}
-        alt=""
-        className="size-12 rounded-full object-cover ring-2 ring-[color-mix(in_srgb,var(--color-bg)_80%,transparent)]"
-      />
-    );
-  }
-  return (
-    <span className="flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-brand)_14%,transparent)] text-[13px] font-semibold text-[var(--color-brand)]">
-      {initials(name) || "R"}
-    </span>
-  );
 }
 
 function CallActions({
@@ -442,7 +439,6 @@ function DashboardFlow() {
   const reduce = useReducedMotion();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const mapsReady = Boolean(getGoogleMapsApiKey());
 
   const initialTab = useMemo(() => {
     const t = searchParams.get("tab");
@@ -592,10 +588,54 @@ function DashboardFlow() {
       : null);
 
   return (
-    <div className="relative min-h-svh overflow-x-hidden bg-[var(--color-bg)]">
+    <div className="flex min-h-svh bg-[var(--color-bg)] lg:h-svh lg:overflow-hidden">
       <PremiumAtmosphere dense />
 
-      <header className="relative z-20 mx-auto flex w-full max-w-lg items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
+      <aside className="relative z-20 hidden w-56 shrink-0 flex-col border-r border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_92%,transparent)] backdrop-blur lg:flex">
+        <div className="border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-4 py-5">
+          <p className="font-[family-name:var(--font-display)] text-[1.2rem] font-semibold tracking-[-0.03em]">
+            {APP_NAME}
+          </p>
+          <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
+            Captain · {firstName}
+          </p>
+        </div>
+        <nav className="flex flex-1 flex-col gap-1 p-3">
+          {(
+            [
+              ["home", "Home", Home],
+              ["requests", "Requests", Inbox],
+              ["riders", "Seats", Users],
+              ["profile", "Profile", UserRound],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => goTab(id)}
+              className={[
+                "flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[14px] font-medium transition",
+                tab === id
+                  ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
+                  : "text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]",
+              ].join(" ")}
+            >
+              <Icon className="size-[18px]" />
+              {label}
+            </button>
+          ))}
+          <Link
+            href={routes.dailyRouteNew}
+            className="mt-2 flex items-center gap-3 rounded-[12px] bg-[color-mix(in_srgb,var(--color-brand)_10%,transparent)] px-3 py-2.5 text-[14px] font-semibold text-[var(--color-brand)]"
+          >
+            <MapPinned className="size-[18px]" />
+            Edit route
+          </Link>
+        </nav>
+      </aside>
+
+      <div className="relative flex min-w-0 flex-1 flex-col">
+      <header className="relative z-20 flex w-full items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] lg:hidden">
         <div>
           <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
             {APP_NAME}
@@ -631,8 +671,35 @@ function DashboardFlow() {
         )}
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-lg px-5 pb-28 pt-5">
-        {tab === "home" ? (
+      {tab === "home" && route ? (
+        <div className="relative z-10 flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div className="relative min-h-[38vh] h-[38vh] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">
+            <DashboardLeafletMap route={route} />
+          </div>
+          <main className="w-full overflow-y-auto border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_94%,transparent)] px-5 py-5 pb-28 lg:w-[420px] lg:shrink-0 lg:border-l lg:border-t-0 lg:pb-6 lg:shadow-[-8px_0_24px_-20px_color-mix(in_srgb,var(--color-fg)_30%,transparent)]">
+            <HomePanel
+              data={data}
+              route={route}
+              trip={trip}
+              routeTitle={routeTitle}
+              hasAnyRoute={hasAnyRoute}
+              detailsSetupCompleted={Boolean(me?.detailsSetupCompleted)}
+              busy={busy}
+              reduce={Boolean(reduce)}
+              hideMap
+              onStart={() => route && void run(() => startTrip(route.id))}
+              onPause={() => trip && void run(() => pauseTrip(trip.id))}
+              onResume={() => trip && void run(() => resumeTrip(trip.id))}
+              onFinish={() => trip && void run(() => finishTrip(trip.id))}
+              onOpenRequests={() => goTab("requests")}
+              onDeleteRoute={(id) => void run(() => archiveDailyRoute(id))}
+            />
+          </main>
+        </div>
+      ) : (
+      <main className="relative z-10 mx-auto w-full max-w-lg px-5 pb-28 pt-5 lg:max-w-2xl lg:pb-6 lg:pt-6">
+
+        {tab === "home" && !route ? (
           <div className="flex flex-col gap-5">
             <ReviewAlerts
               data={data}
@@ -662,14 +729,18 @@ function DashboardFlow() {
               routeTitle={routeTitle}
               hasAnyRoute={hasAnyRoute}
               detailsSetupCompleted={Boolean(me?.detailsSetupCompleted)}
-              mapsReady={mapsReady}
               busy={busy}
               reduce={Boolean(reduce)}
-              onStart={() => route && void run(() => startTrip(route.id))}
+              hideMap
+              onStart={() =>
+                data.todayRoute &&
+                void run(() => startTrip(data.todayRoute!.id))
+              }
               onPause={() => trip && void run(() => pauseTrip(trip.id))}
               onResume={() => trip && void run(() => resumeTrip(trip.id))}
               onFinish={() => trip && void run(() => finishTrip(trip.id))}
               onOpenRequests={() => goTab("requests")}
+              onDeleteRoute={(id) => void run(() => archiveDailyRoute(id))}
             />
           </div>
         ) : null}
@@ -722,8 +793,9 @@ function DashboardFlow() {
           </p>
         ) : null}
       </main>
+      )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
           {(
             [
@@ -765,6 +837,7 @@ function DashboardFlow() {
           })}
         </div>
       </nav>
+      </div>
     </div>
   );
 }
@@ -776,14 +849,15 @@ function HomePanel({
   routeTitle,
   hasAnyRoute,
   detailsSetupCompleted,
-  mapsReady,
   busy,
   reduce,
+  hideMap = false,
   onStart,
   onPause,
   onResume,
   onFinish,
   onOpenRequests,
+  onDeleteRoute,
 }: {
   data: DriverDashboard;
   route: DriverDashboard["todayRoute"];
@@ -791,81 +865,17 @@ function HomePanel({
   routeTitle: string | null;
   hasAnyRoute: boolean;
   detailsSetupCompleted: boolean;
-  mapsReady: boolean;
   busy: boolean;
   reduce: boolean;
+  hideMap?: boolean;
   onStart: () => void;
   onPause: () => void;
   onResume: () => void;
   onFinish: () => void;
   onOpenRequests: () => void;
+  onDeleteRoute: (id: string) => void;
 }) {
-  if (!detailsSetupCompleted) {
-    return (
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease }}
-      >
-        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
-          Welcome
-        </p>
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-[2rem] font-semibold leading-[1.1] tracking-[-0.04em] text-[var(--color-fg)]">
-          Next: your vehicle details
-        </h1>
-        <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
-          Add cars, photos, NIC, plates, and verify contact. Admin reviews
-          before riders can find you.
-        </p>
-        <Button asChild size="lg" className="mt-8 h-14 w-full">
-          <Link href={routes.detailsSetup}>
-            Continue setup
-            <ArrowRight className="ml-2 size-4" />
-          </Link>
-        </Button>
-      </motion.div>
-    );
-  }
-
-  if (!data.driver.approved) {
-    return (
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease }}
-      >
-        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
-          Under review
-        </p>
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-[2rem] font-semibold leading-[1.1] tracking-[-0.04em] text-[var(--color-fg)]">
-          {data.driver.reviewStatus === "rejected"
-            ? "Updates needed"
-            : "Admin is reviewing your profile"}
-        </h1>
-        <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
-          {data.driver.reviewStatus === "rejected"
-            ? data.driver.reviewNote ||
-              "Fix your details and photos, then resubmit from setup."
-            : "You can prepare routes, but riders won’t see you until an admin approves your car profile."}
-        </p>
-        {data.driver.reviewStatus === "rejected" ? (
-          <Button asChild size="lg" className="mt-8 h-14 w-full">
-            <Link href={routes.detailsSetup}>
-              Update and resubmit
-              <ArrowRight className="ml-2 size-4" />
-            </Link>
-          </Button>
-        ) : (
-          <Button asChild size="lg" className="mt-8 h-14 w-full">
-            <Link href={routes.dailyRouteNew}>
-              Prepare my daily drive
-              <ArrowRight className="ml-2 size-4" />
-            </Link>
-          </Button>
-        )}
-      </motion.div>
-    );
-  }
+  // detailsSetup / admin review never fully block home after 3-step onboarding.
 
   if (!hasAnyRoute) {
     return (
@@ -989,10 +999,10 @@ function HomePanel({
         </button>
       ) : null}
 
-      {route && mapsReady ? (
+      {route && !hideMap ? (
         <section className="overflow-hidden rounded-[24px] shadow-[var(--elev-2)] ring-1 ring-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]">
-          <div className="h-44">
-            <DashboardMap route={route} accepted={data.acceptedRiders} />
+          <div className="relative h-56 min-h-[220px] md:h-72 md:min-h-[280px]">
+            <DashboardLeafletMap route={route} />
           </div>
         </section>
       ) : null}
@@ -1040,50 +1050,53 @@ function HomePanel({
         </div>
         <div className="flex flex-col gap-2">
           {data.recurringRoutes.map((r) => (
-            <Link
+            <div
               key={r.id}
-              href={routes.dailyRouteEdit(r.id)}
               className="rounded-[20px] bg-[color-mix(in_srgb,var(--color-bg)_78%,transparent)] px-4 py-4 shadow-[var(--elev-1)] ring-1 ring-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]"
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[15px] font-semibold text-[var(--color-fg)]">
+                <Link
+                  href={routes.dailyRouteEdit(r.id)}
+                  className="min-w-0 flex-1 text-[15px] font-semibold text-[var(--color-fg)] transition hover:text-[var(--color-brand)]"
+                >
                   {r.name?.trim() ||
                     `${r.home.address.split(",")[0]} → ${r.destination.address.split(",")[0]}`}
-                </p>
-                <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
-                  {r.routeKind === "custom" ? "Custom" : "Fixed"}
-                </span>
+                </Link>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
+                    {r.routeKind === "custom" ? "Custom" : "Fixed"}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Delete route"
+                    disabled={busy}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Delete this route? It will no longer be visible to riders.",
+                        )
+                      ) {
+                        onDeleteRoute(r.id);
+                      }
+                    }}
+                    className="flex size-7 items-center justify-center rounded-full text-[var(--color-fg-muted)] transition hover:bg-[color-mix(in_srgb,var(--color-danger)_14%,transparent)] hover:text-[var(--color-danger)] disabled:opacity-50"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
               </div>
-              <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
+              <Link
+                href={routes.dailyRouteEdit(r.id)}
+                className="mt-1 block text-[12px] text-[var(--color-fg-muted)]"
+              >
                 {r.scheduleDays.join(" · ")}
                 {r.runsToday ? " · Today" : ""}
                 {r.stops?.length ? ` · ${r.stops.length} stops` : ""}
-              </p>
-            </Link>
+              </Link>
+            </div>
           ))}
         </div>
       </section>
-    </div>
-  );
-}
-
-function PersonMeta({ req }: { req: DashboardRequest }) {
-  return (
-    <div className="mt-1 space-y-1">
-      <RatingLine avg={req.rider.ratingAvg} count={req.rider.reviewCount} />
-      {req.rider.persona ? (
-        <p className="text-[12px] capitalize text-[var(--color-fg-muted)]">
-          {req.rider.persona}
-          {req.rider.phoneVerified ? " · Phone verified" : ""}
-        </p>
-      ) : req.rider.phoneVerified ? (
-        <p className="text-[12px] text-[var(--color-fg-muted)]">Phone verified</p>
-      ) : null}
-      {(req.rider.homeArea || req.rider.workArea) && (
-        <p className="text-[12px] text-[var(--color-fg-muted)]">
-          {[req.rider.homeArea, req.rider.workArea].filter(Boolean).join(" → ")}
-        </p>
-      )}
     </div>
   );
 }
@@ -1133,13 +1146,9 @@ function RequestsPanel({
               transition={{ delay: reduce ? 0 : i * 0.04, ease }}
               className="rounded-[24px] bg-[color-mix(in_srgb,var(--color-bg)_78%,transparent)] p-4 shadow-[var(--elev-1)] ring-1 ring-[color-mix(in_srgb,var(--color-fg)_7%,transparent)]"
             >
-              <div className="flex gap-3">
-                <Avatar name={req.rider.displayName} url={req.rider.avatarUrl} />
+              <ProfileDetailCard person={riderToPersonCard(req.rider)} />
+              <div className="mt-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[16px] font-semibold text-[var(--color-fg)]">
-                    {req.rider.displayName}
-                  </p>
-                  <PersonMeta req={req} />
                   <p className="mt-2 text-[13px] text-[var(--color-fg)]">
                     Pickup · {req.stop.address.split(",")[0]}
                     {req.stop.arrivalTime ? ` · ${req.stop.arrivalTime}` : ""}
@@ -1226,13 +1235,9 @@ function RidersPanel({
               key={req.id}
               className="rounded-[24px] bg-[color-mix(in_srgb,var(--color-brand)_8%,transparent)] p-4 ring-1 ring-[color-mix(in_srgb,var(--color-brand)_12%,transparent)]"
             >
-              <div className="flex gap-3">
-                <Avatar name={req.rider.displayName} url={req.rider.avatarUrl} />
+              <ProfileDetailCard person={riderToPersonCard(req.rider)} />
+              <div className="mt-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[16px] font-semibold text-[var(--color-fg)]">
-                    {req.rider.displayName}
-                  </p>
-                  <PersonMeta req={req} />
                   <p className="mt-2 text-[13px] text-[var(--color-fg)]">
                     Meet · {req.stop.address.split(",")[0]}
                     {req.stop.arrivalTime ? ` · ${req.stop.arrivalTime}` : ""}
@@ -1249,7 +1254,21 @@ function RidersPanel({
                     phone={req.rider.contactPhone}
                     name={req.rider.displayName}
                   />
-                  <ChatPanel rideRequestId={req.id} enabled />
+                  <ChatPanel
+                    rideRequestId={req.id}
+                    enabled
+                    suggestedPricePkr={
+                      req.stop.lat && req.riderDestination.lat
+                        ? estimateSeatFarePkr({
+                            pickup: { lat: req.stop.lat, lng: req.stop.lng },
+                            dropoff: {
+                              lat: req.riderDestination.lat,
+                              lng: req.riderDestination.lng,
+                            },
+                          }).farePkr
+                        : null
+                    }
+                  />
                   {req.alreadyReviewed ? (
                     <p className="mt-3 text-[12px] font-medium text-[var(--color-brand)]">
                       Review submitted ✓
@@ -1285,7 +1304,7 @@ function ProfilePanel({
 }) {
   return (
     <MemberProfilePanel
-      role="driver"
+      role="captain"
       onSaved={onSaved}
       extras={
         <div className="flex flex-col gap-6">
@@ -1391,9 +1410,7 @@ export function DriverDashboardPage() {
   return (
     <AuthGate expectStep="ready">
       <DriverGate>
-        <GoogleMapsProvider>
-          <DashboardFlow />
-        </GoogleMapsProvider>
+        <DashboardFlow />
       </DriverGate>
     </AuthGate>
   );

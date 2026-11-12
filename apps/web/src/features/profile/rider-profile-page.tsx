@@ -12,7 +12,7 @@ import { getMe, refreshSession } from "@/features/auth/api";
 import { MemberProfilePanel } from "@/features/profile/member-profile-panel";
 import { ApiError } from "@/services/api/client";
 
-function RiderProfileGate({ children }: { children: ReactNode }) {
+function ProfileGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [ok, setOk] = useState(false);
 
@@ -27,10 +27,7 @@ function RiderProfileGate({ children }: { children: ReactNode }) {
           await refreshSession();
           me = await getMe();
         }
-        if (me.hasVehicle === true) {
-          router.replace(routes.driverDashboard);
-          return;
-        }
+        void me;
         setOk(true);
       } catch {
         router.replace(routes.signIn);
@@ -52,23 +49,25 @@ function RiderProfileGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function RiderNav() {
+function ProfileNav({ hasVehicle }: { hasVehicle: boolean }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_88%,transparent)] px-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl">
       <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
         <Link
-          href={routes.riderDashboard}
+          href={hasVehicle ? routes.driverDashboard : routes.riderDashboard}
           className="flex flex-col items-center gap-1 rounded-[14px] py-2 text-[var(--color-fg-muted)]"
         >
           <Home className="size-5" />
           <span className="text-[11px] font-medium">Home</span>
         </Link>
         <Link
-          href={routes.suggestedRides}
+          href={hasVehicle ? routes.dailyRoutes : routes.suggestedRides}
           className="flex flex-col items-center gap-1 rounded-[14px] py-2 text-[var(--color-fg-muted)]"
         >
           <Search className="size-5" />
-          <span className="text-[11px] font-medium">Find</span>
+          <span className="text-[11px] font-medium">
+            {hasVehicle ? "Routes" : "Find"}
+          </span>
         </Link>
         <Link
           href={routes.rideRequests}
@@ -90,8 +89,16 @@ function RiderNav() {
 }
 
 export function RiderProfilePage() {
+  const [hasVehicle, setHasVehicle] = useState(false);
+
+  useEffect(() => {
+    void getMe()
+      .then((me) => setHasVehicle(me.hasVehicle === true))
+      .catch(() => undefined);
+  }, []);
+
   return (
-    <RiderProfileGate>
+    <ProfileGate>
       <div className="relative min-h-svh bg-[var(--color-bg)]">
         <PremiumAtmosphere />
         <header className="relative z-20 flex items-center justify-between px-6 pt-[max(1.4rem,env(safe-area-inset-top))] sm:px-10">
@@ -100,10 +107,10 @@ export function RiderProfilePage() {
           </p>
         </header>
         <main className="relative z-10 mx-auto w-full max-w-lg px-5 pb-28 pt-6 sm:px-8">
-          <MemberProfilePanel role="rider" />
+          <MemberProfilePanel />
         </main>
-        <RiderNav />
+        <ProfileNav hasVehicle={hasVehicle} />
       </div>
-    </RiderProfileGate>
+    </ProfileGate>
   );
 }

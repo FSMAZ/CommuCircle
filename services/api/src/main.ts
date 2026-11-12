@@ -1,35 +1,47 @@
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
 import { NestExpressApplication } from "@nestjs/platform-express";
+import { JwtService } from "@nestjs/jwt";
 import cookieParser = require("cookie-parser");
 import { join } from "path";
 import { existsSync, mkdirSync } from "fs";
 import { AppModule } from "./app.module";
 import { HttpExceptionFilter } from "./common/http-exception.filter";
+import { isCorsOriginAllowed } from "./common/cors-origin";
+import { assertProductionRuntime } from "./common/production-security";
+import { securityHeaders } from "./common/security-headers";
+import { createUploadGuard } from "./common/upload-file";
+import { PrismaService } from "./prisma/prisma.service";
 
 async function bootstrap() {
+  assertProductionRuntime();
+
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     rawBody: false,
   });
-
-  const origins = (
-    process.env.CORS_ORIGINS ??
-    "http://localhost:3000,http://localhost:3002"
-  )
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
+  app.disable("x-powered-by");
+  app.use(securityHeaders);
 
   app.enableCors({
-    origin: origins,
+    origin: (origin, callback) => {
+      callback(null, isCorsOriginAllowed(origin));
+    },
     credentials: true,
   });
 
   const uploadRoot = join(process.cwd(), "uploads");
   if (!existsSync(uploadRoot)) mkdirSync(uploadRoot, { recursive: true });
-  app.useStaticAssets(uploadRoot, { prefix: "/uploads/" });
-
   app.use(cookieParser());
+  app.use(
+    "/uploads",
+    createUploadGuard(app.get(JwtService), app.get(PrismaService)),
+  );
+  app.useStaticAssets(uploadRoot, {
+    prefix: "/uploads/",
+    index: false,
+    dotfiles: "deny",
+    redirect: false,
+  });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -40,9 +52,10 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter());
 
   const port = Number(process.env.API_PORT ?? 3001);
-  await app.listen(port);
+  const host = process.env.API_HOST ?? "0.0.0.0";
+  await app.listen(port, host);
   // eslint-disable-next-line no-console
-  console.log(`API listening on http://localhost:${port}`);
+  console.log(`API listening on http://${host}:${port}`);
 }
 
 void bootstrap();

@@ -4,6 +4,7 @@ import { Button } from "@commucircle/ui";
 import Link from "next/link";
 
 import { CtaBand } from "@/components/marketing/cta-band";
+import { ImageReveal } from "@/components/marketing/image-reveal";
 import { PageHero } from "@/components/marketing/page-hero";
 import { Reveal, RevealText } from "@/components/marketing/reveal";
 import { Section, SectionHeading } from "@/components/marketing/section";
@@ -44,7 +45,7 @@ export function SafetyPage() {
         compact
         title="Safety is how the morning feels, not a footnote."
         description="We treat trust as infrastructure. Before a seat is shared, you should already feel oriented, informed, and respected."
-        imageSrc="/images/landing/hero-commute.jpg"
+        imageSrc="/images/landing/cc-dawn-journey.jpg"
         imageAlt="Open road at dawn suggesting calm travel"
         actions={
           <Button asChild size="lg">
@@ -89,6 +90,24 @@ export function SafetyPage() {
             </Reveal>
           ))}
         </ol>
+      </Section>
+
+      <Section className="bg-[var(--color-bg)]">
+        <div className="grid items-center gap-[var(--space-10)] lg:grid-cols-2">
+          <Reveal>
+            <ImageReveal
+              src="/images/landing/cc-captain-drive.jpg"
+              alt="Vehicle on a familiar daily route"
+            />
+          </Reveal>
+          <RevealText>
+            <SectionHeading
+              eyebrow="Routes & stops"
+              title="Familiar corridors, not random rides."
+              description="Every shared journey starts with a route you already know. Stops sit on that path. Your weekly schedule keeps matching grounded in the rhythm you already live."
+            />
+          </RevealText>
+        </div>
       </Section>
 
       <Section className="bg-[var(--color-bg)]" narrow>

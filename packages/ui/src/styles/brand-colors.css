@@ -1,0 +1,67 @@
+/*
+  CommuCircle brand palette — single source of truth.
+  Change site-wide colors here only.
+*/
+
+:root,
+[data-theme="light"] {
+  /* Core brand (do not use hex elsewhere in the app) */
+  --cc-color-1: #025833; /* dark green — depth, hover, headings */
+  --cc-color-2: #70b94b; /* light green — shine, accents, highlights */
+  --cc-color-3: #009e46; /* main green — primary buttons, links */
+
+  /* Mapped primitives */
+  --cc-brand: var(--cc-color-3);
+  --cc-brand-hover: var(--cc-color-1);
+  --cc-brand-subtle: color-mix(in srgb, var(--cc-color-2) 22%, white);
+  --cc-accent: var(--cc-color-2);
+  --cc-accent-subtle: color-mix(in srgb, var(--cc-color-2) 16%, white);
+  --cc-success: var(--cc-color-3);
+  --cc-success-subtle: color-mix(in srgb, var(--cc-color-3) 14%, white);
+
+  /* Gradients */
+  --gradient-brand: linear-gradient(
+    135deg,
+    var(--cc-color-2) 0%,
+    var(--cc-color-3) 52%,
+    var(--cc-color-1) 100%
+  );
+  --gradient-brand-soft: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cc-color-2) 12%, transparent) 0%,
+    color-mix(in srgb, var(--cc-color-3) 8%, transparent) 100%
+  );
+  --gradient-brand-text: linear-gradient(
+    120deg,
+    var(--cc-color-1) 0%,
+    var(--cc-color-3) 42%,
+    var(--cc-color-2) 100%
+  );
+  --color-brand-shine: var(--cc-color-2);
+  --color-brand-depth: var(--cc-color-1);
+  --gradient-button-primary: linear-gradient(
+    180deg,
+    var(--cc-color-2) 0%,
+    var(--cc-color-3) 48%,
+    var(--cc-color-1) 100%
+  );
+}
+
+[data-theme="dark"] {
+  --cc-brand: var(--cc-color-2);
+  --cc-brand-hover: var(--cc-color-3);
+  --cc-brand-subtle: color-mix(in srgb, var(--cc-color-1) 55%, #141110);
+  --cc-accent: var(--cc-color-3);
+  --cc-accent-subtle: color-mix(in srgb, var(--cc-color-1) 45%, #141110);
+  --cc-success: var(--cc-color-2);
+  --cc-success-subtle: color-mix(in srgb, var(--cc-color-1) 50%, #141110);
+
+  --color-brand-shine: color-mix(in srgb, var(--cc-color-2) 88%, white);
+  --color-brand-depth: var(--cc-color-1);
+  --gradient-button-primary: linear-gradient(
+    180deg,
+    var(--cc-color-2) 0%,
+    var(--cc-color-3) 50%,
+    var(--cc-color-1) 100%
+  );
+}

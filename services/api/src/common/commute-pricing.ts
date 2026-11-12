@@ -1,6 +1,7 @@
 /**
- * Platform-fixed seat fare from petrol cost.
- * Keep in sync with apps/web/src/lib/commute-pricing.ts
+ * Offline fallback seat math. Prefer PricingService / fare-formula for offers.
+ * Keep numeric fallbacks in sync with apps/web/src/lib/commute-pricing.ts.
+ * Not a live pump feed.
  */
 
 export const PLATFORM_PRICING = {

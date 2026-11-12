@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import { Button } from "@commucircle/ui";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -15,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { APP_NAME } from "@/constants/app";
+import { PAYMENT_METHODS, type PaymentMethodId } from "@/constants/roles";
 import { routes } from "@/constants/routes";
 import { AuthGate } from "@/features/auth/auth-gate";
 import { getMe, logoutAccount } from "@/features/auth/api";
@@ -22,6 +25,7 @@ import {
   createRideRequest,
   fetchDiscoveryBootstrap,
   searchDiscovery,
+  type PartnerMode,
   type PopularArea,
 } from "@/features/discovery/discovery-api";
 import type {
@@ -29,7 +33,19 @@ import type {
   DiscoveryMatch,
   DiscoveryPlace,
 } from "@/features/discovery/types";
-import { DiscoveryMap } from "@/features/discovery/discovery-map";
+
+const DiscoveryMap = dynamic(
+  () =>
+    import("@/features/discovery/discovery-map").then((mod) => mod.DiscoveryMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full min-h-[200px] items-center justify-center bg-[#e8eef4] text-[14px] text-[var(--color-fg-muted)]">
+        Loading map…
+      </div>
+    ),
+  },
+);
 import { fetchOnboardingDraft } from "@/features/onboarding/api";
 import {
   findAreaInCity,
@@ -38,10 +54,6 @@ import {
   searchCityAreas,
   type CityId,
 } from "@/features/onboarding/pakistan-geo";
-import {
-  getGoogleMapsApiKey,
-  GoogleMapsProvider,
-} from "@/features/routes/map/google-maps-provider";
 import { AreaLocationPicker } from "@/features/routes/map/area-location-picker";
 import { mediaUrl } from "@/lib/media-url";
 import { ApiError } from "@/services/api/client";
@@ -311,10 +323,50 @@ function RiderTabs({
   );
 }
 
+const PARTNER_MODES: Array<{ id: PartnerMode; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "car", label: "Car" },
+  { id: "bike", label: "Bike" },
+  { id: "rickshaw", label: "Rickshaw" },
+  { id: "walk", label: "Walk" },
+];
+
+function PartnerModePicker({
+  mode,
+  onChange,
+}: {
+  mode: PartnerMode;
+  onChange: (mode: PartnerMode) => void;
+}) {
+  return (
+    <div className="mb-4">
+      <p className="mb-2 text-[13px] font-medium text-[var(--color-fg-muted)]">
+        Go with
+      </p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Partner vehicle">
+        {PARTNER_MODES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={mode === item.id}
+            onClick={() => onChange(item.id)}
+            className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${
+              mode === item.id
+                ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
+                : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function DiscoveryFlow() {
   const router = useRouter();
   const reduce = useReducedMotion();
-  const mapsReady = Boolean(getGoogleMapsApiKey());
   const autoSearched = useRef(false);
 
   const [hints, setHints] = useState<DiscoveryHints | null>(null);
@@ -324,12 +376,15 @@ function DiscoveryFlow() {
   const [destination, setDestination] = useState<DiscoveryPlace | null>(null);
   const [sharedCityId, setSharedCityId] = useState<CityId | null>(null);
   const [radius, setRadius] = useState(2000);
+  const [partnerMode, setPartnerMode] = useState<PartnerMode>("all");
   const [matches, setMatches] = useState<DiscoveryMatch[]>([]);
   const [emptyHint, setEmptyHint] = useState<string | null>(null);
   const [scannedCount, setScannedCount] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [requesting, setRequesting] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("cash");
+  const [paymentAccount, setPaymentAccount] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<"locate" | "results">("locate");
   const [busyOut, setBusyOut] = useState(false);
@@ -339,6 +394,7 @@ function DiscoveryFlow() {
     nextHome: DiscoveryPlace,
     nextDest: DiscoveryPlace,
     nextRadius: number,
+    nextMode: PartnerMode = partnerMode,
   ) {
     setSearching(true);
     setError(null);
@@ -347,6 +403,7 @@ function DiscoveryFlow() {
         home: nextHome,
         destination: nextDest,
         radiusMeters: nextRadius,
+        partnerMode: nextMode,
       });
       setMatches(result.items);
       setEmptyHint(result.emptyHint);
@@ -421,6 +478,9 @@ function DiscoveryFlow() {
         destination,
         walkMeters: match.distanceMeters,
         walkMinutes: match.walkingMinutes,
+        paymentMethod,
+        paymentAccount:
+          paymentMethod === "cash" ? null : paymentAccount.trim() || null,
       });
       router.push(routes.rideRequest(req.id));
     } catch (err) {
@@ -473,8 +533,8 @@ function DiscoveryFlow() {
           </Link>
         </header>
 
-        {showMap && mapsReady && matches.length > 0 ? (
-          <div className="relative h-[34vh] min-h-[180px] shrink-0 border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]">
+        {showMap && matches.length > 0 ? (
+          <div className="relative h-[38vh] min-h-[200px] shrink-0 border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] md:h-[42vh]">
             <DiscoveryMap
               home={home}
               destination={destination}
@@ -486,6 +546,15 @@ function DiscoveryFlow() {
         ) : null}
 
         <section className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+          <PartnerModePicker
+            mode={partnerMode}
+            onChange={(mode) => {
+              setPartnerMode(mode);
+              if (home && destination) {
+                void runSearch(home, destination, radius, mode);
+              }
+            }}
+          />
           {matches.length > 0 ? (
             <p className="mb-3 text-[13px] text-[var(--color-fg-muted)]">
               Tap a person, review why they fit, then request a seat. After they
@@ -553,15 +622,53 @@ function DiscoveryFlow() {
 
           <div className="mt-4 flex flex-col gap-2">
             {selected ? (
-              <Button
-                type="button"
-                size="lg"
-                className="w-full"
-                disabled={requesting}
-                onClick={() => void onRequest()}
-              >
-                {requesting ? "Sending…" : "Request this seat"}
-              </Button>
+              <>
+                <p className="text-[12px] font-semibold text-[var(--color-fg-muted)]">
+                  How you’ll pay
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {PAYMENT_METHODS.map((m) => {
+                    const on = paymentMethod === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setPaymentMethod(m.id)}
+                        className={[
+                          "rounded-[14px] px-2 py-2.5 text-center text-[12px] font-semibold transition",
+                          on
+                            ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
+                            : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
+                        ].join(" ")}
+                      >
+                        {m.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {paymentMethod !== "cash" ? (
+                  <input
+                    className="h-11 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+                    placeholder={`${paymentMethod === "easypaisa" ? "EasyPaisa" : "JazzCash"} number`}
+                    value={paymentAccount}
+                    onChange={(e) => setPaymentAccount(e.target.value)}
+                    inputMode="tel"
+                  />
+                ) : (
+                  <p className="text-[12px] text-[var(--color-fg-muted)]">
+                    Pay the Captain in cash at pickup.
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  size="lg"
+                  className="w-full"
+                  disabled={requesting}
+                  onClick={() => void onRequest()}
+                >
+                  {requesting ? "Sending…" : "Request this seat"}
+                </Button>
+              </>
             ) : null}
             <Button
               type="button"
@@ -572,7 +679,7 @@ function DiscoveryFlow() {
             >
               Change places
             </Button>
-            {matches.length > 0 && mapsReady ? (
+            {matches.length > 0 ? (
               <button
                 type="button"
                 onClick={() => setShowMap((v) => !v)}
@@ -715,6 +822,11 @@ function DiscoveryFlow() {
               }
             />
 
+            <PartnerModePicker
+              mode={partnerMode}
+              onChange={setPartnerMode}
+            />
+
             <div>
               <label className="mb-1.5 block text-[13px] font-medium text-[var(--color-fg-muted)]">
                 Pickup search radius · {radius} m
@@ -758,9 +870,7 @@ export function DiscoveryPage() {
   return (
     <AuthGate expectStep="ready">
       <RiderGate>
-        <GoogleMapsProvider libraries={["geometry"]}>
-          <DiscoveryFlow />
-        </GoogleMapsProvider>
+        <DiscoveryFlow />
       </RiderGate>
     </AuthGate>
   );

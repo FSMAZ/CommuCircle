@@ -1,5 +1,6 @@
 import { Type } from "class-transformer";
 import {
+  IsEnum,
   IsInt,
   IsNumber,
   IsOptional,
@@ -11,6 +12,12 @@ import {
   MinLength,
   ValidateNested,
 } from "class-validator";
+
+export enum PaymentMethodDto {
+  cash = "cash",
+  easypaisa = "easypaisa",
+  jazzcash = "jazzcash",
+}
 
 export class DiscoveryPlaceDto {
   @IsString()
@@ -34,6 +41,14 @@ export class DiscoveryPlaceDto {
   placeId?: string | null;
 }
 
+export enum PartnerModeDto {
+  all = "all",
+  car = "car",
+  bike = "bike",
+  rickshaw = "rickshaw",
+  walk = "walk",
+}
+
 export class DiscoverySearchDto {
   @ValidateNested()
   @Type(() => DiscoveryPlaceDto)
@@ -49,6 +64,11 @@ export class DiscoverySearchDto {
   @Min(100)
   @Max(3000)
   radiusMeters?: number;
+
+  /** All vehicles, one vehicle type, or a walking partner. */
+  @IsOptional()
+  @IsEnum(PartnerModeDto)
+  partnerMode?: PartnerModeDto;
 }
 
 export class CreateRideRequestDto {
@@ -82,4 +102,13 @@ export class CreateRideRequestDto {
   @IsString()
   @MaxLength(280)
   note?: string | null;
+
+  @IsOptional()
+  @IsEnum(PaymentMethodDto)
+  paymentMethod?: PaymentMethodDto;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  paymentAccount?: string | null;
 }

@@ -20,9 +20,9 @@ import {
   Min,
   MinLength,
 } from "class-validator";
-import { ReviewStatus } from "@prisma/client";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
 import { AdminGuard } from "./admin.guard";
+import { AdminListUsersQueryDto } from "./admin.dto";
 import { AdminService } from "./admin.service";
 
 class ReviewDto {
@@ -98,16 +98,30 @@ export class AdminController {
   }
 
   @Get("users")
-  listUsers(
-    @Query("role") role?: "driver" | "rider" | "all",
-    @Query("review") review?: ReviewStatus | "all",
-  ) {
-    return this.admin.listUsers({ role, review });
+  listUsers(@Query() query: AdminListUsersQueryDto) {
+    return this.admin.listUsers(query);
   }
 
   @Get("users/:id")
   getUser(@Param("id") id: string) {
     return this.admin.getUser(id);
+  }
+
+  @Delete("users/:id")
+  @HttpCode(200)
+  deleteUser(@CurrentUser() user: AuthUser, @Param("id") id: string) {
+    return this.admin.deleteUser(id, user.accountId);
+  }
+
+  @Get("routes")
+  listRoutes(
+    @Query("ownerRole") ownerRole?: "DRIVER" | "RIDER" | "all",
+    @Query("accountId") accountId?: string,
+  ) {
+    return this.admin.listRoutes({
+      ownerRole: ownerRole ?? "all",
+      accountId,
+    });
   }
 
   @Patch("users/:id/review")
@@ -137,9 +151,55 @@ export class AdminController {
     return this.admin.updateCommunityArea(id, body);
   }
 
+  @Post("community-areas/import-route/:commuteRouteId")
+  @HttpCode(200)
+  importRouteStops(@Param("commuteRouteId") commuteRouteId: string) {
+    return this.admin.importRouteStopsToCatalog(commuteRouteId);
+  }
+
+  @Post("community-areas/promote-stop")
+  @HttpCode(201)
+  promoteStop(@Body() body: UpsertCommunityAreaDto) {
+    return this.admin.promoteStopToCatalog(body);
+  }
+
   @Delete("community-areas/:id")
   @HttpCode(200)
   deleteArea(@Param("id") id: string) {
     return this.admin.deleteCommunityArea(id);
+  }
+
+  @Get("corridor-promotion/status")
+  corridorPromotionStatus() {
+    return this.admin.corridorPromotionStatus();
+  }
+
+  @Get("corridor-promotion/dry-run")
+  corridorPromotionDryRun(
+    @Query("limit") limit?: string,
+    @Query("accountId") accountId?: string,
+  ) {
+    return this.admin.corridorPromotionDryRun({
+      limit: limit ? Number(limit) : undefined,
+      accountId,
+    });
+  }
+
+  @Post("corridor-promotion/execute")
+  @HttpCode(200)
+  corridorPromotionExecute(
+    @Body()
+    body: {
+      limit?: number;
+      accountId?: string;
+      confirm: boolean;
+    },
+  ) {
+    return this.admin.corridorPromotionExecute(body);
+  }
+
+  @Get("launch-preview/status")
+  launchPreviewStatus() {
+    return this.admin.launchPreviewStatus();
   }
 }

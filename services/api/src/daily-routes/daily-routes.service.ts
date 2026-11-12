@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -13,6 +14,8 @@ import {
   ScheduleMode,
 } from "@prisma/client";
 import { CommunityAreasService } from "../community/community-areas.service";
+import { requireDriverProfile } from "../common/route-ownership";
+import { CommuteRoutesService } from "../commute-routes/commute-routes.service";
 import { PrismaService } from "../prisma/prisma.service";
 import {
   RouteKindDto,
@@ -20,6 +23,11 @@ import {
   ScheduleModeDto,
   UpsertDailyRouteDto,
 } from "./daily-routes.dto";
+import {
+  corridorFingerprintFromDailyRoute,
+  corridorFingerprintFromUpsert,
+} from "./corridor-fingerprint";
+import { buildSafeProfileCorridorPatch } from "./corridor-route-bridge";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const WEEKENDS = ["Sat", "Sun"];
@@ -35,20 +43,11 @@ export class DailyRoutesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly communityAreas: CommunityAreasService,
+    private readonly commuteRoutes: CommuteRoutesService,
   ) {}
 
   async requireDriver(accountId: string) {
-    const account = await this.prisma.account.findUniqueOrThrow({
-      where: { id: accountId },
-      include: { profile: true },
-    });
-    const profile = account.profile;
-    if (!profile || profile.hasVehicle !== true) {
-      throw new ForbiddenException({
-        code: "NOT_A_DRIVER",
-        message: "Daily routes are for members sharing a car.",
-      });
-    }
+    const profile = await requireDriverProfile(this.prisma, accountId);
     if (!profile.driverSetupCompletedAt && !profile.detailsSetupCompletedAt) {
       throw new ForbiddenException({
         code: "DRIVER_SETUP_INCOMPLETE",
@@ -74,6 +73,8 @@ export class DailyRoutesService {
   serialize(route: DailyRoute & { stops: RouteStop[] }) {
     return {
       id: route.id,
+      commuteRouteId: route.commuteRouteId,
+      ownerRole: "DRIVER" as const,
       name: route.name,
       home: {
         address: route.homeAddress,
@@ -220,68 +221,75 @@ export class DailyRoutesService {
     await this.requireDriver(accountId);
     const { days, sorted } = this.validatePayload(body);
 
-    const route = await this.prisma.dailyRoute.create({
-      data: {
+    const duplicate = await this.findDuplicateRoute(accountId, body);
+    if (duplicate) {
+      throw new ConflictException({
+        code: "DUPLICATE_ROUTE",
+        message: "You already have an active route with the same corridor.",
+        existingRouteId: duplicate.id,
+      });
+    }
+
+    const route = await this.prisma.$transaction(async (tx) => {
+      const identity = await this.commuteRoutes.createDriverIdentity(
+        tx,
         accountId,
-        name: body.name?.trim() || null,
-        homeAddress: body.home.address.trim(),
-        homeLat: body.home.lat,
-        homeLng: body.home.lng,
-        homePlaceId: body.home.placeId ?? null,
-        homeRadiusMeters: body.home.radiusMeters ?? 800,
-        homeArrivalTime: body.home.arrivalTime ?? null,
-        destAddress: body.destination.address.trim(),
-        destLat: body.destination.lat,
-        destLng: body.destination.lng,
-        destPlaceId: body.destination.placeId ?? null,
-        destRadiusMeters: body.destination.radiusMeters ?? 800,
-        destArrivalTime: body.destination.arrivalTime ?? null,
-        seatsAvailable: body.seatsAvailable,
-        routeKind: (body.routeKind ?? RouteKindDto.fixed) as RouteKind,
-        scheduleMode: body.scheduleMode as ScheduleMode,
-        scheduleDays: days,
-        encodedPolyline: body.encodedPolyline ?? null,
-        distanceMeters: body.distanceMeters ?? null,
-        durationSeconds: body.durationSeconds ?? null,
-        stops: {
-          create: sorted.map((s, index) => ({
-            kind: s.kind,
-            sequence: index,
-            address: s.address.trim(),
-            lat: s.lat,
-            lng: s.lng,
-            placeId: s.placeId ?? null,
-            radiusMeters: s.radiusMeters ?? 200,
-            arrivalTime: s.arrivalTime ?? null,
-            optional:
-              s.optional ?? s.kind === RouteStopKindDto.dropoff,
-          })),
+      );
+      return tx.dailyRoute.create({
+        data: {
+          commuteRouteId: identity.id,
+          accountId,
+          name: body.name?.trim() || null,
+          homeAddress: body.home.address.trim(),
+          homeLat: body.home.lat,
+          homeLng: body.home.lng,
+          homePlaceId: body.home.placeId ?? null,
+          homeRadiusMeters: body.home.radiusMeters ?? 800,
+          homeArrivalTime: body.home.arrivalTime ?? null,
+          destAddress: body.destination.address.trim(),
+          destLat: body.destination.lat,
+          destLng: body.destination.lng,
+          destPlaceId: body.destination.placeId ?? null,
+          destRadiusMeters: body.destination.radiusMeters ?? 800,
+          destArrivalTime: body.destination.arrivalTime ?? null,
+          seatsAvailable: body.seatsAvailable,
+          routeKind: (body.routeKind ?? RouteKindDto.fixed) as RouteKind,
+          scheduleMode: body.scheduleMode as ScheduleMode,
+          scheduleDays: days,
+          encodedPolyline: body.encodedPolyline ?? null,
+          distanceMeters: body.distanceMeters ?? null,
+          durationSeconds: body.durationSeconds ?? null,
+          stops: {
+            create: sorted.map((s, index) => ({
+              kind: s.kind,
+              sequence: index,
+              address: s.address.trim(),
+              lat: s.lat,
+              lng: s.lng,
+              placeId: s.placeId ?? null,
+              radiusMeters: s.radiusMeters ?? 200,
+              arrivalTime: s.arrivalTime ?? null,
+              optional:
+                s.optional ?? s.kind === RouteStopKindDto.dropoff,
+            })),
+          },
         },
-      },
-      include: { stops: true },
+        include: { stops: true },
+      });
     });
 
-    // Keep profile corridor in sync so seat search can text-match the same areas.
+    // Fill empty profile corridor fields only — never overwrite existing onboarding data.
     const profile = await this.prisma.profile.findUnique({
       where: { accountId },
     });
     if (profile) {
-      const data = (profile.driverData ?? {}) as DriverDataShape;
-      await this.prisma.profile.update({
-        where: { accountId },
-        data: {
-          homeArea: body.home.address.trim(),
-          workArea: body.destination.address.trim(),
-          driverData: {
-            ...data,
-            seatsAvailable: body.seatsAvailable,
-            defaultRoute: {
-              from: body.home.address.trim(),
-              to: body.destination.address.trim(),
-            },
-          },
-        },
-      });
+      const patch = buildSafeProfileCorridorPatch(profile, body);
+      if (Object.keys(patch).length > 0) {
+        await this.prisma.profile.update({
+          where: { accountId },
+          data: patch,
+        });
+      }
     }
 
     await this.communityAreas.feedFromRoute([
@@ -310,6 +318,7 @@ export class DailyRoutesService {
     }
 
     const { days, sorted } = this.validatePayload(body);
+    const geometry = resolveRouteGeometry(existing, body);
 
     const route = await this.prisma.$transaction(async (tx) => {
       await tx.routeStop.deleteMany({ where: { dailyRouteId: id } });
@@ -333,9 +342,9 @@ export class DailyRoutesService {
           routeKind: (body.routeKind ?? RouteKindDto.fixed) as RouteKind,
           scheduleMode: body.scheduleMode as ScheduleMode,
           scheduleDays: days,
-          encodedPolyline: body.encodedPolyline ?? null,
-          distanceMeters: body.distanceMeters ?? null,
-          durationSeconds: body.durationSeconds ?? null,
+          encodedPolyline: geometry.encodedPolyline,
+          distanceMeters: geometry.distanceMeters,
+          durationSeconds: geometry.durationSeconds,
           stops: {
             create: sorted.map((s, index) => ({
               kind: s.kind,
@@ -383,13 +392,43 @@ export class DailyRoutesService {
       where: { id },
       data: { status: DailyRouteStatus.archived },
     });
-    return { message: "Daily route archived." };
+    await this.prisma.commuteRoute.update({
+      where: { id: existing.commuteRouteId },
+      data: { status: DailyRouteStatus.archived },
+    });
+    return { message: "Daily route archived.", commuteRouteId: existing.commuteRouteId };
   }
+
+  private async findDuplicateRoute(accountId: string, body: UpsertDailyRouteDto) {
+    const fingerprint = corridorFingerprintFromUpsert(body);
+    const routes = await this.prisma.dailyRoute.findMany({
+      where: { accountId, status: DailyRouteStatus.active },
+      include: { stops: true },
+    });
+    return (
+      routes.find(
+        (route) => corridorFingerprintFromDailyRoute(route) === fingerprint,
+      ) ?? null
+    );
+  }
+}
+
+function resolveRouteGeometry(
+  existing: DailyRoute,
+  body: UpsertDailyRouteDto,
+) {
+  return {
+    encodedPolyline:
+      body.encodedPolyline ?? existing.encodedPolyline ?? null,
+    distanceMeters: body.distanceMeters ?? existing.distanceMeters ?? null,
+    durationSeconds: body.durationSeconds ?? existing.durationSeconds ?? null,
+  };
 }
 
 function normalizeDays(mode: ScheduleModeDto, days: string[]) {
   if (mode === ScheduleModeDto.weekdays) return [...WEEKDAYS];
   if (mode === ScheduleModeDto.weekends) return [...WEEKENDS];
+  if (mode === ScheduleModeDto.daily) return [...ALL_DAYS];
   const unique = [...new Set(days.map((d) => d.trim()).filter(Boolean))];
   return unique.filter((d) => ALL_DAYS.includes(d));
 }

@@ -1,0 +1,174 @@
+.maps-lab-root {
+  --ml-bg: #e8e6e1;
+  --ml-surface: #ffffff;
+  --ml-glass: rgba(255, 255, 255, 0.96);
+  --ml-card: #ffffff;
+  --ml-accent: #1a73e8;
+  --ml-glow: #1967d2;
+  --ml-secondary: #f1f3f4;
+  --ml-success: #188038;
+  --ml-danger: #d93025;
+  --ml-text: #202124;
+  --ml-text-2: #5f6368;
+  --ml-border: rgba(60, 64, 67, 0.16);
+  color: var(--ml-text);
+  background: #e8e6e1;
+  font-feature-settings: "ss01" on, "cv11" on;
+}
+
+.maps-lab-root ::selection {
+  background: rgba(26, 115, 232, 0.28);
+  color: #202124;
+}
+
+.maps-lab-root .maplibregl-ctrl-attrib {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #5f6368 !important;
+  border-radius: 8px !important;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(60, 64, 67, 0.12);
+  margin: 10px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.maps-lab-root .maplibregl-ctrl-attrib a {
+  color: #1a73e8 !important;
+}
+
+.maps-lab-root .maplibregl-canvas {
+  outline: none;
+}
+
+/* —— Google-style pins —— */
+.cc-pin {
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.cc-gpin-start {
+  position: relative;
+  width: 22px;
+  height: 28px;
+}
+
+.cc-gpin-start span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #1a73e8;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+}
+
+.cc-gpin-start::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 2px;
+  height: 12px;
+  background: #1a73e8;
+  transform: translateX(-50%);
+}
+
+.cc-gpin-dest {
+  position: relative;
+  width: 28px;
+  height: 40px;
+}
+
+.cc-gpin-dest span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  background: #ea4335;
+  border: 2.5px solid #fff;
+  transform: translateX(-50%) rotate(-45deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.cc-gpin-dest span::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.cc-gpin-stop {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #202124;
+  background: #fff;
+  border: 2.5px solid #1a73e8;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.cc-car-marker {
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+.cc-car-body {
+  filter: drop-shadow(0 4px 10px rgba(26, 115, 232, 0.4));
+  transform: translateZ(0);
+}
+
+.cc-live-driver {
+  transition: opacity 0.25s ease;
+}
+
+.cc-live-passenger {
+  width: 22px;
+  height: 22px;
+}
+
+.cc-pax-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff, #34a853 60%);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.cc-pin-drop {
+  animation: cc-pin-drop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cc-pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.88);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ml-sheet-handle {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(60, 64, 67, 0.28),
+    transparent
+  );
+}

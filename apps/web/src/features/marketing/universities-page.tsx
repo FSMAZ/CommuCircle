@@ -33,7 +33,7 @@ export function UniversitiesPage() {
         compact
         title="Campus mobility with a circle behind it."
         description="Help students and staff share daily routes with people who share your institution, so getting across campus or into the city feels human again."
-        imageSrc="/images/landing/trust-circle.jpg"
+        imageSrc="/images/landing/cc-trust-community.jpg"
         imageAlt="Young adults together in natural light"
         actions={
           <Button asChild size="lg">
@@ -46,7 +46,7 @@ export function UniversitiesPage() {
         <div className="grid items-center gap-[var(--space-10)] lg:grid-cols-2">
           <Reveal>
             <ImageReveal
-              src="/images/landing/hero-commute.jpg"
+              src="/images/landing/cc-dawn-journey.jpg"
               alt="Open road suggesting student travel corridors"
             />
           </Reveal>
@@ -88,9 +88,27 @@ export function UniversitiesPage() {
           <SectionHeading
             eyebrow="Partnership"
             title="Opened with student affairs, safety, and care."
-            description="We work with campuses to define membership, expectations, and support paths, so students feel protected by design, not by luck."
+            description="We work with campuses to define membership, routes, stops, and support paths, so students feel protected by design, not by luck."
           />
         </RevealText>
+        <div className="mt-8 grid gap-6 sm:grid-cols-3">
+          {[
+            { title: "Campus routes", body: "Dorm to lecture hall, gate to internship, city corridors students already use." },
+            { title: "Shared stops", body: "Pick-up points near hostels, gates, and transit hubs on the way." },
+            { title: "Class schedules", body: "Match around timetables so rides align with real campus life." },
+          ].map((item, i) => (
+            <Reveal key={item.title} delay={i * 0.06}>
+              <div className="border-t border-[var(--color-border)] pt-4">
+                <h3 className="font-[number:var(--font-weight-semibold)] text-[var(--color-fg)]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-[length:var(--text-md)] text-[var(--color-fg-secondary)]">
+                  {item.body}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </Section>
 
       <CtaBand

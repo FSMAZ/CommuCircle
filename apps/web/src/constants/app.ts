@@ -1,7 +1,11 @@
 export const APP_NAME = "CommuCircle";
 
-export const APP_TAGLINE =
-  "Trusted people. Shared daily routes. Commute together.";
+export const APP_TAGLINE = "Move together.";
+
+export const APP_SUBTAGLINE = "Where journeys connect.";
+
+export const APP_DESCRIPTION =
+  "A more human way to share everyday journeys.";
 
 /** Max content width for action/reading flows (Constitution layout). */
 export const CONTENT_MAX_WIDTH_PX = 720;

@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { routes } from "@/constants/routes";
+import { PAYMENT_METHODS, ROLE, type PaymentMethodId } from "@/constants/roles";
 import { getMe, logoutAccount, patchMe } from "@/features/auth/api";
 import {
   fetchDetailsSetup,
@@ -22,11 +23,15 @@ import {
   fetchOnboardingDraft,
   saveOnboardingDraft,
 } from "@/features/onboarding/api";
-import {
-  fetchRiderSetup,
-  saveRiderSetup,
-} from "@/features/onboarding/rider-setup-api";
 import type { OnboardingDraft, Persona } from "@/features/onboarding/types";
+import { formatScheduleSummary } from "@/features/schedule/weekly-schedule.types";
+import type { WeeklySchedule } from "@/features/schedule/weekly-schedule.types";
+import {
+  fetchUnifiedProfile,
+  patchUnifiedProfile,
+  type UnifiedProfile,
+} from "@/features/profile/profile-api";
+import { ProfileCompletionBanner } from "@/features/profile/profile-completion-banner";
 import { mediaUrl } from "@/lib/media-url";
 import { ApiError } from "@/services/api/client";
 import type { MeResponse } from "@/types/api";
@@ -45,8 +50,8 @@ const fieldClass =
 const labelClass = "mb-1.5 block text-[12px] font-semibold text-[var(--color-fg-muted)]";
 
 type MemberProfilePanelProps = {
-  role: "rider" | "driver";
-  /** Extra blocks below the editor (reviews, schedule suggestions, etc.). */
+  /** Prefer auto from hasVehicle; role kept for legacy callers. */
+  role?: "rider" | "driver" | "circler" | "captain";
   extras?: ReactNode;
   onSaved?: () => void;
 };
@@ -57,6 +62,7 @@ export function MemberProfilePanel({
   onSaved,
 }: MemberProfilePanelProps) {
   const [me, setMe] = useState<MeResponse | null>(null);
+  const [profile, setProfile] = useState<UnifiedProfile | null>(null);
   const [draft, setDraft] = useState<OnboardingDraft | null>(null);
   const [details, setDetails] = useState<DetailsSetupDraft | null>(null);
   const [loading, setLoading] = useState(true);
@@ -70,6 +76,8 @@ export function MemberProfilePanel({
   const [workArea, setWorkArea] = useState("");
   const [persona, setPersona] = useState<Persona | null>(null);
   const [nic, setNic] = useState("");
+  const [employerName, setEmployerName] = useState("");
+  const [designation, setDesignation] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [pickupArea, setPickupArea] = useState("");
   const [dropoffArea, setDropoffArea] = useState("");
@@ -79,56 +87,70 @@ export function MemberProfilePanel({
   const [womenPreferred, setWomenPreferred] = useState(false);
   const [flexiblePickup, setFlexiblePickup] = useState(true);
   const [maxWalkMinutes, setMaxWalkMinutes] = useState(8);
+  const [payMethod, setPayMethod] = useState<PaymentMethodId>("cash");
+  const [easypaisa, setEasypaisa] = useState("");
+  const [jazzcash, setJazzcash] = useState("");
+
+  const isCaptain =
+    role === "driver" ||
+    role === "captain" ||
+    me?.hasVehicle === true;
 
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [meRes, onboarding] = await Promise.all([
+      const [meRes, onboarding, unified] = await Promise.all([
         getMe(),
         fetchOnboardingDraft(),
+        fetchUnifiedProfile(),
       ]);
       setMe(meRes);
+      setProfile(unified);
       setDraft(onboarding);
-      setDisplayName(onboarding.fullName || meRes.displayName || "");
-      setHomeArea(onboarding.homeArea ?? "");
-      setWorkArea(onboarding.workArea ?? "");
-      setPersona(onboarding.persona);
-      setAvatarUrl(onboarding.avatarUrl ?? meRes.avatarUrl ?? null);
-      setNic(meRes.nic ?? "");
+      setDisplayName(unified.displayName || onboarding.fullName || meRes.displayName || "");
+      setHomeArea(unified.homeArea ?? onboarding.homeArea ?? "");
+      setWorkArea(unified.workArea ?? onboarding.workArea ?? "");
+      setPersona(unified.persona ?? onboarding.persona);
+      setAvatarUrl(unified.avatarUrl ?? onboarding.avatarUrl ?? meRes.avatarUrl ?? null);
+      setNic(unified.nic ?? meRes.nic ?? "");
+      setEmployerName(unified.employerName ?? "");
+      setDesignation(unified.designation ?? "");
 
-      if (role === "rider") {
-        const [riderDraft, detailsDraft] = await Promise.all([
-          fetchRiderSetup().catch(() => null),
-          fetchDetailsSetup().catch(() => null),
-        ]);
-        setDetails(detailsDraft);
-        if (riderDraft) {
-          setPickupArea(riderDraft.pickupArea || "");
-          setDropoffArea(riderDraft.dropoffArea || "");
-          setDepartAfter(riderDraft.travelTime?.departAfter ?? "08:00");
-          setDepartBefore(riderDraft.travelTime?.departBefore ?? "09:30");
-          setPreferQuiet(Boolean(riderDraft.preferences?.preferQuiet));
-          setWomenPreferred(Boolean(riderDraft.preferences?.womenPreferred));
-          setFlexiblePickup(
-            riderDraft.preferences?.flexiblePickup !== false,
-          );
-          setMaxWalkMinutes(riderDraft.preferences?.maxWalkMinutes ?? 8);
-        }
-        if (detailsDraft?.nic) setNic(detailsDraft.nic);
-        if (detailsDraft?.avatarUrl) setAvatarUrl(detailsDraft.avatarUrl);
-      } else {
-        const detailsDraft = await fetchDetailsSetup().catch(() => null);
-        setDetails(detailsDraft);
-        if (detailsDraft?.nic) setNic(detailsDraft.nic);
-        if (detailsDraft?.avatarUrl) setAvatarUrl(detailsDraft.avatarUrl);
-      }
+      const prefs = onboarding.paymentPrefs;
+      if (prefs?.method) setPayMethod(prefs.method);
+      setEasypaisa(prefs?.easypaisa ?? "");
+      setJazzcash(prefs?.jazzcash ?? "");
+
+      const detailsDraft = await fetchDetailsSetup().catch(() => null);
+      setDetails(detailsDraft);
+      const riderData = (unified.riderData ?? {}) as {
+        pickupArea?: string;
+        dropoffArea?: string;
+        travelTime?: { departAfter?: string; departBefore?: string };
+        preferences?: {
+          preferQuiet?: boolean;
+          womenPreferred?: boolean;
+          flexiblePickup?: boolean;
+          maxWalkMinutes?: number;
+        };
+      };
+      setPickupArea(riderData.pickupArea || unified.homeArea || "");
+      setDropoffArea(riderData.dropoffArea || unified.workArea || "");
+      setDepartAfter(riderData.travelTime?.departAfter ?? "08:00");
+      setDepartBefore(riderData.travelTime?.departBefore ?? "09:30");
+      setPreferQuiet(Boolean(riderData.preferences?.preferQuiet));
+      setWomenPreferred(Boolean(riderData.preferences?.womenPreferred));
+      setFlexiblePickup(riderData.preferences?.flexiblePickup !== false);
+      setMaxWalkMinutes(riderData.preferences?.maxWalkMinutes ?? 8);
+      if (detailsDraft?.nic) setNic(detailsDraft.nic);
+      if (detailsDraft?.avatarUrl) setAvatarUrl(detailsDraft.avatarUrl);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn’t load profile.");
     } finally {
       setLoading(false);
     }
-  }, [role]);
+  }, []);
 
   useEffect(() => {
     void reload();
@@ -158,24 +180,21 @@ export function MemberProfilePanel({
         throw new Error("Enter your full name (at least 2 characters).");
       }
       await patchMe(name);
-      await saveOnboardingDraft({
-        fullName: name,
+      const updated = await patchUnifiedProfile({
+        displayName: name,
         ...(homeArea.trim() ? { homeArea: homeArea.trim() } : {}),
         ...(workArea.trim() ? { workArea: workArea.trim() } : {}),
         ...(persona ? { persona } : {}),
         ...(avatarUrl ? { avatarUrl } : {}),
-      });
-      if (nic.trim().length >= 5) {
-        await saveDetailsSetup({
-          nic: nic.trim(),
-          ...(avatarUrl ? { avatarUrl } : {}),
-        });
-      } else if (avatarUrl) {
-        await saveDetailsSetup({ avatarUrl }).catch(() => undefined);
-      }
-
-      if (role === "rider") {
-        await saveRiderSetup({
+        ...(nic.trim().length >= 5 ? { nic: nic.trim() } : {}),
+        ...(employerName.trim() ? { employerName: employerName.trim() } : {}),
+        ...(designation.trim() ? { designation: designation.trim() } : {}),
+        paymentPrefs: {
+          method: payMethod,
+          easypaisa: easypaisa.trim() || undefined,
+          jazzcash: jazzcash.trim() || undefined,
+        },
+        riderData: {
           commuteRoute: {
             from: homeArea.trim() || pickupArea.trim(),
             to: workArea.trim() || dropoffArea.trim(),
@@ -192,8 +211,28 @@ export function MemberProfilePanel({
             flexiblePickup,
             maxWalkMinutes,
           },
-        });
-      }
+        },
+      });
+      setProfile(updated);
+
+      await saveOnboardingDraft({
+        fullName: name,
+        ...(homeArea.trim() ? { homeArea: homeArea.trim() } : {}),
+        ...(workArea.trim() ? { workArea: workArea.trim() } : {}),
+        ...(persona ? { persona } : {}),
+        ...(avatarUrl ? { avatarUrl } : {}),
+        ...(nic.trim().length >= 5 ? { nic: nic.trim() } : {}),
+        commutePrefs: {
+          ...(draft?.commutePrefs ?? {}),
+          ...(employerName.trim() ? { employerName: employerName.trim() } : {}),
+          ...(designation.trim() ? { designation: designation.trim() } : {}),
+        },
+        paymentPrefs: {
+          method: payMethod,
+          easypaisa: easypaisa.trim() || undefined,
+          jazzcash: jazzcash.trim() || undefined,
+        },
+      }).catch(() => undefined);
 
       setFlash("Profile saved.");
       await reload();
@@ -237,9 +276,8 @@ export function MemberProfilePanel({
           Your profile
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
-          {role === "rider"
-            ? "All your seat-seeker details in one place — so matches and drivers understand you."
-            : "Your public driver identity, corridor, and verification — keep this accurate."}
+          One profile for everyone. {ROLE.captain.label}s share seats;{" "}
+          {ROLE.circler.label}s join them. Register a car anytime to switch.
         </p>
       </div>
 
@@ -273,7 +311,7 @@ export function MemberProfilePanel({
               {displayName || "Your name"}
             </p>
             <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
-              {role === "driver" ? "Sharing seats" : "Looking for a seat"}
+              {isCaptain ? ROLE.captain.status : ROLE.circler.status}
               {persona
                 ? ` · ${PERSONAS.find((p) => p.id === persona)?.label ?? persona}`
                 : ""}
@@ -289,7 +327,7 @@ export function MemberProfilePanel({
               ) : (
                 <Badge>Email pending</Badge>
               )}
-              {role === "driver" && me?.reviewStatus ? (
+              {isCaptain && me?.reviewStatus ? (
                 <Badge ok={me.reviewStatus === "approved"}>
                   {me.reviewStatus === "approved"
                     ? "Admin approved"
@@ -367,6 +405,36 @@ export function MemberProfilePanel({
         </div>
       </section>
 
+      {profile ? <ProfileCompletionBanner completion={profile.completion} /> : null}
+
+      <section className="flex flex-col gap-4">
+        <SectionTitle>Work & identity</SectionTitle>
+        <div>
+          <label className={labelClass} htmlFor="prof-employer">
+            Office / company / university
+          </label>
+          <input
+            id="prof-employer"
+            value={employerName}
+            onChange={(e) => setEmployerName(e.target.value)}
+            className={fieldClass}
+            placeholder="Where you work or study"
+          />
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="prof-designation">
+            Designation / role
+          </label>
+          <input
+            id="prof-designation"
+            value={designation}
+            onChange={(e) => setDesignation(e.target.value)}
+            className={fieldClass}
+            placeholder="Optional"
+          />
+        </div>
+      </section>
+
       <section className="flex flex-col gap-4">
         <SectionTitle>Commute areas</SectionTitle>
         <p className="text-[13px] text-[var(--color-fg-muted)]">
@@ -398,8 +466,7 @@ export function MemberProfilePanel({
         </div>
       </section>
 
-      {role === "rider" ? (
-        <section className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4">
           <SectionTitle>Seat preferences</SectionTitle>
           <div>
             <label className={labelClass} htmlFor="prof-pickup">
@@ -483,71 +550,141 @@ export function MemberProfilePanel({
             />
           </div>
         </section>
-      ) : null}
 
-      {role === "driver" ? (
-        <section className="flex flex-col gap-3">
-          <SectionTitle>Vehicle on file</SectionTitle>
-          {!vehicles.length ? (
-            <p className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-4 text-[13px] text-[var(--color-fg-muted)]">
-              No vehicle details yet. Add car photos, plate and seats from setup.
-            </p>
-          ) : (
-            vehicles.map((v) => (
-              <article
-                key={v.id}
-                className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3.5"
+      <section className="flex flex-col gap-4">
+        <SectionTitle>Payment</SectionTitle>
+        <p className="text-[13px] text-[var(--color-fg-muted)]">
+          Cash, EasyPaisa, or JazzCash — settle with your match after the ride.
+        </p>
+        <div className="grid grid-cols-3 gap-2">
+          {PAYMENT_METHODS.map((m) => {
+            const on = payMethod === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setPayMethod(m.id)}
+                className={[
+                  "rounded-[14px] px-2 py-2.5 text-center text-[12px] font-semibold transition",
+                  on
+                    ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
+                    : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
+                ].join(" ")}
               >
-                <p className="text-[14px] font-semibold text-[var(--color-fg)]">
-                  {[v.color, v.brand, v.model].filter(Boolean).join(" ") ||
-                    "Vehicle"}
-                </p>
-                <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
-                  {[
-                    v.vehicleType,
-                    v.registrationNumber,
-                    v.seatsAvailable != null
-                      ? `${v.seatsAvailable} seats`
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                {(v.photos ?? []).length ? (
-                  <div className="mt-2 flex gap-2 overflow-x-auto">
-                    {v.photos!.slice(0, 4).map((p) => {
-                      const src = mediaUrl(p);
-                      if (!src) return null;
-                      return (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          key={p}
-                          src={src}
-                          alt=""
-                          className="size-14 shrink-0 rounded-[10px] object-cover"
-                        />
-                      );
-                    })}
-                  </div>
-                ) : null}
-              </article>
-            ))
-          )}
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+        {payMethod === "easypaisa" || isCaptain ? (
+          <div>
+            <label className={labelClass} htmlFor="prof-ep">
+              EasyPaisa number {isCaptain ? "(to receive)" : "(optional)"}
+            </label>
+            <input
+              id="prof-ep"
+              className={fieldClass}
+              value={easypaisa}
+              onChange={(e) => setEasypaisa(e.target.value)}
+              placeholder="03XXXXXXXXX"
+              inputMode="tel"
+            />
+          </div>
+        ) : null}
+        {payMethod === "jazzcash" || isCaptain ? (
+          <div>
+            <label className={labelClass} htmlFor="prof-jc">
+              JazzCash number {isCaptain ? "(to receive)" : "(optional)"}
+            </label>
+            <input
+              id="prof-jc"
+              className={fieldClass}
+              value={jazzcash}
+              onChange={(e) => setJazzcash(e.target.value)}
+              placeholder="03XXXXXXXXX"
+              inputMode="tel"
+            />
+          </div>
+        ) : null}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <SectionTitle>Car · {ROLE.captain.label}</SectionTitle>
+        {isCaptain ? (
+          <>
+            {!vehicles.length ? (
+              <p className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-4 text-[13px] text-[var(--color-fg-muted)]">
+                No vehicle details yet. Add car photos, plate and seats from setup.
+              </p>
+            ) : (
+              vehicles.map((v) => (
+                <article
+                  key={v.id}
+                  className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3.5"
+                >
+                  <p className="text-[14px] font-semibold text-[var(--color-fg)]">
+                    {[v.color, v.brand, v.model].filter(Boolean).join(" ") ||
+                      "Vehicle"}
+                  </p>
+                  <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
+                    {[
+                      v.vehicleType,
+                      v.registrationNumber,
+                      v.seatsAvailable != null
+                        ? `${v.seatsAvailable} seats`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </article>
+              ))
+            )}
+            <Button asChild size="sm" variant="secondary" className="w-full">
+              <Link href={routes.detailsSetup}>Edit vehicles & verification</Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost" className="w-full">
+              <Link href={routes.dailyRoutes}>Manage routes & schedule</Link>
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-[13px] text-[var(--color-fg-muted)]">
+              Have a car? Register it to become a {ROLE.captain.label}. You stay a{" "}
+              {ROLE.circler.label} until verification is complete.
+            </p>
+            <Button asChild size="sm" className="w-full">
+              <Link href={routes.captainSetup}>Register my car</Link>
+            </Button>
+            <Button asChild size="sm" variant="ghost" className="w-full">
+              <Link href={routes.suggestedRides}>Find a seat</Link>
+            </Button>
+          </>
+        )}
+      </section>
+
+      {draft?.commutePrefs?.weeklySchedule?.days?.some((d) => d.enabled) ? (
+        <section className="flex flex-col gap-2">
+          <SectionTitle>Weekly schedule</SectionTitle>
+          <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3">
+            <p className="text-[14px] text-[var(--color-fg)]">
+              {formatScheduleSummary(
+                draft.commutePrefs.weeklySchedule as WeeklySchedule,
+              )}
+            </p>
+          </div>
           <Button asChild size="sm" variant="secondary" className="w-full">
-            <Link href={routes.detailsSetup}>Edit vehicles & verification</Link>
-          </Button>
-          <Button asChild size="sm" variant="ghost" className="w-full">
-            <Link href={routes.dailyRoutes}>Manage fixed & custom routes</Link>
+            <Link href={routes.scheduleEdit}>Edit weekly schedule</Link>
           </Button>
         </section>
       ) : (
         <section className="flex flex-col gap-2">
-          <SectionTitle>Shortcuts</SectionTitle>
-          <Button asChild size="sm" variant="secondary" className="w-full">
-            <Link href={routes.detailsSetup}>Contact & verification setup</Link>
-          </Button>
-          <Button asChild size="sm" variant="ghost" className="w-full">
-            <Link href={routes.suggestedRides}>Find a seat</Link>
+          <SectionTitle>Weekly schedule</SectionTitle>
+          <p className="text-[13px] text-[var(--color-fg-muted)]">
+            Add the days and times you usually travel.
+          </p>
+          <Button asChild size="sm" className="w-full">
+            <Link href={routes.scheduleEdit}>Set weekly schedule</Link>
           </Button>
         </section>
       )}

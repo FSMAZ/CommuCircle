@@ -1,6 +1,8 @@
-import { BadRequestException, Controller, Get } from "@nestjs/common";
+import { BadRequestException, Controller, Get, UseGuards } from "@nestjs/common";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import { PreLaunchGuard } from "../common/pre-launch.guard";
 import { PrismaService } from "../prisma/prisma.service";
+import { ensureRiderProfile } from "../common/ensure-rider";
 
 type RiderDataShape = {
   commuteRoute?: { from?: string; to?: string } | null;
@@ -30,22 +32,13 @@ type DriverDataShape = {
 };
 
 @Controller("v1/me/suggested-rides")
+@UseGuards(PreLaunchGuard)
 export class SuggestedRidesController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get()
   async list(@CurrentUser() user: AuthUser) {
-    const me = await this.prisma.account.findUniqueOrThrow({
-      where: { id: user.accountId },
-      include: { profile: true },
-    });
-    const profile = me.profile!;
-    if (profile.hasVehicle !== false) {
-      throw new BadRequestException({
-        code: "NOT_A_RIDER",
-        message: "Suggested rides are for members looking for a seat.",
-      });
-    }
+    const { profile } = await ensureRiderProfile(this.prisma, user.accountId);
 
     const rider = (profile.riderData ?? {}) as RiderDataShape;
     const from =

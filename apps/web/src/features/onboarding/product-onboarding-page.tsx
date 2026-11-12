@@ -1,183 +1,291 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Camera, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { AuthInput, AuthLabel } from "@/components/auth/auth-field";
+import { routes } from "@/constants/routes";
+import { getMe, acceptConsents } from "@/features/auth/api";
 import { AuthGate } from "@/features/auth/auth-gate";
+import { pathAfterAuth } from "@/features/auth/session";
 import {
   completeOnboarding,
   fetchOnboardingDraft,
   saveOnboardingDraft,
 } from "@/features/onboarding/api";
+import { IdentityStep } from "@/features/onboarding/identity-step";
 import {
-  getCity,
-  type CityId,
-} from "@/features/onboarding/pakistan-geo";
+  buildCommutePrefsPatch,
+  buildFinishPatch,
+  buildIdentityPatch,
+  buildLocationStepPatch,
+  buildPreferencesPatch,
+  isIdentityStepValid,
+  readCaptainVehicleFromDriverData,
+  readEmployerFromPrefs,
+  type CaptainVehicleFormState,
+  type IdentityFormState,
+} from "@/features/onboarding/onboarding-payload";
+import type { OnboardingViaStop } from "@/features/onboarding/onboarding-route-map";
 import {
-  ChoiceCard,
+  getRouteLocationScheduleValidationMessage,
+  isRouteLocationScheduleValid,
+  RouteLocationScheduleStep,
+} from "@/features/onboarding/route-location-schedule-step";
+import { selectedFromDraft, searchLocalPlaces } from "@/features/location/location-utils";
+import type { SelectedLocation } from "@/features/location/types";
+import {
   OnboardingShell,
   PrimaryContinue,
 } from "@/features/onboarding/onboarding-shell";
 import {
-  SchedulesStep,
-  schedulesAreValid,
-} from "@/features/onboarding/schedules-step";
-import {
   buildStepSequence,
   normalizeOnboardingStep,
-  type FixedSchedule,
-  type OnboardingDraft,
-  type OnboardingStepId,
-  type Persona,
-} from "@/features/onboarding/types";
-import { routes } from "@/constants/routes";
+  STEP_META,
+  type SharedOnboardingStep,
+} from "@/features/onboarding/onboarding-steps";
+import type { OnboardingDraft, Persona } from "@/features/onboarding/types";
+import { useLaunchState } from "@/hooks/use-launch-state";
+import {
+  defaultWeeklySchedule,
+  formatScheduleSummary,
+  type WeeklySchedule,
+} from "@/features/schedule/weekly-schedule.types";
 import { ApiError } from "@/services/api/client";
-import { pathAfterAuth } from "@/features/auth/session";
 
-const PERSONAS: Array<{ id: Persona; title: string; description: string }> = [
-  { id: "employee", title: "Employee", description: "I commute to a workplace" },
-  { id: "student", title: "Student", description: "I commute to campus" },
-  { id: "freelancer", title: "Freelancer", description: "Flexible days, familiar routes" },
-  { id: "business_owner", title: "Business owner", description: "I lead a team’s commute" },
-  { id: "other", title: "Other", description: "Something else entirely" },
-];
+const GENDER_OPTIONS = [
+  { id: "male", label: "Male" },
+  { id: "female", label: "Female" },
+  { id: "other", label: "Other" },
+  { id: "prefer_not", label: "Prefer not to say" },
+] as const;
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const COMPANY_OPTIONS = [
+  { id: "all_male", label: "All male" },
+  { id: "all_female", label: "All female" },
+  { id: "mix", label: "Mix" },
+] as const;
 
-const META: Record<
-  OnboardingStepId,
-  { title: string; subtitle?: string }
-> = {
-  welcome: {
-    title: "Welcome to CommuCircle",
-    subtitle: "A calmer way to share the roads you already take.",
-  },
-  avatar: {
-    title: "Add a photo",
-    subtitle: "Optional, but it helps your circle recognize you.",
-  },
-  full_name: {
-    title: "What’s your name?",
-    subtitle: "This is how people in your circle will see you.",
-  },
-  phone: {
-    title: "Your number",
-    subtitle: "We’ll use this later for ride coordination. No code needed now.",
-  },
-  persona: {
-    title: "Who are you?",
-    subtitle: "We’ll tune the experience around your mornings.",
-  },
-  vehicle: {
-    title: "How will you commute?",
-    subtitle: "This is seat-sharing. Pick the side that fits your mornings.",
-  },
-  driver_profile: {
-    title: "Your car",
-    subtitle: "Continued after you open your dashboard.",
-  },
-  rider_profile: {
-    title: "Your seat",
-    subtitle: "Tell us how you like to travel.",
-  },
-  commute: {
-    title: "Your daily rhythm",
-    subtitle: "Pick the days and window that feel natural.",
-  },
-  schedules: {
-    title: "Your fixed schedules",
-    subtitle: "Set up to 3 regular routes. Go anywhere else on the spot later.",
-  },
-  corridor: {
-    title: "Your fixed schedules",
-    subtitle: "Set up to 3 regular routes. Go anywhere else on the spot later.",
-  },
-  corridor_routes: {
-    title: "Your fixed schedules",
-    subtitle: "Set up to 3 regular routes. Go anywhere else on the spot later.",
-  },
-  home_area: {
-    title: "Your fixed schedules",
-    subtitle: "Set up to 3 regular routes. Go anywhere else on the spot later.",
-  },
-  work_area: {
-    title: "Your fixed schedules",
-    subtitle: "Set up to 3 regular routes. Go anywhere else on the spot later.",
-  },
-  notifications: {
-    title: "Stay gently informed",
-    subtitle: "Ride updates only. No noise.",
-  },
-  finish: {
-    title: "Welcome aboard",
-    subtitle: "Next you’ll add a few details on your dashboard. No rush.",
-  },
-};
+type GenderId = (typeof GENDER_OPTIONS)[number]["id"];
+type CompanyPrefId = (typeof COMPANY_OPTIONS)[number]["id"];
+
+function ChoicePill({
+  label,
+  selected,
+  onClick,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={[
+        "min-h-11 rounded-full px-4 text-[13px] font-medium transition",
+        selected
+          ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
+          : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
+      ].join(" ")}
+      aria-pressed={selected}
+    >
+      {label}
+    </button>
+  );
+}
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-[color-mix(in_srgb,var(--color-border)_50%,transparent)] py-3 last:border-0">
+      <span className="text-[13px] text-[var(--color-fg-muted)]">{label}</span>
+      <span className="max-w-[60%] text-right text-[14px] font-medium text-[var(--color-fg)]">
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function personaLabel(persona: Persona | null) {
+  const labels: Record<Persona, string> = {
+    employee: "Employee",
+    student: "Student",
+    freelancer: "Freelancer",
+    business_owner: "Business owner",
+    other: "Other",
+  };
+  return persona ? labels[persona] : "—";
+}
 
 function OnboardingFlow() {
   const router = useRouter();
   const reduce = useReducedMotion();
+
   const [draft, setDraft] = useState<OnboardingDraft | null>(null);
-  const [step, setStep] = useState<OnboardingStepId>("welcome");
+  const [step, setStep] = useState<SharedOnboardingStep>("identity");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [phoneInput, setPhoneInput] = useState("");
-  const [cityId, setCityId] = useState<CityId | null>(null);
-  const [schedules, setSchedules] = useState<FixedSchedule[]>([]);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [email, setEmail] = useState("");
 
-  const sequence = useMemo(
-    () => buildStepSequence(draft?.hasVehicle ?? null),
-    [draft?.hasVehicle],
+  const [identity, setIdentity] = useState<IdentityFormState>({
+    fullName: "",
+    phoneE164: "",
+    persona: "employee",
+    nic: "",
+    employerName: "",
+    designation: "",
+    avatarUrl: null,
+  });
+  const [vehicle, setVehicle] = useState<CaptainVehicleFormState>({
+    brand: "",
+    model: "",
+    color: "",
+    registrationNumber: "",
+    seatsAvailable: 3,
+  });
+
+  const [homeLocation, setHomeLocation] = useState<SelectedLocation | null>(null);
+  const [workLocation, setWorkLocation] = useState<SelectedLocation | null>(null);
+  const [stops, setStops] = useState<OnboardingViaStop[]>([]);
+  const [weeklySchedule, setWeeklySchedule] = useState<WeeklySchedule>(
+    defaultWeeklySchedule,
   );
+  const [monthWeeks, setMonthWeeks] = useState<number[]>([1, 2, 3, 4]);
+  const [gender, setGender] = useState<GenderId | null>(null);
+  const [companyAsDriver, setCompanyAsDriver] = useState<CompanyPrefId | null>(
+    null,
+  );
+  const [companyAsRider, setCompanyAsRider] = useState<CompanyPrefId | null>(
+    null,
+  );
+  const [consentsAccepted, setConsentsAccepted] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false);
 
+  const isCaptain = draft?.hasVehicle === true;
+
+  // Pre-launch keeps the short 3-step join (then the welcome / countdown
+  // window); the full review step + richer steps switch on at launch.
+  const launch = useLaunchState();
+  const preLaunch = launch.preLaunch;
+  const sequence = useMemo(() => buildStepSequence(preLaunch), [preLaunch]);
+  const hasConfirmStep = sequence.includes("confirm");
   const stepIndex = Math.max(0, sequence.indexOf(step));
   const progress = (stepIndex + 1) / sequence.length;
-  const canBack = stepIndex > 0 && step !== "finish";
+  const canBack = stepIndex > 0;
+  const meta =
+    preLaunch && step === "location"
+      ? {
+          title: "Your route & schedule",
+          subtitle:
+            "Set your start and end, then mark the days and times you travel.",
+        }
+      : STEP_META[step];
 
   useEffect(() => {
-    void fetchOnboardingDraft()
-      .then((d) => {
-        setDraft(d);
-        setPhoneInput(d.phoneE164 ?? "");
-        const savedCity = (d.commutePrefs?.cityId as CityId | undefined) ?? null;
-        setCityId(savedCity);
-        const savedSchedules = d.commutePrefs?.fixedSchedules ?? [];
-        if (savedSchedules.length) {
-          setSchedules(savedSchedules);
-        } else if (d.homeArea && d.workArea) {
-          setSchedules([
-            {
-              id: crypto.randomUUID(),
-              category: "work",
-              label: "Work",
-              from: d.homeArea,
-              to: d.workArea,
-              days: d.commutePrefs?.days ?? ["Mon", "Tue", "Wed", "Thu", "Fri"],
-              leaveAfter: d.commutePrefs?.leaveAfter ?? "08:00",
-              leaveBefore: d.commutePrefs?.leaveBefore ?? "09:30",
-            },
-          ]);
+    void Promise.all([fetchOnboardingDraft(), getMe()])
+      .then(([d, me]) => {
+        if (me.setupCompleted && me.nextStep !== "product_onboarding") {
+          router.replace(pathAfterAuth(me));
+          return;
         }
-        const seq = buildStepSequence(d.hasVehicle);
-        const normalized = normalizeOnboardingStep(d.step);
-        const resume = seq.includes(normalized) ? normalized : "welcome";
-        setStep(d.completed ? "finish" : resume);
+
+        setDraft(d);
+        setEmail(me.email);
+        setConsentsAccepted(Boolean(me.consentsAccepted));
+        if (me.consentsAccepted) {
+          setAcceptTerms(true);
+          setAcceptPrivacy(true);
+        }
+
+        const employer = readEmployerFromPrefs(d.commutePrefs);
+        setIdentity({
+          fullName: d.fullName ?? "",
+          phoneE164: d.phoneE164 ?? "",
+          persona: d.persona ?? "employee",
+          nic: d.nic ?? me.nic ?? "",
+          employerName: employer.employerName,
+          designation: employer.designation,
+          avatarUrl: d.avatarUrl ?? me.avatarUrl ?? null,
+        });
+        setVehicle(readCaptainVehicleFromDriverData(d.driverData));
+
+        setHomeLocation(
+          selectedFromDraft({
+            label: d.homeArea,
+            lat: d.homeLat,
+            lng: d.homeLng,
+          }),
+        );
+        setWorkLocation(
+          selectedFromDraft({
+            label: d.workArea,
+            lat: d.workLat,
+            lng: d.workLng,
+          }),
+        );
+        const prefs = d.commutePrefs;
+        if (Array.isArray(prefs?.routeStops)) {
+          setStops(
+            prefs.routeStops
+              .filter(
+                (s): s is string => typeof s === "string" && s.trim().length > 0,
+              )
+              .map((label) => {
+                const match = searchLocalPlaces(label.trim(), 1)[0];
+                return match
+                  ? { label: match.label, lat: match.lat, lng: match.lng }
+                  : { label: label.trim() };
+              }),
+          );
+        }
+        if (prefs?.weeklySchedule?.days?.length) {
+          setWeeklySchedule({
+            version: 1,
+            days: prefs.weeklySchedule.days as WeeklySchedule["days"],
+            completedAt: prefs.weeklySchedule.completedAt ?? null,
+          });
+        }
+        const rawMonth = prefs?.monthWeeks;
+        if (Array.isArray(rawMonth) && rawMonth.length) {
+          setMonthWeeks(
+            rawMonth.filter((n): n is number => typeof n === "number"),
+          );
+        }
+        if (
+          prefs?.gender === "male" ||
+          prefs?.gender === "female" ||
+          prefs?.gender === "other" ||
+          prefs?.gender === "prefer_not"
+        ) {
+          setGender(prefs.gender);
+        }
+        if (
+          prefs?.companyAsDriver === "all_male" ||
+          prefs?.companyAsDriver === "all_female" ||
+          prefs?.companyAsDriver === "mix"
+        ) {
+          setCompanyAsDriver(prefs.companyAsDriver);
+        }
+        if (
+          prefs?.companyAsRider === "all_male" ||
+          prefs?.companyAsRider === "all_female" ||
+          prefs?.companyAsRider === "mix"
+        ) {
+          setCompanyAsRider(prefs.companyAsRider);
+        }
+
+        if (d.completed) {
+          router.replace(pathAfterAuth(me));
+          return;
+        }
+
+        const seq = buildStepSequence(preLaunch);
+        const norm = normalizeOnboardingStep(d.step);
+        setStep(seq.includes(norm) ? norm : seq[seq.length - 1]);
       })
-      .catch(() => {
-        router.replace(routes.signIn);
-      });
-  }, [router]);
+      .catch(() => router.replace(routes.signIn));
+  }, [router, preLaunch]);
 
   const persist = useCallback(async (patch: Record<string, unknown>) => {
     setSaving(true);
@@ -185,6 +293,9 @@ function OnboardingFlow() {
     try {
       const next = await saveOnboardingDraft(patch);
       setDraft(next);
+      if (typeof next.nic === "string") {
+        setIdentity((prev) => ({ ...prev, nic: next.nic ?? prev.nic }));
+      }
       return next;
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn’t save.");
@@ -194,37 +305,92 @@ function OnboardingFlow() {
     }
   }, []);
 
-  function goNext(from = step) {
-    const seq = buildStepSequence(draft?.hasVehicle ?? null);
-    const i = seq.indexOf(from);
-    const next = seq[Math.min(i + 1, seq.length - 1)] ?? "finish";
+  function buildCommutePrefs() {
+    return buildCommutePrefsPatch(draft?.commutePrefs, {
+      routeStops: stops.map((s) => s.label),
+      weeklySchedule: {
+        ...weeklySchedule,
+        completedAt: weeklySchedule.days.some((d) => d.enabled)
+          ? weeklySchedule.completedAt ?? new Date().toISOString()
+          : null,
+      },
+      monthWeeks,
+      gender: gender ?? undefined,
+      companyAsDriver: companyAsDriver ?? undefined,
+      companyAsRider: companyAsRider ?? undefined,
+      employerName: identity.employerName,
+      designation: identity.designation,
+    });
+  }
+
+  function goTo(next: SharedOnboardingStep) {
     setStep(next);
     void persist({ step: next });
   }
 
   function goBack() {
-    const i = sequence.indexOf(step);
-    if (i <= 0) return;
-    const prev = sequence[i - 1]!;
-    setStep(prev);
-    void persist({ step: prev });
+    const prev = sequence[stepIndex - 1];
+    if (prev) goTo(prev);
   }
 
-  async function onAvatar(file: File | null) {
-    if (!file) {
-      await persist({ avatarUrl: null, step: "avatar" });
-      return;
+  const homeArea = homeLocation?.label ?? "";
+  const workArea = workLocation?.label ?? "";
+
+  async function finish() {
+    if (!draft) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await persist(
+        buildFinishPatch(draft, {
+          homeArea,
+          workArea,
+          homeLat: homeLocation?.lat,
+          homeLng: homeLocation?.lng,
+          workLat: workLocation?.lat,
+          workLng: workLocation?.lng,
+          commutePrefs: buildCommutePrefs(),
+          companyAsRider: companyAsRider ?? "mix",
+          companyAsDriver: companyAsDriver ?? undefined,
+          persona: identity.persona,
+          nic: identity.nic,
+          vehicle: isCaptain ? vehicle : null,
+        }),
+      );
+      const me = await completeOnboarding();
+      router.replace(pathAfterAuth(me));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn’t finish yet.");
+      setSaving(false);
     }
-    if (file.size > 1_200_000) {
-      setError("Keep photos under 1MB.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      void persist({ avatarUrl: String(reader.result), step: "avatar" });
-    };
-    reader.readAsDataURL(file);
   }
+
+  const identityValid = isIdentityStepValid(
+    identity,
+    consentsAccepted,
+    acceptTerms,
+    acceptPrivacy,
+    isCaptain && !preLaunch,
+    vehicle,
+  );
+  const preferencesValid =
+    gender !== null &&
+    companyAsRider !== null &&
+    (preLaunch || !isCaptain || companyAsDriver !== null);
+  const locationValid = isRouteLocationScheduleValid(
+    homeArea,
+    workArea,
+    weeklySchedule,
+    preLaunch,
+    monthWeeks,
+  );
+  const locationHint = getRouteLocationScheduleValidationMessage(
+    homeArea,
+    workArea,
+    weeklySchedule,
+    preLaunch,
+    monthWeeks,
+  );
 
   if (!draft) {
     return (
@@ -234,396 +400,309 @@ function OnboardingFlow() {
     );
   }
 
-  const meta = META[step];
-
   return (
     <OnboardingShell
       progress={progress}
       title={meta.title}
       subtitle={meta.subtitle}
+      stepLabel={`Step ${stepIndex + 1} of ${sequence.length}`}
       canBack={canBack}
       onBack={goBack}
       saving={saving}
       footer={
-        step === "welcome" ? (
-          <PrimaryContinue
-            label="Let’s begin"
-            onClick={() => goNext("welcome")}
-          />
-        ) : step === "avatar" ? (
-          <div className="flex flex-col gap-3">
-            <PrimaryContinue label="Continue" onClick={() => goNext("avatar")} />
-            <button
-              type="button"
-              className="text-[13px] text-[var(--color-fg-muted)]"
-              onClick={() => {
-                void persist({ avatarUrl: null }).then(() => goNext("avatar"));
-              }}
-            >
-              Skip for now
-            </button>
-          </div>
-        ) : step === "full_name" ? (
+        step === "identity" ? (
           <PrimaryContinue
             label="Continue"
-            disabled={!draft.fullName || draft.fullName.trim().length < 2}
-            onClick={() => {
-              if (draft.fullName.trim().length < 2) {
-                setError("Enter at least 2 characters.");
-                return;
-              }
-              void persist({ fullName: draft.fullName.trim(), step: "full_name" }).then(
-                () => goNext("full_name"),
-              );
-            }}
-          />
-        ) : step === "persona" ? (
-          <PrimaryContinue
-            label="Continue"
-            disabled={!draft.persona}
-            onClick={() => goNext("persona")}
-          />
-        ) : step === "vehicle" ? null : step === "commute" ? (
-          <PrimaryContinue label="Continue" onClick={() => goNext("commute")} />
-        ) : step === "schedules" ? (
-          <PrimaryContinue
-            label="Continue"
-            disabled={!cityId || !schedulesAreValid(schedules)}
-            onClick={() => {
-              const city = getCity(cityId);
-              const primary = schedules[0]!;
-              void persist({
-                homeArea: primary.from.trim(),
-                workArea: primary.to.trim(),
-                commutePrefs: {
-                  ...(draft.commutePrefs ?? {}),
-                  cityId: cityId ?? undefined,
-                  cityName: city?.name,
-                  days: primary.days,
-                  leaveAfter: primary.leaveAfter,
-                  leaveBefore: primary.leaveBefore,
-                  fixedSchedules: schedules,
-                },
-                step: "schedules",
-              }).then(() => goNext("schedules"));
-            }}
-          />
-        ) : step === "notifications" ? (
-          <div className="flex flex-col gap-3">
-            <PrimaryContinue
-              label="Enable notifications"
-              onClick={async () => {
-                let enabled = false;
-                if (typeof Notification !== "undefined") {
-                  const perm = await Notification.requestPermission();
-                  enabled = perm === "granted";
-                }
-                await persist({ notificationsEnabled: enabled, step: "notifications" });
-                goNext("notifications");
-              }}
-            />
-            <button
-              type="button"
-              className="text-[13px] text-[var(--color-fg-muted)]"
-              onClick={() => {
-                void persist({ notificationsEnabled: false }).then(() =>
-                  goNext("notifications"),
-                );
-              }}
-            >
-              Not now
-            </button>
-          </div>
-        ) : step === "finish" ? (
-          <PrimaryContinue
-            label="Finish"
             loading={saving}
-            onClick={async () => {
-              setSaving(true);
-              try {
-                const me = await completeOnboarding();
-                router.replace(pathAfterAuth(me));
-              } catch (err) {
-                setError(
-                  err instanceof ApiError ? err.message : "Couldn’t finish yet.",
-                );
-                setSaving(false);
-              }
+            disabled={!identityValid}
+            onClick={() => {
+              void (async () => {
+                try {
+                  if (!consentsAccepted) {
+                    const me = await acceptConsents([
+                      { code: "terms", version: "v1" },
+                      { code: "privacy", version: "v1" },
+                    ]);
+                    setConsentsAccepted(Boolean(me.consentsAccepted));
+                  }
+                  const nextDraft = await persist(
+                    buildIdentityPatch(
+                      draft,
+                      identity,
+                      isCaptain ? vehicle : null,
+                    ),
+                  );
+                  setDraft(nextDraft);
+                  goTo("location");
+                } catch {
+                  /* error set */
+                }
+              })();
             }}
           />
-        ) : null
+        ) : step === "location" ? (
+          <>
+            {!locationValid && locationHint ? (
+              <p className="mb-2 text-[12px] text-[var(--color-fg-muted)]">
+                {locationHint}
+              </p>
+            ) : null}
+            <PrimaryContinue
+            label="Continue"
+            loading={saving}
+            disabled={!locationValid}
+            onClick={() => {
+              void (async () => {
+                try {
+                  await persist(
+                    buildLocationStepPatch({
+                      homeArea,
+                      workArea,
+                      homeLat: homeLocation?.lat,
+                      homeLng: homeLocation?.lng,
+                      workLat: workLocation?.lat,
+                      workLng: workLocation?.lng,
+                      commutePrefs: buildCommutePrefs(),
+                    }),
+                  );
+                  goTo("preferences");
+                } catch {
+                  /* error set */
+                }
+              })();
+            }}
+          />
+          </>
+        ) : step === "preferences" ? (
+          <PrimaryContinue
+            label={hasConfirmStep ? "Review" : "Finish setup"}
+            loading={saving}
+            disabled={!preferencesValid}
+            onClick={() => {
+              void (async () => {
+                try {
+                  await persist(
+                    buildPreferencesPatch(draft, {
+                      commutePrefs: buildCommutePrefs(),
+                      companyAsRider: companyAsRider ?? "mix",
+                      companyAsDriver: companyAsDriver ?? undefined,
+                    }),
+                  );
+                  if (hasConfirmStep) goTo("confirm");
+                  else await finish();
+                } catch {
+                  /* error set */
+                }
+              })();
+            }}
+          />
+        ) : (
+          <PrimaryContinue
+            label="Finish setup"
+            loading={saving}
+            onClick={() => void finish()}
+          />
+        )
       }
     >
+      {error ? (
+        <p className="mb-3 text-[13px] text-[var(--color-danger)]" role="alert">
+          {error}
+        </p>
+      ) : null}
+
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
-          initial={reduce ? false : { opacity: 0, x: 24 }}
+          initial={reduce ? false : { opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          exit={reduce ? undefined : { opacity: 0, x: -18 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          exit={reduce ? undefined : { opacity: 0, x: -14 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col gap-4"
         >
-          {step === "welcome" ? (
-            <div className="rounded-[24px] bg-[color-mix(in_srgb,var(--color-brand)_10%,var(--color-bg))] px-6 py-8">
-              <p className="font-[family-name:var(--font-display)] text-[1.25rem] font-medium tracking-tight text-[var(--color-fg)]">
-                Trust first. Ride second.
-              </p>
-              <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
-                A few calm questions, under two minutes. You can go back anytime.
-              </p>
-            </div>
-          ) : null}
-
-          {step === "avatar" ? (
-            <div className="flex flex-col items-center gap-5 py-4">
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="relative flex size-28 items-center justify-center overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,var(--color-bg))] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-fg)_8%,transparent)]"
-              >
-                {draft.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={draft.avatarUrl}
-                    alt=""
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <Camera className="size-7 text-[var(--color-fg-muted)]" />
-                )}
-              </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                  void onAvatar(e.target.files?.[0] ?? null);
-                }}
-              />
-              <p className="text-[13px] text-[var(--color-fg-muted)]">
-                Tap to choose a photo
-              </p>
-            </div>
-          ) : null}
-
-          {step === "full_name" ? (
-            <div>
-              <AuthLabel htmlFor="fullName">Full name</AuthLabel>
-              <AuthInput
-                id="fullName"
-                value={draft.fullName}
-                autoFocus
-                autoComplete="name"
-                placeholder="Your name"
-                onChange={(e) => {
-                  const fullName = e.target.value;
-                  setDraft((d) => (d ? { ...d, fullName } : d));
-                  setError(
-                    fullName.trim().length > 0 && fullName.trim().length < 2
-                      ? "Enter at least 2 characters."
-                      : null,
-                  );
-                }}
-                onBlur={() => {
-                  if (draft.fullName.trim().length >= 2) {
-                    void persist({ fullName: draft.fullName.trim() });
-                  }
-                }}
-              />
-            </div>
-          ) : null}
-
-          {step === "phone" ? (
-            <div className="flex flex-col gap-4">
-              <div>
-                <AuthLabel htmlFor="phone">Phone number</AuthLabel>
-                <AuthInput
-                  id="phone"
-                  value={phoneInput}
-                  placeholder="03001234567"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  onChange={(e) => setPhoneInput(e.target.value)}
-                />
-                <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">
-                  No code now. You can verify later from your dashboard.
-                </p>
-              </div>
-              <PrimaryContinue
-                label="Continue"
-                loading={saving}
-                disabled={phoneInput.trim().length < 10}
-                onClick={async () => {
-                  try {
-                    setError(null);
-                    setSaving(true);
-                    await persist({
-                      phoneE164: phoneInput.trim(),
-                      step: "phone",
-                    });
-                    setSaving(false);
-                    goNext("phone");
-                  } catch (err) {
-                    setSaving(false);
-                    setError(
-                      err instanceof ApiError
-                        ? err.message
-                        : "Couldn’t save phone number.",
-                    );
-                  }
-                }}
-              />
-            </div>
-          ) : null}
-
-          {step === "persona" ? (
-            <div className="flex flex-col gap-3">
-              {PERSONAS.map((p) => (
-                <ChoiceCard
-                  key={p.id}
-                  selected={draft.persona === p.id}
-                  title={p.title}
-                  description={p.description}
-                  onClick={() => {
-                    setDraft((d) => (d ? { ...d, persona: p.id } : d));
-                    void persist({ persona: p.id, step: "persona" });
-                  }}
-                />
-              ))}
-            </div>
-          ) : null}
-
-          {step === "vehicle" ? (
-            <div className="flex flex-col gap-3">
-              <ChoiceCard
-                selected={draft.hasVehicle === true}
-                title="I drive and share seats"
-                description="I have a car and empty seats people can join on my way"
-                onClick={() => {
-                  setDraft((d) => (d ? { ...d, hasVehicle: true } : d));
-                  void persist({ hasVehicle: true, step: "vehicle" }).then(() => {
-                    goNext("vehicle");
-                  });
-                }}
-              />
-              <ChoiceCard
-                selected={draft.hasVehicle === false}
-                title="I need a seat"
-                description="I’ll go with someone already headed my way"
-                onClick={() => {
-                  setDraft((d) => (d ? { ...d, hasVehicle: false } : d));
-                  void persist({ hasVehicle: false, step: "vehicle" }).then(() => {
-                    goNext("vehicle");
-                  });
-                }}
-              />
-            </div>
-          ) : null}
-
-          {step === "commute" ? (
-            <div className="flex flex-col gap-5">
-              <div className="flex flex-wrap gap-2">
-                {DAYS.map((day) => {
-                  const selected = draft.commutePrefs?.days?.includes(day);
-                  return (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => {
-                        const current = draft.commutePrefs?.days ?? [];
-                        const days = selected
-                          ? current.filter((d) => d !== day)
-                          : [...current, day];
-                        const commutePrefs = {
-                          ...(draft.commutePrefs ?? {}),
-                          days,
-                        };
-                        setDraft((d) => (d ? { ...d, commutePrefs } : d));
-                        void persist({ commutePrefs });
-                      }}
-                      className={[
-                        "rounded-full px-3.5 py-2 text-[13px] font-medium transition",
-                        selected
-                          ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                          : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
-                      ].join(" ")}
-                    >
-                      {day}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <AuthLabel htmlFor="after">Leave after</AuthLabel>
-                  <AuthInput
-                    id="after"
-                    type="time"
-                    value={draft.commutePrefs?.leaveAfter ?? "08:00"}
-                    onChange={(e) => {
-                      const commutePrefs = {
-                        ...(draft.commutePrefs ?? {}),
-                        leaveAfter: e.target.value,
-                      };
-                      setDraft((d) => (d ? { ...d, commutePrefs } : d));
-                    }}
-                    onBlur={() => void persist({ commutePrefs: draft.commutePrefs })}
-                  />
-                </div>
-                <div>
-                  <AuthLabel htmlFor="before">Leave before</AuthLabel>
-                  <AuthInput
-                    id="before"
-                    type="time"
-                    value={draft.commutePrefs?.leaveBefore ?? "09:30"}
-                    onChange={(e) => {
-                      const commutePrefs = {
-                        ...(draft.commutePrefs ?? {}),
-                        leaveBefore: e.target.value,
-                      };
-                      setDraft((d) => (d ? { ...d, commutePrefs } : d));
-                    }}
-                    onBlur={() => void persist({ commutePrefs: draft.commutePrefs })}
-                  />
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {step === "schedules" ? (
-            <SchedulesStep
-              cityId={cityId}
-              schedules={schedules}
-              onCityChange={setCityId}
-              onChange={setSchedules}
+          {step === "identity" ? (
+            <IdentityStep
+              minimal={preLaunch}
+              email={email}
+              form={identity}
+              onChange={(patch) => setIdentity((prev) => ({ ...prev, ...patch }))}
+              consentsAccepted={consentsAccepted}
+              acceptTerms={acceptTerms}
+              acceptPrivacy={acceptPrivacy}
+              onAcceptTerms={setAcceptTerms}
+              onAcceptPrivacy={setAcceptPrivacy}
+              saving={saving}
+              isCaptain={isCaptain}
+              vehicle={vehicle}
+              onVehicleChange={(patch) =>
+                setVehicle((prev) => ({ ...prev, ...patch }))
+              }
+              onAvatarUploaded={(url) => {
+                setIdentity((prev) => ({ ...prev, avatarUrl: url }));
+                void persist({ avatarUrl: url });
+              }}
+              onUploadError={setError}
             />
           ) : null}
 
-          {step === "notifications" ? (
-            <div className="rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-5 py-6">
-              <p className="text-[15px] leading-relaxed text-[var(--color-fg-secondary)]">
-                We’ll nudge you about matches and morning departures, never spam.
-              </p>
-            </div>
+          {step === "location" ? (
+            <RouteLocationScheduleStep
+              preLaunch={preLaunch}
+              homeLocation={homeLocation}
+              workLocation={workLocation}
+              stops={stops}
+              weeklySchedule={weeklySchedule}
+              monthWeeks={monthWeeks}
+              onHomeChange={setHomeLocation}
+              onWorkChange={setWorkLocation}
+              onStopsChange={setStops}
+              onWeeklyScheduleChange={setWeeklySchedule}
+              onMonthWeeksChange={setMonthWeeks}
+              showMonthWeeks={!preLaunch}
+            />
           ) : null}
 
-          {step === "finish" ? (
-            <div className="rounded-[24px] bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-6 py-8 text-center">
-              <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-tight text-[var(--color-fg)]">
-                Nice work, {draft.fullName.split(" ")[0] || "friend"}
-              </p>
-              <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
-                Your dashboard opens next. Then you can add vehicles, NIC, and
-                verify contact when you&apos;re ready.
-              </p>
-            </div>
+          {step === "preferences" ? (
+            <>
+              <aside className="rounded-[18px] border border-[color-mix(in_srgb,var(--color-brand)_22%,transparent)] bg-[color-mix(in_srgb,var(--color-brand)_8%,var(--color-bg))] px-4 py-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+                  Comfort first. Always.
+                </p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-fg-secondary)]">
+                  Tell us your gender and who you prefer to ride with as a
+                  Circler{isCaptain ? " and Captain" : ""}.
+                </p>
+              </aside>
+
+              <div>
+                <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+                  Your gender
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {GENDER_OPTIONS.map((opt) => (
+                    <ChoicePill
+                      key={opt.id}
+                      label={opt.label}
+                      selected={gender === opt.id}
+                      onClick={() => setGender(opt.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {!preLaunch && isCaptain ? (
+                <div>
+                  <p className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+                    As a Captain you&apos;ll prefer
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {COMPANY_OPTIONS.map((opt) => (
+                      <ChoicePill
+                        key={`driver-${opt.id}`}
+                        label={opt.label}
+                        selected={companyAsDriver === opt.id}
+                        onClick={() => setCompanyAsDriver(opt.id)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <div>
+                <p className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+                  As a Circler you&apos;ll prefer
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {COMPANY_OPTIONS.map((opt) => (
+                    <ChoicePill
+                      key={`rider-${opt.id}`}
+                      label={opt.label}
+                      selected={companyAsRider === opt.id}
+                      onClick={() => setCompanyAsRider(opt.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </>
           ) : null}
 
-          {error ? (
-            <p className="text-[13px] text-[var(--color-danger)]" role="alert">
-              {error}
-            </p>
+          {step === "confirm" ? (
+            <div className="rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-5 py-2">
+              <SummaryRow label="Name" value={identity.fullName.trim() || "—"} />
+              <SummaryRow label="Email" value={email.trim() || "—"} />
+              <SummaryRow
+                label="Number"
+                value={identity.phoneE164.trim() || "—"}
+              />
+              <SummaryRow
+                label="CNIC"
+                value={identity.nic.trim() || "—"}
+              />
+              <SummaryRow
+                label="Profile type"
+                value={personaLabel(identity.persona)}
+              />
+              <SummaryRow
+                label="Office / company"
+                value={identity.employerName.trim() || "—"}
+              />
+              <SummaryRow
+                label="Designation"
+                value={identity.designation.trim() || "—"}
+              />
+              {isCaptain ? (
+                <>
+                  <SummaryRow
+                    label="Vehicle"
+                    value={
+                      vehicle.brand && vehicle.model
+                        ? `${vehicle.brand} ${vehicle.model}`
+                        : "—"
+                    }
+                  />
+                  <SummaryRow
+                    label="Registration"
+                    value={vehicle.registrationNumber.trim() || "—"}
+                  />
+                </>
+              ) : null}
+              <SummaryRow
+                label="Route"
+                value={
+                  homeArea && workArea ? `${homeArea} → ${workArea}` : "—"
+                }
+              />
+              <SummaryRow
+                label="Stops"
+                value={stops.length ? stops.map((s) => s.label).join(" · ") : "None"}
+              />
+              <SummaryRow
+                label="Week"
+                value={formatScheduleSummary(weeklySchedule)}
+              />
+              <SummaryRow
+                label="Gender"
+                value={
+                  GENDER_OPTIONS.find((o) => o.id === gender)?.label ?? "—"
+                }
+              />
+              <SummaryRow
+                label="As Circler"
+                value={
+                  COMPANY_OPTIONS.find((o) => o.id === companyAsRider)?.label ??
+                  "—"
+                }
+              />
+              {isCaptain ? (
+                <SummaryRow
+                  label="As Captain"
+                  value={
+                    COMPANY_OPTIONS.find((o) => o.id === companyAsDriver)
+                      ?.label ?? "—"
+                  }
+                />
+              ) : null}
+            </div>
           ) : null}
         </motion.div>
       </AnimatePresence>

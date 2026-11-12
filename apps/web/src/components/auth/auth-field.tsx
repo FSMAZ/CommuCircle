@@ -1,7 +1,9 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
+import { useState, type ComponentProps } from "react";
+
 import { cn } from "@/lib/utils";
-import type { ComponentProps } from "react";
 
 /** Apple-quiet field: soft fill, no chrome, tall touch. */
 export function AuthInput({ className, ...props }: ComponentProps<"input">) {
@@ -33,5 +35,32 @@ export function AuthLabel({
       )}
       {...props}
     />
+  );
+}
+
+/** Password field with show/hide toggle. */
+export function AuthPasswordInput({
+  className,
+  ...props
+}: Omit<ComponentProps<"input">, "type">) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="relative">
+      <AuthInput
+        {...props}
+        type={visible ? "text" : "password"}
+        className={cn("pr-12", className)}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        disabled={props.disabled}
+        aria-label={visible ? "Hide password" : "Show password"}
+        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-[14px] text-[var(--color-fg-muted)] transition-colors hover:text-[var(--color-fg)] disabled:opacity-50"
+      >
+        {visible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+      </button>
+    </div>
   );
 }

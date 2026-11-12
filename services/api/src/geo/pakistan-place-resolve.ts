@@ -60,6 +60,7 @@ type AreaEntry = {
   lat: number;
   lng: number;
   aliases: string[];
+  known: boolean;
 };
 
 type CityEntry = {
@@ -108,19 +109,15 @@ function buildIndex(): CityEntry[] {
       const legacyArea = legacy?.areas.find((a) => {
         const n = normalize(a.name);
         const q = normalize(areaName);
-        return (
-          n === q ||
-          n.includes(q) ||
-          q.includes(n) ||
-          (a.aliases ?? []).some((al) => normalize(al) === q)
-        );
+        return n === q || (a.aliases ?? []).some((al) => normalize(al) === q);
       });
-      const areaJitter = hashOffset(`${slugify(cityName)}-${slugify(areaName)}`);
+      if (!legacyArea) continue;
       city.areas.push({
-        name: areaName,
-        lat: legacyArea?.lat ?? city.center.lat + areaJitter.lat * 0.35,
-        lng: legacyArea?.lng ?? city.center.lng + areaJitter.lng * 0.35,
-        aliases: legacyArea?.aliases ?? [],
+        name: legacyArea.name,
+        lat: legacyArea.lat,
+        lng: legacyArea.lng,
+        aliases: legacyArea.aliases ?? [],
+        known: true,
       });
     }
   }
@@ -146,6 +143,7 @@ function buildIndex(): CityEntry[] {
         lat: la.lat,
         lng: la.lng,
         aliases: la.aliases ?? [],
+        known: true,
       });
     }
   }
@@ -161,11 +159,7 @@ function scoreArea(query: string, area: AreaEntry) {
   if (!q || !name) return 0;
   if (name === q) return 100;
   if (area.aliases.some((al) => normalize(al) === q)) return 95;
-  if (name.startsWith(q) || q.startsWith(name)) return 80;
-  if (name.includes(q) || q.includes(name)) return 60;
-  if (area.aliases.some((al) => normalize(al).includes(q))) return 50;
-  const qFirst = q.split(" ")[0]!;
-  if (qFirst.length >= 4 && name.includes(qFirst)) return 40;
+  if (q.length >= 3 && name.startsWith(q)) return 80;
   return 0;
 }
 
@@ -225,19 +219,105 @@ export function resolvePakistanPlace(
     };
   }
 
-  // Fall back to city center when only a city name is known.
-  if (cityHint) {
-    const n = normalize(cityHint);
-    const city = CITIES.find((c) => normalize(c.name) === n);
-    if (city) {
+  if (cityHint && normalize(areaQuery) === normalize(cityHint)) {
+    const legacy = LEGACY_CITIES.find((c) => normalize(c.name) === normalize(cityHint));
+    if (legacy) {
       return {
-        address: `${areaQuery}, ${city.name}`,
-        lat: city.center.lat,
-        lng: city.center.lng,
-        cityName: city.name,
-        areaName: areaQuery,
+        address: legacy.name,
+        lat: legacy.center.lat,
+        lng: legacy.center.lng,
+        cityName: legacy.name,
+        areaName: legacy.name,
       };
     }
+  }
+
+  return null;
+}
+
+type LegacyAreaEntry = {
+  name: string;
+  lat: number;
+  lng: number;
+  aliases: string[];
+  cityName: string;
+};
+
+function legacyAreaIndex(): LegacyAreaEntry[] {
+  const rows: LegacyAreaEntry[] = [];
+  for (const city of LEGACY_CITIES) {
+    for (const area of city.areas) {
+      rows.push({
+        name: area.name,
+        lat: area.lat,
+        lng: area.lng,
+        aliases: area.aliases ?? [],
+        cityName: city.name,
+      });
+    }
+  }
+  return rows;
+}
+
+const LEGACY_AREAS = legacyAreaIndex();
+
+function scoreLegacyArea(query: string, area: LegacyAreaEntry) {
+  const q = normalize(query);
+  const name = normalize(area.name);
+  if (!q || !name) return 0;
+  if (name === q) return 100;
+  if (area.aliases.some((al) => normalize(al) === q)) return 95;
+  if (q.length >= 3 && name.startsWith(q)) return 80;
+  return 0;
+}
+
+/**
+ * Resolve text to coordinates only when a known legacy landmark matches.
+ * Never uses hash-jittered catalog coords or city-center fallbacks.
+ */
+export function resolveReliablePakistanPlace(
+  query: string | null | undefined,
+  preferredCity?: string | null,
+): ResolvedPlace | null {
+  const raw = (query ?? "").trim();
+  if (!raw) return null;
+
+  const parts = raw.split(",").map((p) => p.trim()).filter(Boolean);
+  const areaQuery = parts[0] ?? raw;
+  const cityHint =
+    preferredCity?.trim() ||
+    (parts.length > 1 ? parts[parts.length - 1] : "") ||
+    "";
+
+  let pool = LEGACY_AREAS;
+  if (cityHint) {
+    const n = normalize(cityHint);
+    const filtered = pool.filter(
+      (area) =>
+        normalize(area.cityName) === n ||
+        normalize(area.cityName).includes(n) ||
+        n.includes(normalize(area.cityName)),
+    );
+    if (filtered.length) pool = filtered;
+  }
+
+  let best: { area: LegacyAreaEntry; score: number } | null = null;
+  for (const area of pool) {
+    const score = scoreLegacyArea(areaQuery, area);
+    if (score <= 0) continue;
+    if (!best || score > best.score) {
+      best = { area, score };
+    }
+  }
+
+  if (best && best.score >= 40) {
+    return {
+      address: `${best.area.name}, ${best.area.cityName}`,
+      lat: best.area.lat,
+      lng: best.area.lng,
+      cityName: best.area.cityName,
+      areaName: best.area.name,
+    };
   }
 
   return null;

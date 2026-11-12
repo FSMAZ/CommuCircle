@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { AuthInput, AuthLabel } from "@/components/auth/auth-field";
+import { AuthInput, AuthLabel, AuthPasswordInput } from "@/components/auth/auth-field";
+import { ConsentCheckboxes } from "@/components/auth/consent-checkboxes";
 import { GoogleAuthButton } from "@/features/auth/google-button";
 import { googleAuth, registerAccount } from "@/features/auth/api";
 import { getDeviceHint, pathAfterAuth } from "@/features/auth/session";
@@ -34,6 +35,8 @@ export function SignUpForm() {
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false);
 
   async function finish(me: Awaited<ReturnType<typeof registerAccount>>["me"]) {
     router.replace(pathAfterAuth(me));
@@ -57,6 +60,11 @@ export function SignUpForm() {
       setError("Password must be at least 8 characters.");
       return;
     }
+    if (!acceptTerms || !acceptPrivacy) {
+      setStatus("error");
+      setError("Please accept the Terms and Privacy Policy.");
+      return;
+    }
 
     setStatus("loading");
     try {
@@ -66,6 +74,8 @@ export function SignUpForm() {
         displayName,
         rememberMe: true,
         device: getDeviceHint(),
+        acceptTerms,
+        acceptPrivacy,
       });
       await finish(session.me);
     } catch (err) {
@@ -79,6 +89,11 @@ export function SignUpForm() {
   }
 
   async function onGoogle(idToken: string) {
+    if (!acceptTerms || !acceptPrivacy) {
+      setStatus("error");
+      setError("Please accept the Terms and Privacy Policy.");
+      throw new Error("Please accept the Terms and Privacy Policy.");
+    }
     setError(null);
     setStatus("loading");
     try {
@@ -86,6 +101,8 @@ export function SignUpForm() {
         idToken,
         rememberMe: true,
         device: getDeviceHint(),
+        acceptTerms,
+        acceptPrivacy,
       });
       await finish(session.me);
     } catch (err) {
@@ -153,13 +170,22 @@ export function SignUpForm() {
 
       <motion.div variants={reduce ? undefined : item}>
         <AuthLabel htmlFor="password">Password</AuthLabel>
-        <AuthInput
+        <AuthPasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           placeholder="At least 8 characters"
+          disabled={status === "loading"}
+        />
+      </motion.div>
+
+      <motion.div variants={reduce ? undefined : item}>
+        <ConsentCheckboxes
+          terms={acceptTerms}
+          privacy={acceptPrivacy}
+          onTerms={setAcceptTerms}
+          onPrivacy={setAcceptPrivacy}
           disabled={status === "loading"}
         />
       </motion.div>

@@ -5,12 +5,15 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { ChallengePurpose, OnboardingState } from "@prisma/client";
+import { ChallengePurpose, OnboardingState, Prisma } from "@prisma/client";
 import { OAuth2Client } from "google-auth-library";
 import { randomUUID } from "crypto";
 import type { Response } from "express";
 import { PrismaService } from "../prisma/prisma.service";
 import { MailService } from "../mail/mail.service";
+import { FirebaseAdminService } from "../firebase/firebase-admin.service";
+import { NotificationService } from "../notifications/notification.service";
+import { NotificationEventType } from "../notifications/notification.types";
 import {
   generateOpaqueToken,
   generateOtp,
@@ -25,6 +28,8 @@ import {
 import { challengeIssuedPayload } from "../common/otp-challenge.util";
 import { isValidE164, normalizePhoneE164 } from "../common/phone.util";
 import { REQUIRED_CONSENTS, toMeResponse } from "../common/onboarding";
+import { sanitizeDisplayName } from "../common/text-sanitize";
+import { ReferralsService } from "../referrals/referrals.service";
 
 const ACCESS_COOKIE = "cc_access";
 const REFRESH_COOKIE = "cc_refresh";
@@ -43,10 +48,19 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
     private readonly mail: MailService,
+    private readonly referrals: ReferralsService,
+    private readonly firebase: FirebaseAdminService,
+    private readonly notifications: NotificationService,
   ) {}
 
+  private googleAudiences(): string[] {
+    return [process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_ANDROID_CLIENT_ID].filter(
+      (value): value is string => Boolean(value),
+    );
+  }
+
   private getGoogleClient() {
-    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientId = this.googleAudiences()[0];
     if (!clientId) return null;
     if (!this.googleClient) {
       this.googleClient = new OAuth2Client(clientId);
@@ -62,7 +76,17 @@ export class AuthService {
     device?: DeviceHint;
     ip?: string;
     userAgent?: string;
+    referralCode?: string;
+    acceptTerms?: boolean;
+    acceptPrivacy?: boolean;
   }) {
+    if (!input.acceptTerms || !input.acceptPrivacy) {
+      throw new BadRequestException({
+        code: "CONSENTS_INCOMPLETE",
+        message: "Please accept the Terms and Privacy Policy to continue.",
+      });
+    }
+
     const email = input.email.trim().toLowerCase();
     const existing = await this.prisma.account.findUnique({ where: { email } });
     if (existing) {
@@ -79,12 +103,14 @@ export class AuthService {
         passwordHash,
         onboardingState: OnboardingState.started,
         profile: {
-          create: { displayName: input.displayName.trim() },
+          create: { displayName: sanitizeDisplayName(input.displayName) },
         },
       },
       include: { profile: true },
     });
 
+    await this.referrals.attributeNewAccount(account.id, input.referralCode);
+    await this.persistRequiredConsents(account.id);
     await this.issueEmailChallenge(account.id, email);
     return this.issueSession(account.id, {
       rememberMe: Boolean(input.rememberMe),
@@ -136,9 +162,13 @@ export class AuthService {
     device?: DeviceHint;
     ip?: string;
     userAgent?: string;
+    referralCode?: string;
+    acceptTerms?: boolean;
+    acceptPrivacy?: boolean;
   }) {
     const client = this.getGoogleClient();
-    if (!client || !process.env.GOOGLE_CLIENT_ID) {
+    const audiences = this.googleAudiences();
+    if (!client || audiences.length === 0) {
       throw new BadRequestException({
         code: "GOOGLE_NOT_CONFIGURED",
         message: "Google sign-in is not configured yet.",
@@ -155,7 +185,7 @@ export class AuthService {
     try {
       const ticket = await client.verifyIdToken({
         idToken: input.idToken,
-        audience: process.env.GOOGLE_CLIENT_ID,
+        audience: audiences.length === 1 ? audiences[0] : audiences,
       });
       payload = ticket.getPayload();
     } catch {
@@ -179,11 +209,12 @@ export class AuthService {
 
     const email = payload.email.toLowerCase();
     const googleSub = payload.sub;
-    const displayName =
+    const displayName = sanitizeDisplayName(
       payload.name?.trim() ||
-      payload.given_name?.trim() ||
-      email.split("@")[0] ||
-      "Member";
+        payload.given_name?.trim() ||
+        email.split("@")[0] ||
+        "Member",
+    );
 
     let account = await this.prisma.account.findFirst({
       where: { OR: [{ googleSub }, { email }] },
@@ -197,10 +228,14 @@ export class AuthService {
           googleSub,
           emailVerifiedAt: new Date(),
           onboardingState: OnboardingState.email_verified,
-          profile: { create: { displayName: displayName.slice(0, 40) } },
+          profile: { create: { displayName } },
         },
         include: { profile: true },
       });
+      await this.referrals.attributeNewAccount(account.id, input.referralCode);
+      if (input.acceptTerms && input.acceptPrivacy) {
+        await this.persistRequiredConsents(account.id);
+      }
     } else {
       account = await this.prisma.account.update({
         where: { id: account.id },
@@ -214,6 +249,9 @@ export class AuthService {
         },
         include: { profile: true },
       });
+      if (input.acceptTerms && input.acceptPrivacy) {
+        await this.persistRequiredConsents(account.id);
+      }
     }
 
     return this.issueSession(account.id, {
@@ -381,7 +419,11 @@ export class AuthService {
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       },
     });
-    await this.mail.sendOtpEmail(email, otp, "email_verify");
+    try {
+      await this.mail.sendOtpEmail(email, otp, "email_verify");
+    } catch {
+      // Account still created; user can resend from verify-email.
+    }
     return challengeIssuedPayload(maskEmail(email), otp);
   }
 
@@ -427,18 +469,18 @@ export class AuthService {
       }
     }
 
-    const account = await this.prisma.account.findUniqueOrThrow({
-      where: { id: accountId },
+    await this.persistRequiredConsents(accountId);
+    await this.prisma.profile.update({
+      where: { accountId },
+      data: { setupStep: "welcome" },
     });
-    if (!account.emailVerifiedAt) {
-      throw new BadRequestException({
-        code: "EMAIL_UNVERIFIED",
-        message: "Verify your email before continuing.",
-      });
-    }
 
-    await this.prisma.$transaction([
-      ...required.map((c) =>
+    return this.buildMe(accountId);
+  }
+
+  private async persistRequiredConsents(accountId: string) {
+    await this.prisma.$transaction(
+      REQUIRED_CONSENTS.map((c) =>
         this.prisma.consentAcknowledgement.upsert({
           where: {
             accountId_consentCode_consentVersion: {
@@ -455,15 +497,7 @@ export class AuthService {
           update: { acceptedAt: new Date() },
         }),
       ),
-      this.prisma.profile.update({
-        where: { accountId },
-        data: {
-          setupStep: "welcome",
-        },
-      }),
-    ]);
-
-    return this.buildMe(accountId);
+    );
   }
 
   async issuePhoneChallenge(accountId: string, phoneE164: string) {
@@ -508,6 +542,87 @@ export class AuthService {
     return challengeIssuedPayload(maskPhone(normalized), otp);
   }
 
+  async linkFirebasePhone(accountId: string, idToken: string) {
+    const decoded = await this.firebase.verifyIdToken(idToken);
+    const phone =
+      typeof decoded.phone_number === "string" ? decoded.phone_number : "";
+    if (!phone || decoded.firebase?.sign_in_provider !== "phone") {
+      throw new BadRequestException({
+        code: "FIREBASE_PHONE_MISSING",
+        message:
+          "That verification did not include a confirmed phone number. Request a new code.",
+      });
+    }
+
+    const normalized = normalizePhoneE164(phone);
+    if (!isValidE164(normalized)) {
+      throw new BadRequestException({
+        code: "INVALID_PHONE",
+        message: "Use a valid mobile number, like 03001234567 or +923001234567.",
+      });
+    }
+
+    const account = await this.prisma.account.findUniqueOrThrow({
+      where: { id: accountId },
+    });
+
+    if (account.phoneE164 === normalized && account.phoneVerifiedAt) {
+      return this.buildMe(accountId);
+    }
+
+    const taken = await this.prisma.account.findFirst({
+      where: {
+        phoneE164: normalized,
+        NOT: { id: accountId },
+      },
+      select: { id: true },
+    });
+    if (taken) {
+      throw new ConflictException({
+        code: "PHONE_IN_USE",
+        message:
+          "That phone number is already linked to another CommuCircle account. Use a different number, or sign in to the account that already has this number.",
+      });
+    }
+
+    try {
+      await this.prisma.account.update({
+        where: { id: accountId },
+        data: {
+          phoneE164: normalized,
+          phoneVerifiedAt: new Date(),
+          onboardingState:
+            account.onboardingState === OnboardingState.email_verified ||
+            account.onboardingState === OnboardingState.started
+              ? OnboardingState.phone_verified
+              : account.onboardingState,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException({
+          code: "PHONE_IN_USE",
+          message:
+            "That phone number is already linked to another CommuCircle account. Use a different number, or sign in to the account that already has this number.",
+        });
+      }
+      throw error;
+    }
+
+    await this.notifications.publish({
+      accountId,
+      type: NotificationEventType.PHONE_VERIFIED,
+      idempotencyKey: `PHONE_VERIFIED:${accountId}`,
+      referenceType: "account",
+      referenceId: accountId,
+    });
+
+    return this.buildMe(accountId);
+  }
+
   async confirmPhone(accountId: string, otp: string) {
     const account = await this.prisma.account.findUniqueOrThrow({
       where: { id: accountId },
@@ -536,6 +651,14 @@ export class AuthService {
             ? OnboardingState.phone_verified
             : account.onboardingState,
       },
+    });
+
+    await this.notifications.publish({
+      accountId,
+      type: NotificationEventType.PHONE_VERIFIED,
+      idempotencyKey: `PHONE_VERIFIED:${accountId}`,
+      referenceType: "account",
+      referenceId: accountId,
     });
 
     return this.buildMe(accountId);
@@ -608,7 +731,11 @@ export class AuthService {
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       },
     });
-    await this.mail.sendPasswordResetEmail(email, otp);
+    try {
+      await this.mail.sendPasswordResetEmail(email, otp);
+    } catch {
+      // Still return a generic success so accounts cannot be enumerated.
+    }
   }
 
   private async invalidateOpenChallenges(

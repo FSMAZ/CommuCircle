@@ -48,6 +48,17 @@ export class RegisterDto {
   @ValidateNested()
   @Type(() => DeviceHintDto)
   device?: DeviceHintDto;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  referralCode?: string;
+
+  @IsBoolean()
+  acceptTerms!: boolean;
+
+  @IsBoolean()
+  acceptPrivacy!: boolean;
 }
 
 export class LoginDto {
@@ -79,6 +90,19 @@ export class GoogleDto {
   @ValidateNested()
   @Type(() => DeviceHintDto)
   device?: DeviceHintDto;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  referralCode?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  acceptTerms?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  acceptPrivacy?: boolean;
 }
 
 export class RefreshDto {

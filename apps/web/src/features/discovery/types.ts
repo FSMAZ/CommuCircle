@@ -100,10 +100,12 @@ export type DiscoverySearchResponse = {
 
 export type RideRequest = {
   id: string;
-  status: "pending" | "accepted" | "declined" | "cancelled";
+  status: "pending" | "accepted" | "rejected" | "declined" | "cancelled";
   walkMeters: number;
   walkMinutes: number;
   note: string | null;
+  paymentMethod?: "cash" | "easypaisa" | "jazzcash";
+  paymentAccount?: string | null;
   createdAt: string;
   updatedAt: string;
   home: DiscoveryPlace;
@@ -129,7 +131,17 @@ export type RideRequest = {
     displayName: string;
     avatarUrl: string | null;
     vehicle: string;
+    vehicleType?: string | null;
+    vehicleColor?: string | null;
+    vehiclePlate?: string | null;
+    vehicleSeats?: number | null;
     persona: string | null;
+    homeArea?: string | null;
+    workArea?: string | null;
+    nicOnFile?: boolean;
+    memberSince?: string | null;
+    ratingAvg?: number | null;
+    reviewCount?: number;
     phoneVerified?: boolean;
     contactPhone?: string | null;
     photos?: string[];

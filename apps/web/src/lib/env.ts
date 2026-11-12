@@ -13,7 +13,7 @@ const publicEnvSchema = z.object({
       "Must be empty (same-origin) or a valid URL",
     ),
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: z.string().optional().default(""),
-  /** Browser Maps JS key (restrict by HTTP referrer). Enable Maps JavaScript, Places, Directions. */
+  /** Browser Maps key only. Restrict it by HTTP referrer in Google Cloud. Never put a server secret in NEXT_PUBLIC_. */
   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: z.string().optional().default(""),
 });
 

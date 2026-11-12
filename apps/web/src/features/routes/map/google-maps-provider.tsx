@@ -29,19 +29,25 @@ export function GoogleMapsProvider({
   );
 }
 
+export function isGoogleMapsConfigured(): boolean {
+  return getGoogleMapsApiKey().length > 0;
+}
+
 export function MapsMissingState() {
   return (
     <div className="flex h-full min-h-[50vh] flex-col items-center justify-center bg-[color-mix(in_srgb,var(--color-fg)_4%,var(--color-bg))] px-8 text-center">
       <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
-        Configure Google Maps
+        Google Maps optional
       </p>
-      <p className="mt-3 max-w-[28ch] text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
-        Add{" "}
+      <p className="mt-3 max-w-[36ch] text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
+        Dashboard & route maps use Leaflet (no API key). For Google Maps JS,
+        set{" "}
         <code className="rounded bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-1.5 py-0.5 text-[12px]">
           NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
         </code>{" "}
-        and enable Maps JavaScript API. For search boxes, also enable Places API
-        (Legacy) or Places API (New) on the same Google Cloud project.
+        and enable Maps JavaScript + Places APIs. Add HTTP referrers for{" "}
+        <code className="text-[12px]">localhost:3000/*</code> and your LAN IP
+        (e.g. <code className="text-[12px]">192.168.x.x:3000/*</code>).
       </p>
     </div>
   );

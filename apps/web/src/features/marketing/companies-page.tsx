@@ -33,7 +33,7 @@ export function CompaniesPage() {
         compact
         title="A commute benefit worthy of your people."
         description="Give employees a trusted way to share daily routes, with colleagues, not strangers, and a workplace circle that stands behind the trip."
-        imageSrc="/images/landing/morning-street.jpg"
+        imageSrc="/images/landing/cc-morning-commute.jpg"
         imageAlt="City street in morning light for workplace commute"
         actions={
           <Button asChild size="lg">
@@ -53,7 +53,7 @@ export function CompaniesPage() {
           </RevealText>
           <Reveal>
             <ImageReveal
-              src="/images/landing/trust-circle.jpg"
+              src="/images/landing/cc-trust-community.jpg"
               alt="Colleagues together outdoors"
             />
           </Reveal>
@@ -88,9 +88,27 @@ export function CompaniesPage() {
           <SectionHeading
             eyebrow="How engagement starts"
             title="We open with care, not a blast email."
-            description="We’ll learn your sites, shifts, and culture. Then we help you invite the right first circle, so early rides feel natural, not experimental."
+            description="We will learn your sites, shifts, and commute corridors. Then we help you invite the right first circle, so early rides feel natural, not experimental."
           />
         </RevealText>
+        <div className="mt-8 grid gap-6 sm:grid-cols-3">
+          {[
+            { title: "Route", body: "Define the corridors your teams already travel." },
+            { title: "Stops", body: "Mark where colleagues can join along the way." },
+            { title: "Schedule", body: "Set the days and times that match real shifts." },
+          ].map((item, i) => (
+            <Reveal key={item.title} delay={i * 0.06}>
+              <div className="border-t border-[var(--color-border)] pt-4">
+                <h3 className="font-[number:var(--font-weight-semibold)] text-[var(--color-fg)]">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-[length:var(--text-md)] text-[var(--color-fg-secondary)]">
+                  {item.body}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </Section>
 
       <CtaBand

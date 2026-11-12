@@ -13,6 +13,8 @@ const paths = [
   routes.contact,
   routes.privacy,
   routes.terms,
+  routes.signIn,
+  routes.signUp,
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -20,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return paths.map((path) => ({
     url: path === "/" ? siteConfig.url : `${siteConfig.url}${path}`,
     lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: path === "/" ? 1 : 0.7,
+    changeFrequency: path === "/" ? ("daily" as const) : ("weekly" as const),
+    priority: path === "/" ? 1 : path === routes.signUp || path === routes.signIn ? 0.8 : 0.7,
   }));
 }

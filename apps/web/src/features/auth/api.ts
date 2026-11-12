@@ -13,6 +13,8 @@ export function registerAccount(input: {
   displayName: string;
   rememberMe?: boolean;
   device?: DeviceHint;
+  acceptTerms: boolean;
+  acceptPrivacy: boolean;
 }) {
   return apiRequest<AuthSessionResponse>("/v1/auth/register", {
     method: "POST",
@@ -36,6 +38,8 @@ export function googleAuth(input: {
   idToken: string;
   rememberMe?: boolean;
   device?: DeviceHint;
+  acceptTerms?: boolean;
+  acceptPrivacy?: boolean;
 }) {
   return apiRequest<AuthSessionResponse>("/v1/auth/google", {
     method: "POST",

@@ -7,8 +7,10 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from "@nestjs/common";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import { PreLaunchGuard } from "../common/pre-launch.guard";
 import {
   CreateRideRequestDto,
   DiscoverySearchDto,
@@ -16,6 +18,7 @@ import {
 import { DiscoveryService } from "./discovery.service";
 
 @Controller("v1/me/discovery")
+@UseGuards(PreLaunchGuard)
 export class DiscoveryController {
   constructor(private readonly discovery: DiscoveryService) {}
 
@@ -28,9 +31,15 @@ export class DiscoveryController {
   search(@CurrentUser() user: AuthUser, @Body() body: DiscoverySearchDto) {
     return this.discovery.search(user.accountId, body);
   }
+
+  @Post("area")
+  area(@CurrentUser() user: AuthUser, @Body() body: DiscoverySearchDto) {
+    return this.discovery.areaPeers(user.accountId, body);
+  }
 }
 
 @Controller("v1/me/ride-requests")
+@UseGuards(PreLaunchGuard)
 export class RideRequestsController {
   constructor(private readonly discovery: DiscoveryService) {}
 

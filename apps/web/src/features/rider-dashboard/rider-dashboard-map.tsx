@@ -1,146 +1,132 @@
 "use client";
 
-import { Map, useMap } from "@vis.gl/react-google-maps";
+import L from "leaflet";
+import {
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  useMap,
+} from "react-leaflet";
 import { useEffect, useMemo } from "react";
 
 import type { RiderTodayRide } from "@/features/rider-dashboard/types";
-import { getMaps } from "@/features/routes/map/google-maps";
-import { MapControls } from "@/features/routes/map/map-controls";
+import { decodePolylineToLatLng } from "@/features/routes/polyline";
+import { MapInvalidateSize } from "@/features/routes/map/leaflet-map-utils";
+import {
+  DEFAULT_MAP_CENTER,
+  LEAFLET_MAP_TILES,
+  LEAFLET_MAP_LABELS_TILES,
+  LEAFLET_MAP_MAX_NATIVE_ZOOM,
+  LEAFLET_MAP_OPTIONS,
+  LEAFLET_MAX_ZOOM,
+  leafletPinIcon,
+  roadRouteStyle,
+} from "@/features/routes/map/leaflet-map-shared";
+
+import "leaflet/dist/leaflet.css";
+import "@/features/routes/map/route-map.css";
 
 type RiderDashboardMapProps = {
   ride: RiderTodayRide | null;
 };
 
-/** Markers + polyline only: no Directions API (billing not required). */
-export function RiderDashboardMap({ ride }: RiderDashboardMapProps) {
-  const center = useMemo(() => {
-    if (ride) return { lat: ride.pickup.lat, lng: ride.pickup.lng };
-    return { lat: 24.8607, lng: 67.0011 };
-  }, [ride]);
-
-  return (
-    <Map
-      className="h-full w-full"
-      defaultCenter={center}
-      defaultZoom={13}
-      gestureHandling="greedy"
-      disableDefaultUI
-      clickableIcons={false}
-    >
-      <RideLayer ride={ride} />
-      <MapControls className="absolute bottom-44 right-3 z-20" />
-    </Map>
-  );
+function FitRideBounds({ points }: { points: Array<[number, number]> }) {
+  const map = useMap();
+  useEffect(() => {
+    if (points.length < 2) return;
+    map.fitBounds(L.latLngBounds(points), { padding: [52, 52], maxZoom: 15 });
+  }, [map, points]);
+  return null;
 }
 
-function RideLayer({ ride }: { ride: RiderTodayRide | null }) {
-  const map = useMap();
+export function RiderDashboardMap({ ride }: RiderDashboardMapProps) {
+  const center = useMemo((): [number, number] => {
+    if (ride) return [ride.pickup.lat, ride.pickup.lng];
+    return DEFAULT_MAP_CENTER;
+  }, [ride]);
 
-  useEffect(() => {
-    const maps = getMaps();
-    if (!map || !maps || !ride) return;
+  const fitPoints = useMemo((): Array<[number, number]> => {
+    if (!ride) return [];
+    return [
+      [ride.home.lat, ride.home.lng],
+      [ride.pickup.lat, ride.pickup.lng],
+      [ride.destination.lat, ride.destination.lng],
+    ];
+  }, [ride]);
 
-    const markers: google.maps.Marker[] = [];
-    const polys: google.maps.Polyline[] = [];
-
-    function pin(
-      pos: { lat: number; lng: number },
-      label: string,
-      color: string,
-      scale = 12,
-    ) {
-      markers.push(
-        new maps!.Marker({
-          map,
-          position: pos,
-          label: {
-            text: label,
-            color: "#fff",
-            fontWeight: "700",
-            fontSize: "10px",
-          },
-          icon: {
-            path: maps!.SymbolPath.CIRCLE,
-            scale,
-            fillColor: color,
-            fillOpacity: 1,
-            strokeColor: "#fff",
-            strokeWeight: 2,
-          },
-        }),
-      );
+  const drivePath = useMemo((): Array<[number, number]> => {
+    if (!ride) return [];
+    if (ride.route.encodedPolyline) {
+      const decoded = decodePolylineToLatLng(ride.route.encodedPolyline);
+      if (decoded.length >= 2) return decoded;
     }
+    return [
+      [ride.pickup.lat, ride.pickup.lng],
+      [ride.destination.lat, ride.destination.lng],
+    ];
+  }, [ride]);
 
-    pin(ride.home, "Y", "#1D4ED8", 11);
-    pin(ride.pickup, "P", "#C45C26", 13);
-    pin(ride.destination, "W", "#0F5C4C", 12);
+  const walkPath = useMemo((): Array<[number, number]> => {
+    if (!ride) return [];
+    return [
+      [ride.home.lat, ride.home.lng],
+      [ride.pickup.lat, ride.pickup.lng],
+    ];
+  }, [ride]);
 
-    const bounds = new maps.LatLngBounds();
-    bounds.extend(ride.home);
-    bounds.extend(ride.pickup);
-    bounds.extend(ride.destination);
-    map.fitBounds(bounds, 72);
+  const styles = roadRouteStyle();
 
-    // Walk hint (dashed)
-    polys.push(
-      new maps.Polyline({
-        map,
-        path: [ride.home, ride.pickup],
-        strokeOpacity: 0,
-        icons: [
-          {
-            icon: {
-              path: "M 0,-1 0,1",
-              strokeOpacity: 1,
-              scale: 3,
-              strokeColor: "#1D4ED8",
-            },
-            offset: "0",
-            repeat: "11px",
-          },
-        ],
-      }),
+  if (!ride) {
+    return (
+      <div className="flex h-full min-h-[200px] items-center justify-center bg-[#e8eef4] text-[14px] text-[var(--color-fg-muted)]">
+        No active ride on map
+      </div>
     );
+  }
 
-    if (ride.route.encodedPolyline && maps.geometry?.encoding) {
-      try {
-        polys.push(
-          new maps.Polyline({
-            map,
-            path: maps.geometry.encoding.decodePath(ride.route.encodedPolyline),
-            strokeColor: "#0F5C4C",
-            strokeOpacity: 0.75,
-            strokeWeight: 5,
-          }),
-        );
-      } catch {
-        polys.push(
-          new maps.Polyline({
-            map,
-            path: [ride.pickup, ride.destination],
-            strokeColor: "#0F5C4C",
-            strokeOpacity: 0.75,
-            strokeWeight: 5,
-          }),
-        );
-      }
-    } else {
-      polys.push(
-        new maps.Polyline({
-          map,
-          path: [ride.pickup, ride.destination],
-          strokeColor: "#0F5C4C",
-          strokeOpacity: 0.75,
-          strokeWeight: 5,
-        }),
-      );
-    }
-
-    return () => {
-      markers.forEach((m) => m.setMap(null));
-      polys.forEach((p) => p.setMap(null));
-    };
-  }, [map, ride]);
-
-  return null;
+  return (
+    <MapContainer
+      center={center}
+      zoom={13}
+      scrollWheelZoom
+      className="cc-route-map h-full min-h-[200px] w-full"
+      {...LEAFLET_MAP_OPTIONS}
+    >
+      <TileLayer
+        url={LEAFLET_MAP_TILES}
+        maxZoom={LEAFLET_MAX_ZOOM}
+        maxNativeZoom={LEAFLET_MAP_MAX_NATIVE_ZOOM}
+        className="cc-tiles"
+      />
+      <TileLayer
+        url={LEAFLET_MAP_LABELS_TILES}
+        maxZoom={LEAFLET_MAX_ZOOM}
+        maxNativeZoom={LEAFLET_MAP_MAX_NATIVE_ZOOM}
+        className="cc-tiles cc-tiles--labels"
+      />
+      <MapInvalidateSize />
+      <FitRideBounds points={fitPoints} />
+      {walkPath.length > 1 ? (
+        <Polyline
+          positions={walkPath}
+          pathOptions={{
+            color: "#1D4ED8",
+            weight: 4,
+            opacity: 0.85,
+            dashArray: "8, 10",
+          }}
+        />
+      ) : null}
+      {drivePath.length > 1 ? (
+        <>
+          <Polyline positions={drivePath} pathOptions={styles.casing} />
+          <Polyline positions={drivePath} pathOptions={styles.line} />
+        </>
+      ) : null}
+      <Marker position={[ride.home.lat, ride.home.lng]} icon={leafletPinIcon("#1D4ED8", "Y", 28)} />
+      <Marker position={[ride.pickup.lat, ride.pickup.lng]} icon={leafletPinIcon("#C45C26", "P", 32)} />
+      <Marker position={[ride.destination.lat, ride.destination.lng]} icon={leafletPinIcon("#0F5C4C", "W", 28)} />
+    </MapContainer>
+  );
 }

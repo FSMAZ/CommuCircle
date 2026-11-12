@@ -11,7 +11,7 @@ export type RiderPickup = RiderPlace & {
 
 export type RiderTodayRide = {
   requestId: string;
-  status: "pending" | "accepted" | "declined" | "cancelled";
+  status: "pending" | "accepted" | "rejected" | "cancelled";
   walkMeters: number;
   walkMinutes: number;
   pickup: RiderPickup;
@@ -73,6 +73,31 @@ export type RiderNearbyRoute = {
   driverName: string;
 };
 
+export type RiderCommuteRoute = {
+  home: RiderPlace;
+  destination: RiderPlace;
+  source: "saved_route" | "profile_pins" | "profile_text";
+  homeStructured: boolean;
+  destinationStructured: boolean;
+};
+
+export type RiderMatchedRoute = {
+  id: string;
+  dailyRouteId: string;
+  stopId: string | null;
+  score: number;
+  walkMeters: number;
+  walkMinutes: number;
+  eta: string | null;
+  from: string;
+  to: string;
+  seatsAvailable: number;
+  scheduleDays: string[];
+  driverName: string;
+  driverAccountId: string;
+  reasons: string[];
+};
+
 export type RiderNotification = {
   id: string;
   title: string;
@@ -96,6 +121,9 @@ export type RiderDashboard = {
   };
   serviceDate: string;
   dayLabel: string;
+  commuteRoute: RiderCommuteRoute | null;
+  openRequests: RiderTodayRide[];
+  matchedRoutes: RiderMatchedRoute[];
   todayRide: RiderTodayRide | null;
   nextPickup: RiderNextPickup | null;
   driverEta: string | null;

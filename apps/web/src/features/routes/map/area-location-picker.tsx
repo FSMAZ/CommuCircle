@@ -1,17 +1,23 @@
 "use client";
 
-import { LocateFixed } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { LocateFixed, MapPin, Search, X } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import {
-  getCitiesByProvince,
+  formatAreaAddress,
   getCity,
   getCityArea,
   nearestCity,
-  PAKISTAN_PROVINCES,
-  searchCityAreas,
-  type CityArea,
+  searchPakistanPlaces,
   type CityId,
+  type PakistanPlaceHit,
 } from "@/features/onboarding/pakistan-geo";
 import { resolveExactPlace } from "@/features/routes/landmark-resolve";
 import type { PlacePoint } from "@/features/routes/types";
@@ -40,8 +46,8 @@ type AreaLocationPickerProps = {
   onPlace: (place: PlacePoint, selection?: AreaSelection) => void;
 };
 
-const selectClass =
-  "h-11 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]";
+const inputClass =
+  "h-12 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] pl-10 pr-10 text-[15px] text-[var(--color-fg)] outline-none placeholder:text-[var(--color-fg-muted)] focus:shadow-[0_0_0_1.5px_var(--color-brand)]";
 
 export function AreaLocationPicker({
   id,
@@ -55,81 +61,148 @@ export function AreaLocationPicker({
   selectedLabel = null,
   onPlace,
 }: AreaLocationPickerProps) {
-  const [provinceId, setProvinceId] = useState("");
+  const listId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
   const [cityId, setCityId] = useState<CityId>("");
-  const [areaQuery, setAreaQuery] = useState("");
   const [areaId, setAreaId] = useState("");
   const [landmark, setLandmark] = useState("");
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const cities = useMemo(
-    () => getCitiesByProvince(provinceId || null),
-    [provinceId],
-  );
-
-  const city = getCity(cityId);
-  const area = areaId && cityId ? getCityArea(cityId, areaId) : null;
-  const areas = useMemo(() => {
-    if (!cityId) return [];
-    const q = areaQuery.trim();
-    if (!q) return getCity(cityId)?.areas ?? [];
-    return searchCityAreas(cityId, q, 120);
-  }, [cityId, areaQuery]);
-
   useEffect(() => {
     const seed = sharedCityId || initialCityId;
     if (!seed) return;
-    const shared = getCity(seed);
-    if (!shared) return;
-    setProvinceId(shared.provinceId);
-    setCityId(shared.id);
+    if (getCity(seed)) setCityId(seed);
   }, [sharedCityId, initialCityId]);
 
-  const applyCity = useCallback(
-    (nextCityId: CityId) => {
-      const next = getCity(nextCityId);
-      if (!next) return;
-      setProvinceId(next.provinceId);
-      setCityId(next.id);
-      onSharedCityChange?.(next.id);
-    },
-    [onSharedCityChange],
-  );
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
 
-  const commitPlace = useCallback(
-    (nextCityId: CityId, nextAreaId: string, nextLandmark: string) => {
-      const nextCity = getCity(nextCityId);
-      const nextArea = getCityArea(nextCityId, nextAreaId);
-      if (!nextCity || !nextArea) return;
+  const hits = useMemo(() => {
+    const q = query.trim();
+    // Empty focus: suggest areas in active city, else popular cities/areas.
+    return searchPakistanPlaces(q, q ? 28 : 16, {
+      cityId: q ? null : cityId || sharedCityId || null,
+    });
+  }, [query, cityId, sharedCityId]);
+
+  const city = getCity(cityId);
+  const area = areaId && cityId ? getCityArea(cityId, areaId) : null;
+
+  const commitHit = useCallback(
+    (hit: PakistanPlaceHit) => {
+      const nextCity = getCity(hit.cityId);
+      if (!nextCity) return;
 
       setBusy(true);
       setError(null);
       try {
-        const place = resolveExactPlace({
-          cityId: nextCityId,
-          areaId: nextAreaId,
-          landmark: nextLandmark,
-        });
-        if (!place) {
-          setError("Couldn’t pin that point. Try another landmark.");
-          return;
+        let place: PlacePoint;
+        let selection: AreaSelection | undefined;
+
+        if (hit.kind === "area" && hit.areaId) {
+          const resolved = resolveExactPlace({
+            cityId: hit.cityId,
+            areaId: hit.areaId,
+            landmark: "",
+          });
+          place =
+            resolved ??
+            ({
+              address: hit.fullAddress,
+              lat: hit.lat,
+              lng: hit.lng,
+              placeId: null,
+              radiusMeters: 250,
+              arrivalTime: null,
+            } satisfies PlacePoint);
+          selection = {
+            provinceId: nextCity.provinceId,
+            cityId: nextCity.id,
+            areaId: hit.areaId,
+          };
+          setAreaId(hit.areaId);
+        } else {
+          place = {
+            address: hit.fullAddress,
+            lat: hit.lat,
+            lng: hit.lng,
+            placeId: null,
+            radiusMeters: 400,
+            arrivalTime: null,
+          };
+          // Prefer a central named area when picking a city so corridor logic works.
+          const centerArea =
+            nextCity.areas.find((a) =>
+              a.name.toLowerCase().includes(nextCity.name.toLowerCase()),
+            ) ?? nextCity.areas[0];
+          if (centerArea) {
+            setAreaId(centerArea.id);
+            selection = {
+              provinceId: nextCity.provinceId,
+              cityId: nextCity.id,
+              areaId: centerArea.id,
+            };
+          } else {
+            setAreaId("");
+          }
         }
-        onPlace(place, {
-          provinceId: nextCity.provinceId,
-          cityId: nextCity.id,
-          areaId: nextArea.id,
-          landmark: nextLandmark.trim() || undefined,
-        });
+
+        setCityId(nextCity.id);
+        onSharedCityChange?.(nextCity.id);
+        setQuery(hit.label);
+        setLandmark("");
+        setOpen(false);
+        onPlace(place, selection);
       } catch {
-        setError("Couldn’t set that point. Try another nearby area.");
+        setError("Couldn’t set that point. Try another address.");
       } finally {
         setBusy(false);
       }
     },
-    [onPlace],
+    [onPlace, onSharedCityChange],
   );
+
+  const commitLandmark = useCallback(() => {
+    if (!cityId || !areaId) return;
+    const nextCity = getCity(cityId);
+    const nextArea = getCityArea(cityId, areaId);
+    if (!nextCity || !nextArea) return;
+
+    setBusy(true);
+    setError(null);
+    try {
+      const place = resolveExactPlace({
+        cityId,
+        areaId,
+        landmark,
+      });
+      if (!place) {
+        setError("Couldn’t pin that point. Try another landmark.");
+        return;
+      }
+      onPlace(place, {
+        provinceId: nextCity.provinceId,
+        cityId: nextCity.id,
+        areaId: nextArea.id,
+        landmark: landmark.trim() || undefined,
+      });
+    } catch {
+      setError("Couldn’t set that point. Try another nearby area.");
+    } finally {
+      setBusy(false);
+    }
+  }, [areaId, cityId, landmark, onPlace]);
 
   function useCurrentLocation() {
     if (!navigator.geolocation) {
@@ -147,22 +220,58 @@ export function AreaLocationPicker({
         const lng = pos.coords.longitude;
         const nearby = nearestCity(lat, lng);
         if (nearby) {
-          applyCity(nearby.id);
+          setCityId(nearby.id);
+          onSharedCityChange?.(nearby.id);
+          const nearArea =
+            nearby.areas
+              .map((a) => ({
+                a,
+                d:
+                  (a.lat - lat) ** 2 + (a.lng - lng) ** 2,
+              }))
+              .sort((x, y) => x.d - y.d)[0]?.a ?? null;
+          if (nearArea) {
+            setAreaId(nearArea.id);
+            setQuery(nearArea.name);
+            onPlace(
+              {
+                address: `${nearArea.name}, ${nearby.name}, ${nearby.province}, Pakistan`,
+                lat,
+                lng,
+                placeId: null,
+                radiusMeters: 250,
+                arrivalTime: null,
+              },
+              {
+                provinceId: nearby.provinceId,
+                cityId: nearby.id,
+                areaId: nearArea.id,
+              },
+            );
+          } else {
+            setQuery(nearby.name);
+            onPlace({
+              address: `Current location · near ${nearby.name}, ${nearby.province}, Pakistan`,
+              lat,
+              lng,
+              placeId: null,
+              radiusMeters: 250,
+              arrivalTime: null,
+            });
+          }
+        } else {
+          setQuery("Current location");
+          onPlace({
+            address: "Current location",
+            lat,
+            lng,
+            placeId: null,
+            radiusMeters: 250,
+            arrivalTime: null,
+          });
         }
-
-        const label = nearby
-          ? `Current location · near ${nearby.name}`
-          : "Current location";
-
-        onPlace({
-          address: label,
-          lat,
-          lng,
-          placeId: null,
-          radiusMeters: 250,
-          arrivalTime: null,
-        });
         setLocating(false);
+        setOpen(false);
       },
       (err) => {
         setLocating(false);
@@ -176,8 +285,16 @@ export function AreaLocationPicker({
     );
   }
 
+  const displaySelected =
+    selectedLabel ||
+    (area && city
+      ? formatAreaAddress(city, area)
+      : city
+        ? `${city.name}, ${city.province}, Pakistan`
+        : null);
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2" ref={rootRef}>
       <p className="text-[13px] font-medium text-[var(--color-fg-muted)]">
         {label}
       </p>
@@ -194,94 +311,129 @@ export function AreaLocationPicker({
         </button>
       ) : null}
 
-      <label className="sr-only" htmlFor={`${id}-province`}>
-        Province
-      </label>
-      <select
-        id={`${id}-province`}
-        className={selectClass}
-        value={provinceId}
-        onChange={(e) => {
-          setProvinceId(e.target.value);
-          setCityId("");
-          setAreaId("");
-          setAreaQuery("");
-          setLandmark("");
-        }}
-      >
-        <option value="">Province</option>
-        {PAKISTAN_PROVINCES.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
-
-      <label className="sr-only" htmlFor={`${id}-city`}>
-        City
-      </label>
-      <select
-        id={`${id}-city`}
-        className={selectClass}
-        value={cityId}
-        disabled={!provinceId}
-        onChange={(e) => {
-          const next = e.target.value;
-          setCityId(next);
-          setAreaId("");
-          setAreaQuery("");
-          setLandmark("");
-          if (next) onSharedCityChange?.(next);
-        }}
-      >
-        <option value="">{provinceId ? "City" : "Pick province first"}</option>
-        {cities.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </select>
-
-      {city ? (
-        <input
-          type="search"
-          value={areaQuery}
-          onChange={(e) => setAreaQuery(e.target.value)}
-          placeholder={`Search ${city.areas.length} areas in ${city.name}…`}
-          className={selectClass}
-          autoComplete="off"
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--color-fg-muted)]"
+          aria-hidden
         />
-      ) : null}
-
-      <label className="sr-only" htmlFor={`${id}-area`}>
-        Area
-      </label>
-      <select
-        id={`${id}-area`}
-        className={selectClass}
-        value={areaId}
-        disabled={!cityId || busy}
-        onChange={(e) => {
-          const next = e.target.value;
-          setAreaId(next);
-          setLandmark("");
-          if (next && cityId) {
-            // Pin area center first; landmark refines it next.
-            commitPlace(cityId, next, "");
+        <input
+          id={id}
+          type="search"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={
+            open && hits[activeIdx] ? `${listId}-opt-${activeIdx}` : undefined
           }
-        }}
-      >
-        <option value="">
-          {cityId
-            ? `${areas.length} area${areas.length === 1 ? "" : "s"} · pick one`
-            : "Pick city first"}
-        </option>
-        {areas.map((a: CityArea) => (
-          <option key={a.id} value={a.id}>
-            {a.name}
-          </option>
-        ))}
-      </select>
+          value={query}
+          disabled={busy}
+          placeholder="Type area, colony, or city… e.g. Gulshan, DHA, Lahore"
+          autoComplete="off"
+          className={inputClass}
+          onFocus={() => {
+            setOpen(true);
+            setActiveIdx(0);
+          }}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+            setActiveIdx(0);
+          }}
+          onKeyDown={(e) => {
+            if (!open && (e.key === "ArrowDown" || e.key === "Enter")) {
+              setOpen(true);
+              return;
+            }
+            if (!open) return;
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActiveIdx((i) => Math.min(i + 1, Math.max(hits.length - 1, 0)));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActiveIdx((i) => Math.max(i - 1, 0));
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              const hit = hits[activeIdx];
+              if (hit) commitHit(hit);
+            } else if (e.key === "Escape") {
+              setOpen(false);
+            }
+          }}
+        />
+        {query ? (
+          <button
+            type="button"
+            className="absolute right-2.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery("");
+              setOpen(true);
+              setActiveIdx(0);
+            }}
+          >
+            <X className="size-3.5" />
+          </button>
+        ) : null}
+
+        {open ? (
+          <ul
+            id={listId}
+            role="listbox"
+            className="absolute z-40 mt-2 max-h-64 w-full overflow-y-auto rounded-[16px] border border-[color-mix(in_srgb,var(--color-fg)_10%,transparent)] bg-[var(--color-bg-elevated)] py-1 shadow-[0_16px_40px_-20px_color-mix(in_srgb,var(--color-fg)_45%,transparent)]"
+          >
+            {hits.map((hit, idx) => {
+              const active = idx === activeIdx;
+              return (
+                <li key={hit.id} role="presentation">
+                  <button
+                    type="button"
+                    id={`${listId}-opt-${idx}`}
+                    role="option"
+                    aria-selected={active}
+                    className={[
+                      "flex w-full items-start gap-3 px-3 py-2.5 text-left transition",
+                      active
+                        ? "bg-[color-mix(in_srgb,var(--color-brand)_10%,transparent)]"
+                        : "hover:bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)]",
+                    ].join(" ")}
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => commitHit(hit)}
+                  >
+                    <MapPin
+                      className={[
+                        "mt-0.5 size-4 shrink-0",
+                        active
+                          ? "text-[var(--color-brand)]"
+                          : "text-[var(--color-fg-muted)]",
+                      ].join(" ")}
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-medium text-[var(--color-fg)]">
+                        {hit.label}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[12px] text-[var(--color-fg-muted)]">
+                        {hit.fullAddress}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[11px] text-[var(--color-fg-muted)]">
+                        {hit.subtitle}
+                        {hit.kind === "city" ? " · City" : " · Area"}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+            {!hits.length ? (
+              <li className="px-4 py-3 text-[13px] text-[var(--color-fg-muted)]">
+                No match. Try another area, colony, or city name.
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
+      </div>
 
       {enableLandmark && area && city ? (
         <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-brand)_8%,transparent)] p-3">
@@ -289,8 +441,8 @@ export function AreaLocationPicker({
             Exact point in {area.name}
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-fg-muted)]">
-            Type where you leave or arrive — Gate 6, Chase Up, office, school
-            gate. We pin a precise spot and build stops between your ends.
+            Optional — Gate 6, Chase Up, office, school gate. Corridor stops still
+            build as soon as start and end are set.
           </p>
           <input
             id={`${id}-landmark`}
@@ -298,21 +450,19 @@ export function AreaLocationPicker({
             value={landmark}
             onChange={(e) => setLandmark(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && cityId && areaId) {
+              if (e.key === "Enter") {
                 e.preventDefault();
-                commitPlace(cityId, areaId, landmark);
+                commitLandmark();
               }
             }}
             placeholder={landmarkPlaceholder}
-            className={`${selectClass} mt-2`}
+            className="mt-2 h-11 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
             autoComplete="off"
           />
           <button
             type="button"
             disabled={busy || !landmark.trim()}
-            onClick={() => {
-              if (cityId && areaId) commitPlace(cityId, areaId, landmark);
-            }}
+            onClick={() => commitLandmark()}
             className="mt-2 inline-flex h-11 w-full items-center justify-center rounded-[14px] bg-[var(--color-brand)] px-3 text-[13px] font-semibold text-[var(--color-on-brand)] disabled:opacity-50"
           >
             {busy ? "Pinning…" : "Pin exact location"}
@@ -320,9 +470,9 @@ export function AreaLocationPicker({
         </div>
       ) : null}
 
-      {selectedLabel ? (
-        <p className="rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-3 py-2 text-[13px] text-[var(--color-fg)]">
-          Selected · {selectedLabel}
+      {displaySelected ? (
+        <p className="rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-3 py-2 text-[13px] leading-snug text-[var(--color-fg)]">
+          Selected · {displaySelected}
         </p>
       ) : null}
 

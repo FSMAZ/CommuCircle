@@ -20,6 +20,7 @@ export type NextStep =
   | "verify_phone"
   | "accept_consents"
   | "product_onboarding"
+  | "weekly_schedule"
   | "driver_setup"
   | "rider_setup"
   | "none";
@@ -29,6 +30,12 @@ export type OnboardingState =
   | "email_verified"
   | "phone_verified"
   | "completed";
+
+export type LaunchMode = "pre_launch" | "launched";
+
+import type { LaunchState } from "@/config/launch";
+
+export type { LaunchState };
 
 export type MeResponse = {
   id: string;
@@ -41,9 +48,11 @@ export type MeResponse = {
   role?: "user" | "admin";
   onboardingState: OnboardingState;
   nextStep: NextStep;
+  consentsAccepted?: boolean;
   requiredConsents?: Array<{ code: string; version: string }>;
   hasVehicle?: boolean | null;
   setupCompleted?: boolean;
+  weeklyScheduleCompleted?: boolean;
   driverSetupCompleted?: boolean;
   riderSetupCompleted?: boolean;
   detailsSetupCompleted?: boolean;
@@ -51,6 +60,22 @@ export type MeResponse = {
   reviewStatus?: "not_required" | "pending" | "approved" | "rejected";
   reviewNote?: string | null;
   driverApproved?: boolean;
+  launch?: LaunchState;
+  persona?: string | null;
+  employerName?: string | null;
+  designation?: string | null;
+  identityCompleted?: boolean;
+  profilePhase?: "basic" | "identity" | "commute" | "details" | "complete";
+  profileCompletion?: {
+    phase: "basic" | "identity" | "commute" | "details" | "complete";
+    identityCompleted: boolean;
+    setupCompleted: boolean;
+    nicOnFile: boolean;
+    avatarOnFile: boolean;
+    employerOnFile: boolean;
+    designationOnFile: boolean;
+    suggestedNext: string[];
+  };
 };
 
 export type AuthSessionResponse = {

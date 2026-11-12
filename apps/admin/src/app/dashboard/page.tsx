@@ -24,6 +24,12 @@ type Stats = {
   activeRoutes: number;
   openRequests: number;
   communityAreas: number;
+  onboardingComplete?: number;
+  captains?: number;
+  circlers?: number;
+  pendingCaptains?: number;
+  driverRoutes?: number;
+  riderRoutes?: number;
 };
 
 type UserRow = {
@@ -37,6 +43,35 @@ type UserRow = {
   homeArea: string | null;
   workArea: string | null;
   avatarUrl?: string | null;
+  role?: "driver" | "rider" | "unset";
+  roleLabel?: string;
+  onboardingCompleted?: boolean;
+  weeklyScheduleCompleted?: boolean;
+  accountStatus?: { code: string; label: string; nextStep: string };
+};
+
+type RouteStop = {
+  id: string;
+  kind: string;
+  sequence: number;
+  address: string;
+  lat?: number;
+  lng?: number;
+  optional?: boolean;
+};
+
+type RouteRow = {
+  id: string;
+  commuteRouteId?: string;
+  name: string | null;
+  from: string;
+  to: string;
+  seatsAvailable: number;
+  scheduleDays: string[];
+  scheduleMode?: string;
+  routeKind?: string;
+  stops: number | RouteStop[];
+  stopCount?: number;
 };
 
 type Vehicle = {
@@ -50,14 +85,40 @@ type Vehicle = {
   photos?: string[];
 };
 
-type RouteRow = {
-  id: string;
-  name: string | null;
-  from: string;
-  to: string;
-  seatsAvailable: number;
-  scheduleDays: string[];
-  stops: number;
+type RegistrationDetail = {
+  phoneE164: string | null;
+  roleLabel: string;
+  accountStatus: { code: string; label: string; nextStep: string };
+  onboardingCompleted: boolean;
+  weeklyScheduleCompleted: boolean;
+  emailVerified: boolean;
+  phoneVerified: boolean;
+  consentsAccepted: boolean;
+  persona: string | null;
+  gender: string | null;
+  companyAsCaptain: string | null;
+  companyAsCircler: string | null;
+  weeklyDays: string[];
+  weeklySchedule: Array<{
+    day: string;
+    enabled: boolean;
+    departureTime: string;
+    returnTime: string | null;
+  }>;
+  leaveAfter: string | null;
+  leaveBefore: string | null;
+  corridorStops: string[];
+  paymentPrefs: {
+    cash?: boolean;
+    easypaisa?: string | null;
+    jazzcash?: string | null;
+  } | null;
+  homeArea: string | null;
+  workArea: string | null;
+  routes: {
+    count: number;
+    primary: { from: string; to: string; label: string | null } | null;
+  };
 };
 
 type UserDetail = {
@@ -75,6 +136,13 @@ type UserDetail = {
   reviewedAt?: string | null;
   homeArea: string | null;
   workArea: string | null;
+  commutePrefs?: unknown;
+  paymentPrefs?: unknown;
+  persona?: string | null;
+  setupCompletedAt?: string | null;
+  weeklyScheduleCompleted?: boolean;
+  detailsSetupCompletedAt?: string | null;
+  registration?: RegistrationDetail;
   driverData: {
     brand?: string;
     model?: string;
@@ -91,6 +159,14 @@ type UserDetail = {
   rideRequestsAsDriver: number;
 };
 
+type LaunchState = {
+  launchDate: string;
+  launchMode: string;
+  preLaunch: boolean;
+  launched: boolean;
+  msUntilLaunch: number;
+};
+
 const STATUS_COLOR: Record<string, { bg: string; fg: string }> = {
   pending: { bg: "#FFF4E5", fg: "#9A5B00" },
   approved: { bg: "#E7F2EF", fg: "#0F5C4C" },
@@ -98,17 +174,81 @@ const STATUS_COLOR: Record<string, { bg: string; fg: string }> = {
   not_required: { bg: "#F0F0F0", fg: "#555" },
 };
 
+function roleUiLabel(hasVehicle: boolean | null | undefined, role?: string) {
+  if (role === "driver" || hasVehicle === true) return "Captain";
+  if (role === "rider" || hasVehicle === false) return "Circler";
+  return "Unset";
+}
+
+function formatLaunchLabel(iso: string) {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Karachi",
+    }).format(new Date(`${iso}T00:00:00+05:00`));
+  } catch {
+    return iso;
+  }
+}
+
+function stopCountOf(route: RouteRow) {
+  if (typeof route.stopCount === "number") return route.stopCount;
+  if (Array.isArray(route.stops)) return route.stops.length;
+  return typeof route.stops === "number" ? route.stops : 0;
+}
+
+function stopListOf(route: RouteRow): RouteStop[] {
+  return Array.isArray(route.stops) ? route.stops : [];
+}
+
+type AdminRouteRow = {
+  id: string;
+  accountId: string;
+  ownerRole: string;
+  member: { email: string; displayName: string };
+  home: { address: string; lat: number; lng: number } | null;
+  destination: { address: string; lat: number; lng: number } | null;
+  stops: RouteStop[];
+  summary: {
+    name?: string | null;
+    variant?: string;
+    stopCount?: number;
+    scheduleDays?: string[];
+  };
+  updatedAt: string;
+};
+
+const promoteBtnStyle = {
+  border: "1px solid #b7d9cf",
+  background: "#E7F2EF",
+  color: "#0F5C4C",
+  fontSize: 11,
+  fontWeight: 700,
+  borderRadius: 999,
+  padding: "4px 10px",
+  cursor: "pointer",
+  marginLeft: 8,
+  whiteSpace: "nowrap" as const,
+};
+
+/** Review at most this many pending Captain applications at once. */
+const REVIEW_QUEUE_SIZE = 5;
+
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [stats, setStats] = useState<Stats | null>(null);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [filter, setFilter] = useState<
-    "all" | "pending" | "driver" | "rider" | "areas"
-  >("pending");
+    "all" | "pending" | "driver" | "rider" | "routes" | "areas"
+  >("all");
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<UserDetail | null>(null);
   const [areas, setAreas] = useState<AreaRow[]>([]);
+  const [routeRows, setRouteRows] = useState<AdminRouteRow[]>([]);
+  const [selectedRoute, setSelectedRoute] = useState<string | null>(null);
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
   const [areaDraft, setAreaDraft] = useState({
     name: "",
@@ -130,16 +270,32 @@ export default function AdminDashboardPage() {
     tone: "ok" | "warn";
     message: string;
   } | null>(null);
+  const [launch, setLaunch] = useState<LaunchState | null>(null);
+  const [queueTotal, setQueueTotal] = useState(0);
 
   async function reload() {
-    const s = await adminFetch<Stats>("/v1/admin/stats");
+    const [s, launchState] = await Promise.all([
+      adminFetch<Stats>("/v1/admin/stats"),
+      adminFetch<LaunchState>("/v1/launch").catch(() => null),
+    ]);
     setStats(s);
+    if (launchState) setLaunch(launchState);
     if (filter === "areas") {
       const a = await adminFetch<{ items: AreaRow[] }>(
         "/v1/admin/community-areas",
       );
       setAreas(a.items);
       setUsers([]);
+      setRouteRows([]);
+      return;
+    }
+    if (filter === "routes") {
+      const r = await adminFetch<{ items: AdminRouteRow[] }>(
+        "/v1/admin/routes?ownerRole=DRIVER",
+      );
+      setRouteRows(r.items);
+      setUsers([]);
+      setAreas([]);
       return;
     }
     const u = await adminFetch<{ items: UserRow[] }>(
@@ -151,8 +307,33 @@ export default function AdminDashboardPage() {
             ? "/v1/admin/users?role=rider"
             : "/v1/admin/users",
     );
-    setUsers(u.items);
+    const mapped = u.items.map((item) => ({
+      ...item,
+      hasVehicle:
+        item.hasVehicle ??
+        (item.role === "driver"
+          ? true
+          : item.role === "rider"
+            ? false
+            : null),
+    }));
+    if (filter === "pending") {
+      setQueueTotal(mapped.length);
+      setUsers(mapped.slice(0, REVIEW_QUEUE_SIZE));
+    } else {
+      setQueueTotal(0);
+      setUsers(mapped);
+    }
   }
+
+  useEffect(() => {
+    if (filter !== "pending") return;
+    const timer = window.setInterval(() => {
+      void reload().catch(() => {});
+    }, 15_000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
 
   useEffect(() => {
     void reload().catch((err) => {
@@ -167,14 +348,79 @@ export default function AdminDashboardPage() {
   async function openUser(id: string) {
     setSelected(id);
     setSelectedArea(null);
+    setSelectedRoute(null);
     setError(null);
     const d = await adminFetch<UserDetail>(`/v1/admin/users/${id}`);
     setDetail(d);
     setNote(d.reviewNote ?? "");
   }
 
+  function openRoute(row: AdminRouteRow) {
+    setSelectedRoute(row.id);
+    setSelected(null);
+    setDetail(null);
+    setSelectedArea(null);
+  }
+
+  async function promoteStopToCatalog(stop: {
+    address: string;
+    lat?: number;
+    lng?: number;
+  }) {
+    if (stop.lat == null || stop.lng == null) {
+      setError("Stop needs coordinates before adding to catalog.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await adminFetch("/v1/admin/community-areas/promote-stop", {
+        method: "POST",
+        body: {
+          name: stop.address.split(",")[0]?.trim() || stop.address,
+          cityName: stop.address.split(",").slice(-2)[0]?.trim() || null,
+          lat: stop.lat,
+          lng: stop.lng,
+        },
+      });
+      setFlash({
+        tone: "ok",
+        message:
+          "Stop added to pre-defined catalog. User route data was not changed.",
+      });
+      if (filter === "areas") await reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not add stop");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function importRouteToCatalog(commuteRouteId: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await adminFetch<{ message?: string; importedPoints?: number }>(
+        `/v1/admin/community-areas/import-route/${commuteRouteId}`,
+        { method: "POST" },
+      );
+      setFlash({
+        tone: "ok",
+        message:
+          res.message ||
+          `Imported ${res.importedPoints ?? 0} points to pre-defined stops.`,
+      });
+      if (filter === "areas") await reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Import failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function review(status: "approved" | "rejected") {
     if (!selected) return;
+    const reviewedId = selected;
     setBusy(true);
     setFlash(null);
     try {
@@ -187,15 +433,40 @@ export default function AdminDashboardPage() {
         body: { status, note },
       });
       setNote("");
-      await reload();
-      await openUser(selected);
+      const pending = await adminFetch<{ items: UserRow[] }>(
+        "/v1/admin/users?role=driver&review=pending",
+      );
+      const mapped = pending.items.map((item) => ({
+        ...item,
+        hasVehicle:
+          item.hasVehicle ??
+          (item.role === "driver"
+            ? true
+            : item.role === "rider"
+              ? false
+              : null),
+      }));
+      const remaining = mapped.filter((u) => u.accountId !== reviewedId);
+      setQueueTotal(remaining.length);
+      const nextQueue = remaining.slice(0, REVIEW_QUEUE_SIZE);
+      setUsers(nextQueue);
+      if (nextQueue.length > 0) {
+        await openUser(nextQueue[0]!.accountId);
+      } else {
+        setSelected(null);
+        setDetail(null);
+      }
+      const [s] = await Promise.all([
+        adminFetch<Stats>("/v1/admin/stats"),
+      ]);
+      setStats(s);
       setFlash({
         tone: status === "approved" ? "ok" : "warn",
         message:
           res.message ||
           (status === "approved"
-            ? "Approved. Driver will see this on their dashboard."
-            : "Rejected. Driver will see the note on their dashboard."),
+            ? "Approved. Next application loaded from the queue."
+            : "Rejected. Captain will see your note. Next application loaded."),
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -312,8 +583,28 @@ export default function AdminDashboardPage() {
             CommuCircle control
           </h1>
           <p style={{ margin: "6px 0 0", color: "#666", fontSize: 14 }}>
-            Review face + car photos, NIC, plate and corridor before go-live.
+            Pre-launch ops · review Captains, Circlers, corridors and community
+            areas before go-live.
           </p>
+          {launch ? (
+            <p
+              style={{
+                margin: "10px 0 0",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 13,
+                fontWeight: 700,
+                color: "#0F5C4C",
+                background: "#E7F2EF",
+                padding: "6px 12px",
+                borderRadius: 999,
+              }}
+            >
+              {launch.preLaunch ? "Pre-launch" : "Live"} ·{" "}
+              {formatLaunchLabel(launch.launchDate)} · Asia/Karachi
+            </p>
+          ) : null}
         </div>
         <button
           type="button"
@@ -413,9 +704,10 @@ export default function AdminDashboardPage() {
           {(
             [
               ["Users", stats.users],
-              ["Drivers", stats.drivers],
-              ["Riders", stats.riders],
-              ["Pending review", stats.pendingDrivers],
+              ["Captains", stats.captains ?? stats.drivers],
+              ["Circlers", stats.circlers ?? stats.riders],
+              ["Pending Captains", stats.pendingCaptains ?? stats.pendingDrivers],
+              ["Onboarded", stats.onboardingComplete ?? 0],
               ["Active routes", stats.activeRoutes],
               ["Open requests", stats.openRequests],
               ["Areas", stats.communityAreas],
@@ -449,10 +741,11 @@ export default function AdminDashboardPage() {
       >
         {(
           [
-            ["pending", "Pending drivers"],
-            ["driver", "All drivers"],
-            ["rider", "Riders"],
-            ["all", "Everyone"],
+            ["all", "All registrations"],
+            ["pending", "Pending Captains"],
+            ["driver", "All Captains"],
+            ["rider", "Circlers"],
+            ["routes", "Captain routes"],
             ["areas", "Community areas"],
           ] as const
         ).map(([id, label]) => (
@@ -463,6 +756,7 @@ export default function AdminDashboardPage() {
               setFilter(id);
               setSelected(null);
               setDetail(null);
+              setSelectedRoute(null);
             }}
             style={{
               border: 0,
@@ -489,6 +783,24 @@ export default function AdminDashboardPage() {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {filter === "pending" && queueTotal > 0 ? (
+            <div
+              style={{
+                background: "#FFF4E5",
+                border: "1px solid #f0d9a8",
+                borderRadius: 12,
+                padding: "10px 12px",
+                fontSize: 13,
+                color: "#7a4d00",
+              }}
+            >
+              Review queue: showing {users.length} of {queueTotal} pending
+              {queueTotal > REVIEW_QUEUE_SIZE
+                ? `. ${queueTotal - REVIEW_QUEUE_SIZE} waiting in line.`
+                : "."}{" "}
+              Approve or reject to load the next application.
+            </div>
+          ) : null}
           {filter === "areas"
             ? areas.map((a) => (
                 <button
@@ -513,7 +825,42 @@ export default function AdminDashboardPage() {
                   </div>
                 </button>
               ))
-            : users.map((u) => {
+            : filter === "routes"
+              ? routeRows.map((r) => {
+                  const from =
+                    r.home?.address.split(",")[0] ??
+                    r.summary.name ??
+                    "Route";
+                  const to = r.destination?.address.split(",")[0] ?? "…";
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => openRoute(r)}
+                      style={{
+                        textAlign: "left",
+                        background:
+                          selectedRoute === r.id ? "#e7f2ef" : "#fff",
+                        border:
+                          selectedRoute === r.id
+                            ? "1.5px solid #0F5C4C"
+                            : "1px solid #e5e5e5",
+                        borderRadius: 14,
+                        padding: 14,
+                        cursor: "pointer",
+                      }}
+                    >
+                      <strong>{r.member.displayName}</strong>
+                      <div style={{ fontSize: 12, color: "#666", marginTop: 4 }}>
+                        {from} → {to}
+                      </div>
+                      <div style={{ fontSize: 11, color: "#888", marginTop: 4 }}>
+                        {r.stops.length} stops · {r.member.email}
+                      </div>
+                    </button>
+                  );
+                })
+              : users.map((u) => {
                 const avatar = mediaUrl(u.avatarUrl);
                 const tone =
                   STATUS_COLOR[u.reviewStatus] ?? STATUS_COLOR.not_required!;
@@ -592,6 +939,33 @@ export default function AdminDashboardPage() {
                       >
                         {u.email}
                       </span>
+                      {(u as UserRow & { phoneE164?: string | null }).phoneE164 ? (
+                        <span
+                          style={{
+                            display: "block",
+                            fontSize: 12,
+                            color: "#666",
+                            marginTop: 2,
+                          }}
+                        >
+                          {(u as UserRow & { phoneE164?: string | null }).phoneE164}
+                        </span>
+                      ) : null}
+                      {(u.homeArea || u.workArea) ? (
+                        <span
+                          style={{
+                            display: "block",
+                            fontSize: 11,
+                            color: "#888",
+                            marginTop: 4,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {[u.homeArea, u.workArea].filter(Boolean).join(" → ")}
+                        </span>
+                      ) : null}
                       <span
                         style={{
                           display: "inline-block",
@@ -605,7 +979,10 @@ export default function AdminDashboardPage() {
                           textTransform: "uppercase",
                         }}
                       >
-                        {u.hasVehicle ? "Driver" : "Rider"} · {u.reviewStatus}
+                        {roleUiLabel(u.hasVehicle, u.role)} · {u.reviewStatus}
+                        {u.accountStatus?.label
+                          ? ` · ${u.accountStatus.label}`
+                          : ""}
                       </span>
                     </span>
                   </button>
@@ -614,7 +991,13 @@ export default function AdminDashboardPage() {
           {filter === "areas" && !areas.length ? (
             <p style={{ color: "#666" }}>No community areas yet.</p>
           ) : null}
-          {filter !== "areas" && !users.length ? (
+          {filter === "routes" && !routeRows.length ? (
+            <p style={{ color: "#666" }}>
+              No Captain routes saved yet. Routes appear when members publish
+              corridors.
+            </p>
+          ) : null}
+          {filter !== "areas" && filter !== "routes" && !users.length ? (
             <p style={{ color: "#666" }}>No users in this filter.</p>
           ) : null}
         </div>
@@ -797,9 +1180,150 @@ export default function AdminDashboardPage() {
                 </p>
               )}
             </div>
+          ) : filter === "routes" ? (
+            (() => {
+              const row = routeRows.find((r) => r.id === selectedRoute);
+              if (!row) {
+                return (
+                  <p style={{ color: "#666", margin: 0 }}>
+                    Select a Captain route to inspect stops and add them to the
+                    pre-defined catalog. User data is never deleted.
+                  </p>
+                );
+              }
+              return (
+                <div>
+                  <h2 style={{ marginTop: 0, fontSize: 20 }}>
+                    {row.member.displayName}&apos;s route
+                  </h2>
+                  <p style={{ color: "#666", fontSize: 14, marginTop: 4 }}>
+                    {row.member.email} · {row.stops.length} corridor stops
+                  </p>
+                  <div
+                    style={{
+                      marginTop: 12,
+                      padding: 14,
+                      borderRadius: 14,
+                      background: "#fafafa",
+                      border: "1px solid #eee",
+                    }}
+                  >
+                    <p style={{ margin: 0, fontWeight: 700 }}>Corridor</p>
+                    <p style={{ margin: "8px 0 0", fontSize: 13, color: "#444" }}>
+                      <strong>Start:</strong> {row.home?.address ?? "—"}
+                    </p>
+                    <p style={{ margin: "6px 0 0", fontSize: 13, color: "#444" }}>
+                      <strong>End:</strong> {row.destination?.address ?? "—"}
+                    </p>
+                  </div>
+                  <div style={{ marginTop: 14 }}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void importRouteToCatalog(row.id)}
+                      style={{
+                        border: 0,
+                        borderRadius: 999,
+                        padding: "10px 16px",
+                        background: "#0F5C4C",
+                        color: "#fff",
+                        fontWeight: 700,
+                        fontSize: 13,
+                        cursor: busy ? "wait" : "pointer",
+                      }}
+                    >
+                      Import all stops to pre-defined catalog
+                    </button>
+                    <p style={{ margin: "8px 0 0", fontSize: 12, color: "#888" }}>
+                      Copies landmarks only — member route stays saved unchanged.
+                    </p>
+                  </div>
+                  <ol
+                    style={{
+                      margin: "16px 0 0",
+                      paddingLeft: 18,
+                      fontSize: 13,
+                      color: "#333",
+                    }}
+                  >
+                    {row.home ? (
+                      <li style={{ marginBottom: 10 }}>
+                        <strong>Start</strong> · {row.home.address}
+                        <button
+                          type="button"
+                          style={promoteBtnStyle}
+                          disabled={busy}
+                          onClick={() =>
+                            void promoteStopToCatalog({
+                              address: row.home!.address,
+                              lat: row.home!.lat,
+                              lng: row.home!.lng,
+                            })
+                          }
+                        >
+                          + Pre-defined
+                        </button>
+                      </li>
+                    ) : null}
+                    {row.stops.map((s) => (
+                      <li key={s.id} style={{ marginBottom: 10 }}>
+                        <strong>
+                          {s.kind === "dropoff" ? "Drop-off" : "Pickup"}
+                        </strong>{" "}
+                        · {s.address}
+                        <button
+                          type="button"
+                          style={promoteBtnStyle}
+                          disabled={busy}
+                          onClick={() => void promoteStopToCatalog(s)}
+                        >
+                          + Pre-defined
+                        </button>
+                      </li>
+                    ))}
+                    {row.destination ? (
+                      <li style={{ marginBottom: 10 }}>
+                        <strong>End</strong> · {row.destination.address}
+                        <button
+                          type="button"
+                          style={promoteBtnStyle}
+                          disabled={busy}
+                          onClick={() =>
+                            void promoteStopToCatalog({
+                              address: row.destination!.address,
+                              lat: row.destination!.lat,
+                              lng: row.destination!.lng,
+                            })
+                          }
+                        >
+                          + Pre-defined
+                        </button>
+                      </li>
+                    ) : null}
+                  </ol>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void openUser(row.accountId)}
+                    style={{
+                      marginTop: 8,
+                      border: "1px solid #ddd",
+                      background: "#fff",
+                      borderRadius: 999,
+                      padding: "8px 14px",
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Open member profile
+                  </button>
+                </div>
+              );
+            })()
           ) : !detail ? (
             <p style={{ color: "#666", margin: 0 }}>
-              Select a driver to review photos, NIC, plate and corridor.
+              Select a Captain to review photos, NIC, plate and corridor stops.
             </p>
           ) : (
             <ReviewPanel
@@ -812,6 +1336,8 @@ export default function AdminDashboardPage() {
               onNote={setNote}
               onReview={review}
               onOpenPhoto={setLightbox}
+              onPromoteStop={(stop) => void promoteStopToCatalog(stop)}
+              onImportRoute={(routeId) => void importRouteToCatalog(routeId)}
             />
           )}
         </div>
@@ -858,6 +1384,8 @@ function ReviewPanel({
   onNote,
   onReview,
   onOpenPhoto,
+  onPromoteStop,
+  onImportRoute,
 }: {
   detail: UserDetail;
   note: string;
@@ -866,6 +1394,12 @@ function ReviewPanel({
   onNote: (v: string) => void;
   onReview: (status: "approved" | "rejected") => void;
   onOpenPhoto: (url: string) => void;
+  onPromoteStop: (stop: {
+    address: string;
+    lat?: number;
+    lng?: number;
+  }) => void;
+  onImportRoute: (commuteRouteId: string) => void;
 }) {
   const tone =
     STATUS_COLOR[detail.reviewStatus] ?? STATUS_COLOR.not_required!;
@@ -919,6 +1453,8 @@ function ReviewPanel({
       ok: detail.routes.length > 0,
     },
   ];
+
+  const roleLabel = roleUiLabel(detail.hasVehicle);
 
   return (
     <div>
@@ -995,6 +1531,18 @@ function ReviewPanel({
             >
               {detail.reviewStatus}
             </span>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                padding: "4px 10px",
+                borderRadius: 999,
+                background: "#E7F2EF",
+                color: "#0F5C4C",
+              }}
+            >
+              {roleLabel}
+            </span>
             {detail.reportedAt ? (
               <span
                 style={{
@@ -1060,18 +1608,122 @@ function ReviewPanel({
         </div>
       </Section>
 
+      <Section title="Pre-launch readiness">
+        <Grid
+          rows={[
+            [
+              "Onboarding",
+              detail.setupCompletedAt || detail.registration?.onboardingCompleted
+                ? "Complete"
+                : "Incomplete",
+            ],
+            [
+              "Weekly schedule",
+              detail.weeklyScheduleCompleted ||
+              detail.registration?.weeklyScheduleCompleted
+                ? "Complete"
+                : "Incomplete",
+            ],
+            [
+              "Details / NIC setup",
+              detail.detailsSetupCompletedAt ? "Complete" : "Optional / pending",
+            ],
+            [
+              "Consents",
+              detail.registration?.consentsAccepted ? "Accepted" : "Pending",
+            ],
+            [
+              "Status",
+              detail.registration?.accountStatus.label || "—",
+            ],
+          ]}
+        />
+      </Section>
+
+      <Section title="Registration details">
+        <Grid
+          rows={[
+            ["Role", roleLabel],
+            ["Phone", detail.phoneE164 || detail.registration?.phoneE164 || "—"],
+            ["Persona", detail.persona || detail.registration?.persona || "—"],
+            ["Gender", detail.registration?.gender?.replaceAll("_", " ") || "—"],
+            [
+              "Company as Captain",
+              detail.registration?.companyAsCaptain?.replaceAll("_", " ") || "—",
+            ],
+            [
+              "Company as Circler",
+              detail.registration?.companyAsCircler?.replaceAll("_", " ") || "—",
+            ],
+            ["Home / start", detail.homeArea || "—"],
+            ["Work / end", detail.workArea || "—"],
+            [
+              "Payments",
+              detail.registration?.paymentPrefs
+                ? [
+                    detail.registration.paymentPrefs.cash ? "Cash" : null,
+                    detail.registration.paymentPrefs.easypaisa
+                      ? `EasyPaisa ${detail.registration.paymentPrefs.easypaisa}`
+                      : null,
+                    detail.registration.paymentPrefs.jazzcash
+                      ? `JazzCash ${detail.registration.paymentPrefs.jazzcash}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || "—"
+                : "—",
+            ],
+            ["Email verified", detail.emailVerified ? "Yes" : "No"],
+            ["Phone verified", detail.phoneVerified ? "Yes" : "No"],
+            [
+              "Seat requests (as Captain)",
+              String(detail.rideRequestsAsDriver ?? 0),
+            ],
+            [
+              "Seat requests (as Circler)",
+              String(detail.rideRequestsAsRider ?? 0),
+            ],
+          ]}
+        />
+        {detail.registration?.weeklySchedule?.some((d) => d.enabled) ? (
+          <div style={{ marginTop: 12 }}>
+            <p style={{ margin: 0, fontSize: 12, color: "#777", fontWeight: 700 }}>
+              WEEKLY RHYTHM
+            </p>
+            <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 13, color: "#444" }}>
+              {detail.registration.weeklySchedule
+                .filter((d) => d.enabled)
+                .map((d) => (
+                  <li key={d.day} style={{ marginBottom: 4 }}>
+                    <strong>{d.day}</strong> · leave {d.departureTime}
+                    {d.returnTime ? ` · return ${d.returnTime}` : ""}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ) : null}
+        {detail.registration?.corridorStops?.length ? (
+          <div style={{ marginTop: 12 }}>
+            <p style={{ margin: 0, fontSize: 12, color: "#777", fontWeight: 700 }}>
+              STOPS FROM ONBOARDING
+            </p>
+            <ol style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 13, color: "#444" }}>
+              {detail.registration.corridorStops.map((stop) => (
+                <li key={stop} style={{ marginBottom: 4 }}>
+                  {stop}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
+      </Section>
+
       <Section title="Identity">
         <Grid
           rows={[
             ["NIC / CNIC", detail.nic || "—"],
             ["Home area", detail.homeArea || "—"],
             ["Work / destination", detail.workArea || "—"],
-            ["Email verified", detail.emailVerified ? "Yes" : "No"],
-            ["Phone verified", detail.phoneVerified ? "Yes" : "No"],
-            [
-              "Seat requests (as driver)",
-              String(detail.rideRequestsAsDriver ?? 0),
-            ],
           ]}
         />
       </Section>
@@ -1172,36 +1824,86 @@ function ReviewPanel({
         )}
       </Section>
 
-      <Section title="Daily routes">
+      <Section title="Daily routes & stops">
         {!detail.routes.length ? (
           <p style={{ margin: 0, color: "#888", fontSize: 14 }}>
-            No published daily route yet.
+            No published daily route yet (blocked until launch for most users).
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {detail.routes.map((r) => (
-              <div
-                key={r.id}
-                style={{
-                  border: "1px solid #eee",
-                  borderRadius: 14,
-                  padding: 14,
-                  background: "#fafafa",
-                }}
-              >
-                <p style={{ margin: 0, fontWeight: 700 }}>
-                  {r.name || `${r.from.split(",")[0]} → ${r.to.split(",")[0]}`}
-                </p>
-                <p style={{ margin: "6px 0 0", fontSize: 13, color: "#555" }}>
-                  {r.from} → {r.to}
-                </p>
-                <p style={{ margin: "6px 0 0", fontSize: 13, color: "#555" }}>
-                  {r.seatsAvailable} seat{r.seatsAvailable === 1 ? "" : "s"} ·{" "}
-                  {r.scheduleDays.join(" ")} · {r.stops} corridor stop
-                  {r.stops === 1 ? "" : "s"}
-                </p>
-              </div>
-            ))}
+            {detail.routes.map((r) => {
+              const stops = stopListOf(r);
+              const count = stopCountOf(r);
+              return (
+                <div
+                  key={r.id}
+                  style={{
+                    border: "1px solid #eee",
+                    borderRadius: 14,
+                    padding: 14,
+                    background: "#fafafa",
+                  }}
+                >
+                  <p style={{ margin: 0, fontWeight: 700 }}>
+                    {r.name ||
+                      `${r.from.split(",")[0]} → ${r.to.split(",")[0]}`}
+                  </p>
+                  <p style={{ margin: "6px 0 0", fontSize: 13, color: "#555" }}>
+                    {r.from} → {r.to}
+                  </p>
+                  <p style={{ margin: "6px 0 0", fontSize: 13, color: "#555" }}>
+                    {r.seatsAvailable} seat{r.seatsAvailable === 1 ? "" : "s"} ·{" "}
+                    {r.routeKind || "fixed"} · {r.scheduleMode || "schedule"} ·{" "}
+                    {r.scheduleDays.join(" ")} · {count} corridor stop
+                    {count === 1 ? "" : "s"}
+                  </p>
+                  {r.commuteRouteId ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onImportRoute(r.commuteRouteId!)}
+                      style={{
+                        ...promoteBtnStyle,
+                        marginLeft: 0,
+                        marginTop: 10,
+                      }}
+                    >
+                      Import all to pre-defined stops
+                    </button>
+                  ) : null}
+                  {stops.length ? (
+                    <ol
+                      style={{
+                        margin: "10px 0 0",
+                        paddingLeft: 18,
+                        fontSize: 12,
+                        color: "#444",
+                      }}
+                    >
+                      {stops.map((s) => (
+                        <li key={s.id} style={{ marginBottom: 6 }}>
+                          <strong>
+                            {s.kind === "dropoff" ? "Drop-off" : "Pickup"}
+                          </strong>{" "}
+                          · {s.address}
+                          {s.optional ? " (optional)" : ""}
+                          {s.lat != null && s.lng != null ? (
+                            <button
+                              type="button"
+                              style={promoteBtnStyle}
+                              disabled={busy}
+                              onClick={() => onPromoteStop(s)}
+                            >
+                              + Pre-defined
+                            </button>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         )}
       </Section>
@@ -1263,7 +1965,7 @@ function ReviewPanel({
               {detail.reviewedAt
                 ? ` · ${new Date(detail.reviewedAt).toLocaleString()}`
                 : ""}
-              . Driver dashboard is unlocked.
+              . Captain dashboard unlocks after launch (and approval).
             </div>
           ) : null}
           {detail.reviewStatus === "rejected" ? (
@@ -1282,7 +1984,7 @@ function ReviewPanel({
               {detail.reviewedAt
                 ? ` · ${new Date(detail.reviewedAt).toLocaleString()}`
                 : ""}
-              . Driver was notified.
+              . Captain was notified.
             </div>
           ) : null}
           <textarea
@@ -1307,7 +2009,7 @@ function ReviewPanel({
               onClick={() => onReview("approved")}
               style={btn("#0F5C4C")}
             >
-              {busy ? "Saving…" : "Approve driver"}
+              {busy ? "Saving…" : "Approve Captain"}
             </button>
             <button
               type="button"
@@ -1320,17 +2022,17 @@ function ReviewPanel({
           </div>
           <p style={{ margin: "10px 0 0", fontSize: 12, color: "#777" }}>
             Approve only if face, car photos, plate and NIC look consistent and
-            real. Driver gets an in-app alert immediately.
+            real. Captain gets an in-app alert immediately.
           </p>
         </Section>
       ) : (
-        <Section title="Rider corridor">
+        <Section title="Circler corridor">
           <Grid
             rows={[
               ["Home / pickup", detail.homeArea || "—"],
               ["Destination", detail.workArea || "—"],
               [
-                "Requests as rider",
+                "Requests as Circler",
                 String(detail.rideRequestsAsRider ?? 0),
               ],
             ]}

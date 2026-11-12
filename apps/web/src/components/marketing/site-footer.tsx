@@ -1,135 +1,105 @@
 "use client";
 
-import { Button } from "@commucircle/ui";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { APP_NAME, APP_TAGLINE } from "@/constants/app";
-import { marketingNav, routes } from "@/constants/routes";
+import { formatLaunchDateLabel } from "@/config/launch";
+import { siteConfig } from "@/config/site";
+import { footerNav } from "@/constants/routes";
+
+function SocialIconLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="flex size-10 items-center justify-center rounded-full border border-[var(--color-border)] text-[var(--color-fg-secondary)] transition-[var(--transition-colors)] hover:border-[var(--color-brand)] hover:text-[var(--color-brand)]"
+    >
+      {children}
+    </a>
+  );
+}
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
   const reduce = useReducedMotion();
+  const launchLabel = formatLaunchDateLabel();
 
   return (
-    <footer className="relative isolate overflow-hidden border-t border-[color-mix(in_srgb,var(--color-border)_50%,transparent)]">
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_srgb,var(--color-brand)_10%,transparent),transparent_55%),radial-gradient(ellipse_at_bottom_right,color-mix(in_srgb,var(--color-brand)_6%,transparent),transparent_50%)]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--color-brand)_35%,transparent),transparent)]"
-        aria-hidden
-      />
-
-      <div className="relative mx-auto flex w-full max-w-[var(--container-lg)] flex-col gap-[var(--space-16)] px-[var(--space-page-x)] py-[var(--space-16)] md:px-[var(--space-page-x-md)] md:py-[var(--space-20)]">
+    <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg)]">
+      <div className="mx-auto flex w-full max-w-[var(--container-lg)] flex-col gap-12 px-[var(--space-page-x)] py-16 md:px-[var(--space-page-x-md)] md:py-20">
         <motion.div
-          className="flex flex-col gap-[var(--space-8)] md:flex-row md:items-end md:justify-between"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
+          className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between"
+          initial={reduce ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-10% 0px" }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="max-w-[28rem]">
-            <Link
-              href={routes.home}
-              className="group inline-flex items-center gap-[var(--space-3)]"
-            >
-              <span className="flex size-10 items-center justify-center rounded-[var(--radius-full)] bg-[var(--color-fg)] text-[var(--color-bg)] shadow-[var(--elev-1)] transition-[var(--transition-premium)] group-hover:shadow-[var(--elev-2)]">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="size-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden
-                >
-                  <circle cx="7" cy="17" r="2.2" />
-                  <circle cx="17" cy="17" r="2.2" />
-                  <path d="M4 17h1.2l1.4-5.2A2 2 0 0 1 8.5 10H14l3 4h1.5" />
-                  <path d="M9 10V8.5A1.5 1.5 0 0 1 10.5 7H13" />
-                </svg>
-              </span>
-              <span className="font-[family-name:var(--font-display)] text-[length:var(--text-2xl)] font-[number:var(--font-weight-semibold)] tracking-tight text-[var(--color-fg)]">
-                {APP_NAME}
-              </span>
-            </Link>
-            <p className="mt-[var(--space-4)] font-[family-name:var(--font-display)] text-[length:var(--text-xl)] font-[number:var(--font-weight-medium)] leading-[var(--leading-xl)] tracking-tight text-[var(--color-fg)]">
+          <div>
+            <BrandLogo size={72} />
+            <p className="mt-4 font-[family-name:var(--font-display)] text-[length:var(--text-2xl)] font-[number:var(--font-weight-semibold)] tracking-tight text-[var(--color-fg)]">
               {APP_TAGLINE}
             </p>
-            <p className="mt-[var(--space-3)] text-[length:var(--text-sm)] leading-[var(--leading-md)] text-[var(--color-fg-muted)]">
-              Arrive together, safely, calmly, as humans. Trust before the
-              engine starts.
+            <p className="mt-2 text-[length:var(--text-sm)] text-[var(--color-fg-muted)]">
+              Pakistan · Launching {launchLabel}
             </p>
           </div>
 
-          <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
-            <Button asChild size="lg">
-              <Link href={routes.contact}>Start a conversation</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href={routes.safety}>Why it&apos;s safer</Link>
-            </Button>
+          <div className="flex items-center gap-3" aria-label="Social media">
+            <SocialIconLink href={siteConfig.social.linkedin} label="LinkedIn">
+              <svg viewBox="0 0 24 24" className="size-[18px]" fill="currentColor" aria-hidden>
+                <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z" />
+              </svg>
+            </SocialIconLink>
+            <SocialIconLink href={siteConfig.social.instagram} label="Instagram">
+              <svg viewBox="0 0 24 24" className="size-[18px]" fill="currentColor" aria-hidden>
+                <path d="M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.64-.07-4.85s.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zm0-2.16C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98 1.28.06 1.69.07 4.95.07s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95C23.73 2.7 21.31.27 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z" />
+              </svg>
+            </SocialIconLink>
+            <SocialIconLink href={siteConfig.social.x} label="X (Twitter)">
+              <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
+                <path d="M18.9 1.15h3.37l-7.37 8.43L24 22.85h-7.42l-5.81-7.6-6.65 7.6H.73l7.88-9.01L0 1.15h7.61l5.25 6.94 6.04-6.94zm-1.18 19.5h1.87L6.42 3.07H4.41l13.31 17.58z" />
+              </svg>
+            </SocialIconLink>
           </div>
         </motion.div>
 
-        <div className="grid gap-[var(--space-10)] border-t border-[color-mix(in_srgb,var(--color-border)_55%,transparent)] pt-[var(--space-10)] sm:grid-cols-2 md:grid-cols-3">
-          <nav aria-label="Explore" className="flex flex-col gap-[var(--space-3)]">
-            <p className="text-[length:var(--text-xs)] font-[number:var(--font-weight-semibold)] uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
-              Explore
-            </p>
-            {marketingNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="w-fit text-[length:var(--text-sm)] text-[var(--color-fg-secondary)] transition-[var(--transition-colors)] hover:text-[var(--color-brand)]"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <nav aria-label="Legal" className="flex flex-col gap-[var(--space-3)]">
-            <p className="text-[length:var(--text-xs)] font-[number:var(--font-weight-semibold)] uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
-              Legal
-            </p>
+        <nav
+          aria-label="Footer"
+          className="grid gap-3 border-t border-[var(--color-border)] pt-10 sm:grid-cols-2 md:grid-cols-4"
+        >
+          {footerNav.map((item) => (
             <Link
-              href={routes.privacy}
-              className="w-fit text-[length:var(--text-sm)] text-[var(--color-fg-secondary)] transition-[var(--transition-colors)] hover:text-[var(--color-brand)]"
+              key={item.href}
+              href={item.href}
+              className="text-[length:var(--text-sm)] text-[var(--color-fg-secondary)] transition-[var(--transition-colors)] hover:text-[var(--color-brand)]"
             >
-              Privacy Policy
+              {item.label}
             </Link>
-            <Link
-              href={routes.terms}
-              className="w-fit text-[length:var(--text-sm)] text-[var(--color-fg-secondary)] transition-[var(--transition-colors)] hover:text-[var(--color-brand)]"
-            >
-              Terms of Service
-            </Link>
-          </nav>
+          ))}
+        </nav>
 
-          <div className="flex flex-col gap-[var(--space-3)]">
-            <p className="text-[length:var(--text-xs)] font-[number:var(--font-weight-semibold)] uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
-              Talk to us
-            </p>
-            <a
-              href="mailto:hello@commucircle.com"
-              className="w-fit text-[length:var(--text-sm)] text-[var(--color-fg-secondary)] transition-[var(--transition-colors)] hover:text-[var(--color-brand)]"
-            >
-              hello@commucircle.com
-            </a>
-            <p className="mt-[var(--space-2)] max-w-[16rem] text-[length:var(--text-sm)] leading-[var(--leading-md)] text-[var(--color-fg-muted)]">
-              Membership opens soon. Trust comes first.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-[var(--space-3)] border-t border-[color-mix(in_srgb,var(--color-border)_45%,transparent)] pt-[var(--space-6)] text-[length:var(--text-sm)] text-[var(--color-fg-muted)] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-8 text-[length:var(--text-sm)] text-[var(--color-fg-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {APP_NAME}. All rights reserved.
           </p>
-          <p className="font-[number:var(--font-weight-medium)] text-[var(--color-fg-secondary)]">
-            Built for human mornings.
-          </p>
+          <a
+            href="mailto:hello@commucircle.com"
+            className="text-[var(--color-fg-secondary)] transition-[var(--transition-colors)] hover:text-[var(--color-brand)]"
+          >
+            hello@commucircle.com
+          </a>
         </div>
       </div>
     </footer>

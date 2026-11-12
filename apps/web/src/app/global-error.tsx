@@ -25,7 +25,7 @@ export default function GlobalError({ reset }: GlobalErrorProps) {
         <button
           type="button"
           onClick={reset}
-          className="mt-6 inline-flex h-12 items-center rounded-xl bg-[#0f5c4c] px-5 text-sm font-medium text-white"
+          className="mt-6 inline-flex h-12 items-center rounded-xl bg-[#009e46] px-5 text-sm font-medium text-white"
         >
           Try again
         </button>

@@ -1,27 +1,41 @@
 "use client";
 
+import type { CityId } from "@/features/onboarding/pakistan-geo";
+import { LocationSearchField } from "@/features/routes/map/location-search-field";
+import type { AreaSelection } from "@/features/routes/map/area-location-picker";
 import type { CorridorSuggestion } from "@/features/routes/suggest-corridor-stops";
+import type { PlacePoint, StopKind } from "@/features/routes/types";
 
 type CorridorStopsPickerProps = {
   suggestions: CorridorSuggestion[];
   checkedIds: Set<string>;
+  sharedCityId?: CityId | null;
   onToggle: (id: string) => void;
   onSelectAll: () => void;
   onClearAll: () => void;
+  onChangeLocation: (
+    id: string,
+    place: PlacePoint,
+    selection?: AreaSelection,
+  ) => void;
+  onChangeKind?: (id: string, kind: StopKind) => void;
 };
 
 export function CorridorStopsPicker({
   suggestions,
   checkedIds,
+  sharedCityId = null,
   onToggle,
   onSelectAll,
   onClearAll,
+  onChangeLocation,
+  onChangeKind,
 }: CorridorStopsPickerProps) {
   if (!suggestions.length) {
     return (
       <p className="rounded-[18px] border border-dashed border-[color-mix(in_srgb,var(--color-fg)_14%,transparent)] px-4 py-4 text-[13px] text-[var(--color-fg-muted)]">
-        Pin exact start and end points above. We’ll suggest corridor stops
-        between them — then add any extra “I also stop here” points.
+        Set start and end above. We’ll suggest corridor stops — you can edit
+        each one or turn it off.
       </p>
     );
   }
@@ -36,7 +50,7 @@ export function CorridorStopsPicker({
             Corridor stops
           </p>
           <p className="mt-0.5 text-[12px] text-[var(--color-fg-muted)]">
-            People near these stops can request a seat · {checkedCount} selected
+            Edit any stop with the search below · {checkedCount} on route
           </p>
         </div>
         <div className="flex gap-2">
@@ -56,33 +70,56 @@ export function CorridorStopsPicker({
           </button>
         </div>
       </div>
-      <ul className="flex max-h-56 flex-col gap-1 overflow-y-auto">
+      <ul className="flex max-h-[32rem] flex-col gap-2.5 overflow-y-auto">
         {suggestions.map((s, index) => {
           const checked = checkedIds.has(s.id);
           return (
-            <li key={s.id}>
-              <label className="flex cursor-pointer items-start gap-3 rounded-[14px] px-2 py-2 hover:bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)]">
+            <li
+              key={s.id}
+              className="rounded-[14px] bg-[color-mix(in_srgb,var(--color-bg)_70%,transparent)] px-2.5 py-2.5"
+            >
+              <div className="flex items-start gap-2.5">
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => onToggle(s.id)}
-                  className="mt-1 size-4 accent-[var(--color-brand)]"
+                  className="mt-1.5 size-4 shrink-0 accent-[var(--color-brand)]"
+                  aria-label={`Include ${s.area.name}`}
                 />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2">
-                    <span className="text-[14px] font-medium text-[var(--color-fg)]">
-                      {s.area.name}
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                    <span className="text-[12px] font-semibold text-[var(--color-fg-muted)]">
+                      Stop {index + 1}
                     </span>
-                    <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
-                      {s.kind === "pickup" ? "Pickup" : "Drop-off"}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 text-[12px] text-[var(--color-fg-muted)]">
-                    Stop {index + 1} · ~{Math.round(s.progress * 100)}% along
-                    route
-                  </span>
-                </span>
-              </label>
+                    {onChangeKind ? (
+                      <select
+                        value={s.kind}
+                        onChange={(e) =>
+                          onChangeKind(s.id, e.target.value as StopKind)
+                        }
+                        className="h-7 rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)] outline-none"
+                        aria-label="Stop type"
+                      >
+                        <option value="pickup">Pickup</option>
+                        <option value="dropoff">Drop-off</option>
+                      </select>
+                    ) : (
+                      <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
+                        {s.kind === "pickup" ? "Pickup" : "Drop-off"}
+                      </span>
+                    )}
+                  </div>
+                  <LocationSearchField
+                    id={`corridor-edit-${s.id}`}
+                    placeholder="Change this stop location…"
+                    selectedLabel={s.address}
+                    sharedCityId={sharedCityId}
+                    onPlace={(place, selection) =>
+                      onChangeLocation(s.id, place, selection)
+                    }
+                  />
+                </div>
+              </div>
             </li>
           );
         })}

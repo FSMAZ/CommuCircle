@@ -20,6 +20,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
     let message = "Something went wrong on our side.";
     let details: Record<string, unknown> | undefined;
 
+    if (!(exception instanceof HttpException) || exception.getStatus() >= 500) {
+      console.error(
+        `[${requestId}]`,
+        exception instanceof Error ? exception.stack : exception,
+      );
+    }
+
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const body = exception.getResponse();

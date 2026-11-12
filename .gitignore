@@ -51,5 +51,14 @@ temp/
 services/api/uploads/
 **/uploads/**
 
+# Firebase Admin and other server secrets (never commit)
+services/api/secrets/**
+!services/api/secrets/.gitkeep
+
 # Misc
 *.local
+
+# Python
+.venv/
+**/__pycache__/
+*.py[cod]

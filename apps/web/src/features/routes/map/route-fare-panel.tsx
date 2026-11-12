@@ -4,6 +4,7 @@ import {
   buildRouteFareTable,
   formatPkr,
   type RouteFareTable,
+  type VehicleFuelProfile,
 } from "@/lib/commute-pricing";
 import type { DraftStop, PlacePoint } from "@/features/routes/types";
 
@@ -11,12 +12,14 @@ type RouteFarePanelProps = {
   home: PlacePoint | null;
   destination: PlacePoint | null;
   stops: DraftStop[];
+  vehicle?: VehicleFuelProfile | null;
 };
 
 export function RouteFarePanel({
   home,
   destination,
   stops,
+  vehicle = null,
 }: RouteFarePanelProps) {
   if (!home || !destination) {
     return (
@@ -36,6 +39,7 @@ export function RouteFarePanel({
       lng: s.lng,
       kind: s.kind,
     })),
+    vehicle,
   });
 
   if (!table) return null;
@@ -49,12 +53,13 @@ function FareTableView({ table }: { table: RouteFareTable }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand)]">
-            Platform fare
+            Corridor estimate
           </p>
           <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
-            Fixed from petrol {formatPkr(Math.round(table.petrolPkrPerLiter))}
-            /L · ~{table.perKmPkr}/km per seat + {formatPkr(table.baseBoardingPkr)}{" "}
-            boarding
+            Approximate stop table from verified petrol{" "}
+            {formatPkr(Math.round(table.petrolPkrPerLiter))}
+            /L fallback · ~{table.perKmPkr}/km per seat +{" "}
+            {formatPkr(table.baseBoardingPkr)} boarding · not a locked offer
           </p>
         </div>
         <div className="text-right">

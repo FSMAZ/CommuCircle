@@ -63,6 +63,7 @@ function nearestAreaInCity(
   let best: CityArea | undefined;
   let bestKm = Infinity;
   for (const area of city.areas) {
+    if (!area.precise) continue;
     const km = haversineKm({ lat, lng }, area);
     if (km < bestKm) {
       bestKm = km;
@@ -130,6 +131,7 @@ export function suggestCorridorStops(
   const candidates: Candidate[] = [];
 
   for (const area of city.areas) {
+    if (!area.precise) continue;
     const nearHome = haversineKm(area, home);
     const nearDest = haversineKm(area, destination);
     if (nearHome < 0.45 || nearDest < 0.45) continue;

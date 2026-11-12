@@ -6,11 +6,14 @@ import {
   HttpCode,
   Patch,
   Post,
+  UseGuards,
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { AuthService } from "../auth/auth.service";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import { PreLaunchGuard } from "../common/pre-launch.guard";
 import { PrismaService } from "../prisma/prisma.service";
+import { ensureRiderProfile } from "../common/ensure-rider";
 import { RiderSetupPatchDto } from "./rider-setup.dto";
 
 type RiderDataShape = {
@@ -29,6 +32,7 @@ type RiderDataShape = {
 };
 
 @Controller("v1/me/rider-setup")
+@UseGuards(PreLaunchGuard)
 export class RiderSetupController {
   constructor(
     private readonly auth: AuthService,
@@ -37,17 +41,7 @@ export class RiderSetupController {
 
   @Get()
   async get(@CurrentUser() user: AuthUser) {
-    const account = await this.prisma.account.findUniqueOrThrow({
-      where: { id: user.accountId },
-      include: { profile: true },
-    });
-    const p = account.profile!;
-    if (p.hasVehicle !== false) {
-      throw new BadRequestException({
-        code: "NOT_A_RIDER",
-        message: "Seat setup is for members looking for a seat.",
-      });
-    }
+    const { profile: p } = await ensureRiderProfile(this.prisma, user.accountId);
 
     const data = (p.riderData ?? {}) as RiderDataShape;
     const prefs = data.preferences ?? {
@@ -86,17 +80,7 @@ export class RiderSetupController {
     @CurrentUser() user: AuthUser,
     @Body() body: RiderSetupPatchDto,
   ) {
-    const account = await this.prisma.account.findUniqueOrThrow({
-      where: { id: user.accountId },
-      include: { profile: true },
-    });
-    const p = account.profile!;
-    if (p.hasVehicle !== false) {
-      throw new BadRequestException({
-        code: "NOT_A_RIDER",
-        message: "Seat setup is for members looking for a seat.",
-      });
-    }
+    const { profile: p } = await ensureRiderProfile(this.prisma, user.accountId);
 
     const current = (p.riderData ?? {}) as RiderDataShape;
     const next: RiderDataShape = { ...current };

@@ -5,13 +5,15 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { getMe, refreshSession } from "@/features/auth/api";
 import { pathAfterAuth, pathForNextStep } from "@/features/auth/session";
+import { pathAfterOnboardingComplete } from "@/features/launch/launch-routing";
+import { isProductLaunched, isProductPreLaunch } from "@/hooks/use-launch-state";
 import { routes } from "@/constants/routes";
 import type { MeResponse, NextStep } from "@/types/api";
 import { ApiError } from "@/services/api/client";
 
 type AuthGateProps = {
   children: ReactNode;
-  expectStep?: NextStep | "ready";
+  expectStep?: NextStep | "ready" | "pre_launch_ready";
 };
 
 export function AuthGate({ children, expectStep }: AuthGateProps) {
@@ -26,6 +28,25 @@ export function AuthGate({ children, expectStep }: AuthGateProps) {
       if (expectStep === "ready") {
         if (profile.nextStep !== "none") {
           router.replace(pathForNextStep(profile.nextStep));
+          return false;
+        }
+        if (isProductPreLaunch(profile.launch)) {
+          router.replace(routes.preLaunchWelcome);
+          return false;
+        }
+        return true;
+      }
+      if (expectStep === "pre_launch_ready") {
+        if (profile.nextStep !== "none") {
+          router.replace(pathForNextStep(profile.nextStep));
+          return false;
+        }
+        if (!profile.setupCompleted) {
+          router.replace(routes.onboardingSetup);
+          return false;
+        }
+        if (isProductLaunched(profile.launch)) {
+          router.replace(pathAfterOnboardingComplete(profile));
           return false;
         }
         return true;

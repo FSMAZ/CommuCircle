@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 
-import { AuthInput, AuthLabel } from "@/components/auth/auth-field";
+import { AuthInput, AuthLabel, AuthPasswordInput } from "@/components/auth/auth-field";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { resetPassword } from "@/features/auth/api";
 import { routes } from "@/constants/routes";
@@ -70,10 +70,9 @@ function ResetForm() {
       </div>
       <div>
         <AuthLabel htmlFor="password">New password</AuthLabel>
-        <AuthInput
+        <AuthPasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           placeholder="At least 8 characters"
           required

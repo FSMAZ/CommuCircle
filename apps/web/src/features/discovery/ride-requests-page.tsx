@@ -17,8 +17,51 @@ import {
   listRideRequests,
 } from "@/features/discovery/discovery-api";
 import type { RideRequest } from "@/features/discovery/types";
-import { mediaUrl } from "@/lib/media-url";
+import {
+  ProfileDetailCard,
+  type PersonCard,
+} from "@/features/profile/profile-detail-card";
+import { estimateSeatFarePkr, formatPkr } from "@/lib/commute-pricing";
+import { FEEDBACK_CATEGORIES } from "@/constants/feedback";
 import { apiRequest, ApiError } from "@/services/api/client";
+
+/** Map a ride request's driver into the shared full profile card. */
+function driverToPersonCard(d: RideRequest["driver"]): PersonCard {
+  return {
+    accountId: d.accountId,
+    displayName: d.displayName,
+    avatarUrl: d.avatarUrl,
+    role: "captain",
+    persona: d.persona,
+    ratingAvg: d.ratingAvg,
+    reviewCount: d.reviewCount,
+    nicOnFile: d.nicOnFile,
+    phoneVerified: d.phoneVerified,
+    contactPhone: d.contactPhone,
+    homeArea: d.homeArea,
+    workArea: d.workArea,
+    memberSince: d.memberSince,
+    photos: d.photos,
+    vehicle: {
+      label: d.vehicle,
+      type: d.vehicleType,
+      color: d.vehicleColor,
+      plate: d.vehiclePlate,
+      seats: d.vehicleSeats,
+    },
+  };
+}
+
+/** System-suggested seat fare for this request's boarding point → destination. */
+function suggestedFareForRequest(req: RideRequest): number | null {
+  const pickup =
+    req.stop.lat && req.stop.lng
+      ? { lat: req.stop.lat, lng: req.stop.lng }
+      : { lat: req.home.lat, lng: req.home.lng };
+  const dropoff = { lat: req.destination.lat, lng: req.destination.lng };
+  if (!pickup.lat || !dropoff.lat) return null;
+  return estimateSeatFarePkr({ pickup, dropoff }).farePkr;
+}
 
 function statusLabel(status: RideRequest["status"]) {
   switch (status) {
@@ -27,6 +70,7 @@ function statusLabel(status: RideRequest["status"]) {
     case "accepted":
       return "Seat confirmed";
     case "declined":
+    case "rejected":
       return "Declined";
     case "cancelled":
       return "Cancelled";
@@ -154,6 +198,8 @@ function RequestDetail({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reportMsg, setReportMsg] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportCats, setReportCats] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     void getRideRequest(id)
@@ -178,6 +224,9 @@ function RequestDetail({ id }: { id: string }) {
 
   async function onReport() {
     if (!req?.driver.accountId) return;
+    const categories = FEEDBACK_CATEGORIES.filter((c) =>
+      reportCats.has(c.id),
+    ).map((c) => c.label);
     setBusy(true);
     setReportMsg(null);
     try {
@@ -185,10 +234,13 @@ function RequestDetail({ id }: { id: string }) {
         method: "POST",
         body: {
           targetAccountId: req.driver.accountId,
-          note: `Reported from seat request ${req.id}`,
+          categories,
+          note: `Feedback on seat request ${req.id}`,
         },
       });
       setReportMsg(res.message);
+      setReportOpen(false);
+      setReportCats(new Set());
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn’t report.");
     } finally {
@@ -229,48 +281,23 @@ function RequestDetail({ id }: { id: string }) {
           <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--color-brand)]">
             {statusLabel(req.status)}
           </p>
-          <div className="mt-3 flex items-center gap-3">
-            {mediaUrl(req.driver.avatarUrl) ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={mediaUrl(req.driver.avatarUrl)!}
-                alt=""
-                className="size-14 rounded-full object-cover"
-              />
-            ) : null}
-            <div>
-              <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold text-[var(--color-fg)]">
-                {req.driver.displayName}
-              </p>
-              <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
-                {req.driver.vehicle || "Shared vehicle"}
-              </p>
-            </div>
-          </div>
 
-          {(req.driver.photos ?? []).length ? (
-            <div className="mt-4 flex gap-2 overflow-x-auto">
-              {req.driver.photos!.slice(0, 4).map((p) => {
-                const src = mediaUrl(p);
-                if (!src) return null;
-                return (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={p}
-                    src={src}
-                    alt=""
-                    className="size-16 shrink-0 rounded-[12px] object-cover"
-                  />
-                );
-              })}
-            </div>
-          ) : null}
+          <div className="mt-4">
+            <ProfileDetailCard person={driverToPersonCard(req.driver)} />
+          </div>
 
             <div className="mt-6 flex flex-col gap-3 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] pt-5 text-[14px]">
             <div className="flex justify-between gap-4">
               <span className="text-[var(--color-fg-muted)]">Price</span>
               <span className="max-w-[60%] text-right text-[13px] font-medium text-[var(--color-fg)]">
-                Agree in chat with the driver
+                {suggestedFareForRequest(req) !== null ? (
+                  <>
+                    <b>{formatPkr(suggestedFareForRequest(req)!)}</b> suggested ·
+                    agree in chat
+                  </>
+                ) : (
+                  "Agree in chat with the driver"
+                )}
               </span>
             </div>
             <div className="flex justify-between gap-4">
@@ -303,15 +330,30 @@ function RequestDetail({ id }: { id: string }) {
 
           <p className="mt-6 text-[13px] leading-relaxed text-[var(--color-fg-muted)]">
             {req.status === "pending"
-              ? "Waiting for them to accept. Phone unlocks after they confirm your seat."
+              ? "Waiting for them to accept. You can message now to coordinate."
               : req.status === "accepted"
                 ? "Seat confirmed. Call or chat to coordinate pickup."
                 : "This request is closed. You can find another pickup anytime."}
           </p>
 
+          {req.paymentMethod ? (
+            <p className="mt-3 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-3 py-2 text-[13px] text-[var(--color-fg)]">
+              Pay via{" "}
+              <span className="font-semibold capitalize">
+                {req.paymentMethod === "easypaisa"
+                  ? "EasyPaisa"
+                  : req.paymentMethod === "jazzcash"
+                    ? "JazzCash"
+                    : "Cash"}
+              </span>
+              {req.paymentAccount ? ` · ${req.paymentAccount}` : ""}
+            </p>
+          ) : null}
+
           <ChatPanel
             rideRequestId={req.id}
-            enabled={req.status === "accepted"}
+            enabled={req.status === "accepted" || req.status === "pending"}
+            suggestedPricePkr={suggestedFareForRequest(req)}
           />
 
           <div className="mt-6 flex flex-col gap-3">
@@ -352,17 +394,80 @@ function RequestDetail({ id }: { id: string }) {
                 {busy ? "Cancelling…" : "Cancel request"}
               </Button>
             ) : null}
-            {req.driver.accountId ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="lg"
-                className="w-full"
-                disabled={busy}
-                onClick={() => void onReport()}
-              >
-                Report this member
-              </Button>
+            {req.driver.accountId && !reportMsg ? (
+              !reportOpen ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="lg"
+                  className="w-full"
+                  disabled={busy}
+                  onClick={() => setReportOpen(true)}
+                >
+                  Report / give feedback
+                </Button>
+              ) : (
+                <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4">
+                  <p className="text-[13px] font-semibold text-[var(--color-fg)]">
+                    What went wrong?
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-[var(--color-fg-muted)]">
+                    Pick anything that applies. This stays private and helps keep
+                    CommuCircle safe.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {FEEDBACK_CATEGORIES.map((cat) => {
+                      const active = reportCats.has(cat.id);
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() =>
+                            setReportCats((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(cat.id)) next.delete(cat.id);
+                              else next.add(cat.id);
+                              return next;
+                            })
+                          }
+                          className={[
+                            "rounded-full px-3 py-1.5 text-[12px] font-medium transition",
+                            active
+                              ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
+                              : "bg-[color-mix(in_srgb,var(--color-bg)_88%,transparent)] text-[var(--color-fg)] ring-1 ring-[color-mix(in_srgb,var(--color-fg)_10%,transparent)]",
+                          ].join(" ")}
+                        >
+                          {cat.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="lg"
+                      className="flex-1"
+                      disabled={busy}
+                      onClick={() => {
+                        setReportOpen(false);
+                        setReportCats(new Set());
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="flex-1"
+                      disabled={busy || reportCats.size === 0}
+                      onClick={() => void onReport()}
+                    >
+                      {busy ? "Sending…" : "Submit"}
+                    </Button>
+                  </div>
+                </div>
+              )
             ) : null}
             {reportMsg ? (
               <p className="text-center text-[12px] text-[var(--color-brand)]">

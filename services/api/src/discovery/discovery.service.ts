@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import {
   DailyRouteStatus,
+  PaymentMethod,
   ReviewStatus,
   RideRequestStatus,
   RouteStopKind,
@@ -15,14 +16,33 @@ import {
   type RideRequest,
   type RouteStop,
 } from "@prisma/client";
-import { PrismaService } from "../prisma/prisma.service";
 import { CommunityAreasService } from "../community/community-areas.service";
-import { backfillDriverRoutes } from "../daily-routes/ensure-default-route";
+import { BlocksService } from "../blocks/blocks.service";
+import { PrismaService } from "../prisma/prisma.service";
+import { ensureRiderProfile } from "../common/ensure-rider";
+import {
+  RealtimeEvents,
+  RealtimePublisher,
+} from "../realtime/realtime.publisher";
+import { NotificationService } from "../notifications/notification.service";
+import { NotificationEventType } from "../notifications/notification.types";
+import { requireDriverProfile } from "../common/route-ownership";
+import {
+  partnerEmptyHint,
+  partnerVisible,
+  type PartnerMode,
+} from "../tracking/partner-visibility";
 import {
   CreateRideRequestDto,
   DiscoverySearchDto,
 } from "./discovery.dto";
+import { pinOnCorridor, zonesTouch } from "./hex-cell";
 import { scoreRouteForRider } from "./matching-engine";
+import { decodePolyline } from "../routing/polyline";
+import {
+  assertCanCreateRideRequest,
+  toPublicRideRequestStatus,
+} from "./ride-request-policy";
 
 type DriverDataShape = {
   vehicleType?: string;
@@ -30,8 +50,77 @@ type DriverDataShape = {
   model?: string;
   color?: string;
   seatsAvailable?: number;
-  vehicles?: Array<{ photos?: string[] }>;
+  registrationNumber?: string | null;
+  vehicles?: Array<{
+    photos?: string[];
+    vehicleType?: string;
+    brand?: string;
+    model?: string;
+    color?: string;
+    registrationNumber?: string | null;
+    seatsAvailable?: number;
+  }>;
 };
+
+type Reputation = { ratingAvg: number | null; reviewCount: number };
+
+type ZonePoint = { lat: number; lng: number };
+
+/** Points about every 900 m from start to end, so the middle of the trip has a hex too. */
+function corridorSamples(start: ZonePoint, end: ZonePoint): ZonePoint[] {
+  const meanLat = ((start.lat + end.lat) / 2) * (Math.PI / 180);
+  const north = (end.lat - start.lat) * 110_540;
+  const east = (end.lng - start.lng) * 111_320 * (Math.cos(meanLat) || 1);
+  const meters = Math.hypot(north, east);
+  const steps = Math.max(1, Math.ceil(meters / 900));
+  const points: ZonePoint[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    points.push({
+      lat: start.lat + (end.lat - start.lat) * t,
+      lng: start.lng + (end.lng - start.lng) * t,
+    });
+  }
+  return points;
+}
+
+function pointsOnRoute(route: {
+  homeLat: number;
+  homeLng: number;
+  destLat: number;
+  destLng: number;
+  encodedPolyline: string | null;
+  stops: ReadonlyArray<{ lat: number; lng: number }>;
+}): ZonePoint[] {
+  const points: ZonePoint[] = [
+    { lat: route.homeLat, lng: route.homeLng },
+    ...route.stops.map((stop) => ({ lat: stop.lat, lng: stop.lng })),
+    { lat: route.destLat, lng: route.destLng },
+  ];
+  if (route.encodedPolyline) {
+    try {
+      const line = decodePolyline(route.encodedPolyline);
+      for (let i = 0; i < line.length; i += 6) {
+        const point = line[i];
+        if (point) points.push(point);
+      }
+    } catch {
+      /* Anchors and stops already cover the corridor. */
+    }
+  }
+  return points;
+}
+
+/** True when the car's route enters a hex on the rider's corridor, or a hex that touches it. */
+function sharesRouteHex(
+  riderHome: ZonePoint,
+  riderDest: ZonePoint,
+  routePoints: readonly ZonePoint[],
+) {
+  return corridorSamples(riderHome, riderDest).some((point) =>
+    zonesTouch(point, routePoints),
+  );
+}
 
 type RiderDataShape = {
   maxWalkMinutes?: number;
@@ -46,43 +135,13 @@ export class DiscoveryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly communityAreas: CommunityAreasService,
+    private readonly blocks: BlocksService,
+    private readonly realtime: RealtimePublisher,
+    private readonly notifications: NotificationService,
   ) {}
 
   async requireRider(accountId: string) {
-    const account = await this.prisma.account.findUniqueOrThrow({
-      where: { id: accountId },
-      include: { profile: true },
-    });
-    let profile = account.profile;
-    if (!profile || profile.hasVehicle !== false) {
-      throw new ForbiddenException({
-        code: "NOT_A_RIDER",
-        message: "Seat search is for members looking for a seat.",
-      });
-    }
-    if (!profile.riderSetupCompletedAt) {
-      if (!profile.setupCompletedAt && !profile.homeArea) {
-        throw new ForbiddenException({
-          code: "RIDER_SETUP_INCOMPLETE",
-          message: "Finish setup before discovering rides.",
-        });
-      }
-      profile = await this.prisma.profile.update({
-        where: { accountId },
-        data: {
-          riderSetupCompletedAt: new Date(),
-          riderData: (profile.riderData ?? {
-            commuteRoute: {
-              from: profile.homeArea ?? "",
-              to: profile.workArea ?? "",
-            },
-            pickupArea: profile.homeArea,
-            dropoffArea: profile.workArea,
-          }) as object,
-        },
-      });
-    }
-    return { account, profile };
+    return ensureRiderProfile(this.prisma, accountId);
   }
 
   hints(profile: Profile) {
@@ -134,9 +193,9 @@ export class DiscoveryService {
     const { profile } = await this.requireRider(accountId);
     const radius =
       body.radiusMeters ?? this.hints(profile).defaultRadiusMeters;
+    const partnerMode: PartnerMode = body.partnerMode ?? "all";
 
-    // Drivers who finished setup but never saved a mapped drive → publish from corridor text.
-    await backfillDriverRoutes(this.prisma);
+    const blockedIds = await this.blocks.blockedPeerIds(accountId);
 
     const routes = await this.prisma.dailyRoute.findMany({
       where: {
@@ -163,6 +222,7 @@ export class DiscoveryService {
     );
 
     const matches = routes
+      .filter((route) => !blockedIds.has(route.accountId))
       .flatMap((route) => {
         const scored = scoreRouteForRider({
           route,
@@ -239,15 +299,23 @@ export class DiscoveryService {
           };
         });
       })
+      .filter((match) => {
+        const route = routes.find((item) => item.id === match.dailyRouteId);
+        if (!route) return false;
+        if (!sharesRouteHex(body.home, body.destination, pointsOnRoute(route))) {
+          return false;
+        }
+        return partnerVisible(partnerMode, match.driver.vehicleType);
+      })
       .sort((a, b) => b.score - a.score)
       .slice(0, 12);
 
     let emptyHint: string | null = null;
     if (matches.length === 0) {
       emptyHint =
-        routes.length === 0
+        routes.length === 0 && partnerMode !== "walk"
           ? "No admin-approved drivers with published drives yet. Once someone finishes setup and is approved, their corridor shows here."
-          : "No seats on this corridor yet. Try a wider radius, or pick the same areas the other person saved.";
+          : partnerEmptyHint(partnerMode);
     }
 
     return {
@@ -260,25 +328,114 @@ export class DiscoveryService {
     };
   }
 
+  /**
+   * People whose saved route enters this start or end radius.
+   * A rider sees cars. A captain sees riders going through the same area.
+   */
+  async areaPeers(accountId: string, body: DiscoverySearchDto) {
+    const { profile } = await this.requireRider(accountId);
+    const captain = profile.hasVehicle === true;
+    const blockedIds = await this.blocks.blockedPeerIds(accountId);
+    const routes = await this.prisma.dailyRoute.findMany({
+      where: {
+        status: DailyRouteStatus.active,
+        accountId: { not: accountId },
+        ...(captain ? {} : { seatsAvailable: { gt: 0 } }),
+        account: {
+          profile: captain
+            ? { hasVehicle: false }
+            : { hasVehicle: true, reviewStatus: ReviewStatus.approved },
+        },
+      },
+      include: {
+        stops: { orderBy: { sequence: "asc" } },
+        account: { include: { profile: true } },
+      },
+      take: 80,
+    });
+
+    const corridor = corridorSamples(body.home, body.destination);
+    const items: Array<{
+      id: string;
+      kind: "vehicle" | "rider";
+      name: string;
+      detail: string;
+      lat: number;
+      lng: number;
+    }> = [];
+
+    for (const route of routes) {
+      if (blockedIds.has(route.accountId)) continue;
+      const points = pointsOnRoute(route);
+      if (!sharesRouteHex(body.home, body.destination, points)) continue;
+      const pin = pinOnCorridor(corridor, points);
+      if (!pin) continue;
+      const person = route.account.profile;
+      const driverData = (person?.driverData ?? {}) as DriverDataShape;
+      const vehicle = [driverData.vehicleType, driverData.brand, driverData.model]
+        .filter(Boolean)
+        .join(" ");
+      const fullName = person?.displayName?.trim() || (captain ? "Rider" : "Car");
+      items.push({
+        id: route.id,
+        kind: captain ? "rider" : "vehicle",
+        name: fullName.split(/\s+/)[0] ?? fullName,
+        detail: captain ? "Going through this area" : vehicle || "Car on this route",
+        lat: pin.lat,
+        lng: pin.lng,
+      });
+      if (items.length >= 10) break;
+    }
+
+    return { kind: captain ? "riders" : "vehicles", items };
+  }
+
+  private async reputationFor(accountIds: string[]) {
+    const unique = [...new Set(accountIds.filter(Boolean))];
+    const map = new Map<string, Reputation>();
+    if (!unique.length) return map;
+    const grouped = await this.prisma.commuteReview.groupBy({
+      by: ["subjectAccountId"],
+      where: { subjectAccountId: { in: unique } },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+    for (const id of unique) map.set(id, { ratingAvg: null, reviewCount: 0 });
+    for (const row of grouped) {
+      map.set(row.subjectAccountId, {
+        ratingAvg:
+          row._avg.rating != null
+            ? Math.round(row._avg.rating * 10) / 10
+            : null,
+        reviewCount: row._count._all,
+      });
+    }
+    return map;
+  }
+
   serializeRequest(
     req: RideRequest & {
       route: DailyRoute & { stops: RouteStop[] };
       stop: RouteStop | null;
       driver: Account & { profile: Profile | null };
     },
+    reputation?: Reputation,
   ) {
     const driverData = (req.driver.profile?.driverData ??
       {}) as DriverDataShape;
+    const primaryVehicle = driverData.vehicles?.[0] ?? {};
     const pickup = {
       lat: req.stop?.lat ?? req.route.homeLat,
       lng: req.stop?.lng ?? req.route.homeLng,
     };
     return {
       id: req.id,
-      status: req.status,
+      status: toPublicRideRequestStatus(req.status),
       walkMeters: req.walkMeters,
       walkMinutes: req.walkMinutes,
       note: req.note,
+      paymentMethod: req.paymentMethod,
+      paymentAccount: req.paymentAccount,
       createdAt: req.createdAt.toISOString(),
       updatedAt: req.updatedAt.toISOString(),
       home: {
@@ -315,9 +472,27 @@ export class DiscoveryService {
         vehicle: [driverData.color, driverData.brand, driverData.model]
           .filter(Boolean)
           .join(" "),
+        vehicleType:
+          primaryVehicle.vehicleType ?? driverData.vehicleType ?? null,
+        vehicleColor: driverData.color ?? primaryVehicle.color ?? null,
+        vehiclePlate:
+          driverData.registrationNumber ??
+          primaryVehicle.registrationNumber ??
+          null,
+        vehicleSeats:
+          driverData.seatsAvailable ??
+          primaryVehicle.seatsAvailable ??
+          req.route.seatsAvailable ??
+          null,
         persona: req.driver.profile?.persona ?? null,
-        photos: Array.isArray(driverData.vehicles?.[0]?.photos)
-          ? (driverData.vehicles?.[0]?.photos ?? [])
+        homeArea: req.driver.profile?.homeArea ?? null,
+        workArea: req.driver.profile?.workArea ?? null,
+        nicOnFile: Boolean(req.driver.profile?.nic),
+        memberSince: req.driver.createdAt?.toISOString() ?? null,
+        ratingAvg: reputation?.ratingAvg ?? null,
+        reviewCount: reputation?.reviewCount ?? 0,
+        photos: Array.isArray(primaryVehicle.photos)
+          ? (primaryVehicle.photos ?? [])
           : [],
         phoneVerified: Boolean(req.driver.phoneVerifiedAt),
         /** After accept: unlock phone when on file (verified preferred). */
@@ -346,6 +521,14 @@ export class DiscoveryService {
         message: "That daily route is no longer available.",
       });
     }
+    await this.blocks.assertNotBlocked(accountId, route.accountId);
+    if (!sharesRouteHex(body.home, body.destination, pointsOnRoute(route))) {
+      throw new BadRequestException({
+        code: "OUTSIDE_ZONE",
+        message:
+          "This car is outside your area. You can only join a ride that passes the same hex as your route.",
+      });
+    }
 
     let stop: RouteStop | null = null;
     if (body.stopId) {
@@ -358,20 +541,10 @@ export class DiscoveryService {
       }
     }
 
-    const existing = await this.prisma.rideRequest.findFirst({
-      where: {
-        riderAccountId: accountId,
-        dailyRouteId: route.id,
-        stopId: body.stopId ?? null,
-        status: RideRequestStatus.pending,
-      },
+    await assertCanCreateRideRequest(this.prisma, {
+      riderAccountId: accountId,
+      dailyRouteId: route.id,
     });
-    if (existing) {
-      throw new BadRequestException({
-        code: "REQUEST_EXISTS",
-        message: "You already have a pending request for this stop.",
-      });
-    }
 
     const created = await this.prisma.rideRequest.create({
       data: {
@@ -388,6 +561,11 @@ export class DiscoveryService {
         walkMeters: body.walkMeters,
         walkMinutes: body.walkMinutes,
         note: body.note?.trim() || null,
+        paymentMethod: (body.paymentMethod as PaymentMethod | undefined) ?? PaymentMethod.cash,
+        paymentAccount:
+          body.paymentMethod && body.paymentMethod !== "cash"
+            ? body.paymentAccount?.trim() || null
+            : null,
         status: RideRequestStatus.pending,
       },
       include: {
@@ -403,17 +581,34 @@ export class DiscoveryService {
     const stopLabel =
       stop?.address?.split(",")[0] ?? route.homeAddress.split(",")[0];
 
-    await this.prisma.appNotification.create({
-      data: {
-        accountId: route.accountId,
-        title: "New seat request",
-        body: `${riderName} wants a seat near ${stopLabel}. Open Requests to accept.`,
-        kind: "seat_request",
-        href: "/dashboard?tab=requests",
-      },
+    await this.notifications.publish({
+      accountId: route.accountId,
+      type: NotificationEventType.BOOKING_REQUESTED,
+      idempotencyKey: `BOOKING_REQUESTED:${created.id}`,
+      referenceType: "booking",
+      referenceId: created.id,
+      vars: { actorName: riderName, place: stopLabel },
     });
 
-    return this.serializeRequest(created);
+    const payload = {
+      requestId: created.id,
+      dailyRouteId: created.dailyRouteId,
+      riderAccountId: created.riderAccountId,
+      driverAccountId: created.driverAccountId,
+    };
+    this.realtime.emitToUsers(
+      [created.driverAccountId, created.riderAccountId],
+      RealtimeEvents.bookingRequested,
+      payload,
+    );
+    this.realtime.emitToRoom(
+      `booking:${created.id}`,
+      RealtimeEvents.bookingRequested,
+      payload,
+    );
+
+    const rep = await this.reputationFor([created.driverAccountId]);
+    return this.serializeRequest(created, rep.get(created.driverAccountId));
   }
 
   async listRequests(accountId: string) {
@@ -428,7 +623,12 @@ export class DiscoveryService {
       orderBy: { createdAt: "desc" },
       take: 40,
     });
-    return { items: items.map((r) => this.serializeRequest(r)) };
+    const rep = await this.reputationFor(items.map((r) => r.driverAccountId));
+    return {
+      items: items.map((r) =>
+        this.serializeRequest(r, rep.get(r.driverAccountId)),
+      ),
+    };
   }
 
   async getRequest(accountId: string, id: string) {
@@ -447,7 +647,8 @@ export class DiscoveryService {
         message: "Request not found.",
       });
     }
-    return this.serializeRequest(req);
+    const rep = await this.reputationFor([req.driverAccountId]);
+    return this.serializeRequest(req, rep.get(req.driverAccountId));
   }
 
   async cancelRequest(accountId: string, id: string) {
@@ -474,8 +675,31 @@ export class DiscoveryService {
         route: { include: { stops: true } },
         stop: true,
         driver: { include: { profile: true } },
+        rider: { include: { profile: true } },
       },
     });
-    return this.serializeRequest(updated);
+    const payload = {
+      requestId: updated.id,
+      dailyRouteId: updated.dailyRouteId,
+      riderAccountId: updated.riderAccountId,
+      driverAccountId: updated.driverAccountId,
+    };
+    this.realtime.emitToUsers(
+      [updated.driverAccountId, updated.riderAccountId],
+      RealtimeEvents.bookingCancelled,
+      payload,
+    );
+    const riderName =
+      updated.rider.profile?.displayName?.split(" ")[0] || "The rider";
+    await this.notifications.publish({
+      accountId: updated.driverAccountId,
+      type: NotificationEventType.BOOKING_CANCELLED,
+      idempotencyKey: `BOOKING_CANCELLED:${updated.id}`,
+      referenceType: "booking",
+      referenceId: updated.id,
+      vars: { actorName: riderName },
+    });
+    const rep = await this.reputationFor([updated.driverAccountId]);
+    return this.serializeRequest(updated, rep.get(updated.driverAccountId));
   }
 }

@@ -1,16 +1,24 @@
 import {
   IsBoolean,
   IsIn,
+  IsNumber,
   IsObject,
   IsOptional,
   IsString,
   MaxLength,
   MinLength,
 } from "class-validator";
+import { Type } from "class-transformer";
 
 export class PhoneRequestDto {
   @IsString()
   phoneE164!: string;
+}
+
+export class FirebasePhoneTokenDto {
+  @IsString()
+  @MinLength(20)
+  idToken!: string;
 }
 
 export class OnboardingPatchDto {
@@ -56,6 +64,10 @@ export class OnboardingPatchDto {
   commutePrefs?: Record<string, unknown> | null;
 
   @IsOptional()
+  @IsObject()
+  paymentPrefs?: Record<string, unknown> | null;
+
+  @IsOptional()
   @IsString()
   @MaxLength(120)
   homeArea?: string;
@@ -64,6 +76,32 @@ export class OnboardingPatchDto {
   @IsString()
   @MaxLength(120)
   workArea?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  homeLat?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  homeLng?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  workLat?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  workLng?: number | null;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(5)
+  @MaxLength(20)
+  nic?: string;
 
   @IsOptional()
   @IsBoolean()

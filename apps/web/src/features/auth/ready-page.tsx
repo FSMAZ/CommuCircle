@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthGate } from "@/features/auth/auth-gate";
 import { getMe, logoutAccount } from "@/features/auth/api";
+import { pathAfterAuth } from "@/features/auth/session";
 import { routes } from "@/constants/routes";
 
 function ReadyContent() {
@@ -18,23 +19,7 @@ function ReadyContent() {
   useEffect(() => {
     void getMe()
       .then((me) => {
-        if (me.hasVehicle === false) {
-          router.replace(
-            me.detailsSetupCompleted
-              ? routes.riderDashboard
-              : routes.detailsSetup,
-          );
-          return;
-        }
-        if (me.hasVehicle === true) {
-          router.replace(
-            me.detailsSetupCompleted
-              ? routes.driverDashboard
-              : routes.detailsSetup,
-          );
-          return;
-        }
-        setReady(true);
+        router.replace(pathAfterAuth(me));
       })
       .catch(() => setReady(true));
   }, [router]);
@@ -83,7 +68,7 @@ function ReadyContent() {
 
 export function ReadyPage() {
   return (
-    <AuthGate expectStep="ready">
+    <AuthGate expectStep="pre_launch_ready">
       <ReadyContent />
     </AuthGate>
   );

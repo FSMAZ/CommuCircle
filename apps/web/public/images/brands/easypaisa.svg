@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Easypaisa">
+  <circle cx="24" cy="24" r="24" fill="#6CC24A"/>
+  <path fill="#fff" d="M14 28.5c0-5.2 4.3-9.5 9.5-9.5h1v3h-1a6.5 6.5 0 1 0 0 13h1v3h-1c-5.2 0-9.5-4.3-9.5-9.5zm11-6.5h3v13h-3V22zm8 0h3l-4.5 6.5L36 35h-3l-3.5-5-3.5 5h-3l5.5-7.5L23 22h3l3 4.2L32 22z"/>
+</svg>

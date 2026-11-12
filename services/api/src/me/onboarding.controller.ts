@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Get,
   HttpCode,
@@ -9,18 +10,37 @@ import {
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { AuthService } from "../auth/auth.service";
+import { ReferralsService } from "../referrals/referrals.service";
 import { OtpConfirmDto } from "../auth/auth.dto";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import {
+  maybeMarkIdentityComplete,
+  maybeMarkNicSubmitted,
+} from "../common/profile";
+import {
+  applyNicPatch,
+  applyOptionalTrimmedString,
+  mergeProfileJsonFields,
+  shouldApplyHasVehiclePatch,
+} from "../common/profile-patch";
+import { applyCommuteLocationPatch } from "../common/location-patch";
 import { PrismaService } from "../prisma/prisma.service";
-import { OnboardingPatchDto, PhoneRequestDto } from "./onboarding.dto";
+import {
+  FirebasePhoneTokenDto,
+  OnboardingPatchDto,
+  PhoneRequestDto,
+} from "./onboarding.dto";
 import { OnboardingState } from "@prisma/client";
 import { normalizePhoneE164 } from "../common/phone.util";
+import { sanitizeDisplayName } from "../common/text-sanitize";
+import { getLaunchStateForAccount } from "../common/launch-context";
 
 @Controller("v1/me")
 export class OnboardingMeController {
   constructor(
     private readonly auth: AuthService,
     private readonly prisma: PrismaService,
+    private readonly referrals: ReferralsService,
   ) {}
 
   @Get("onboarding")
@@ -42,8 +62,14 @@ export class OnboardingMeController {
       driverData: p.driverData,
       riderData: p.riderData,
       commutePrefs: p.commutePrefs,
+      paymentPrefs: p.paymentPrefs,
       homeArea: p.homeArea,
       workArea: p.workArea,
+      homeLat: p.homeLat,
+      homeLng: p.homeLng,
+      workLat: p.workLat,
+      workLng: p.workLng,
+      nic: p.nic,
       notificationsEnabled: p.notificationsEnabled,
     };
   }
@@ -53,32 +79,57 @@ export class OnboardingMeController {
     @CurrentUser() user: AuthUser,
     @Body() body: OnboardingPatchDto,
   ) {
+    const profile = await this.prisma.profile.findUniqueOrThrow({
+      where: { accountId: user.accountId },
+    });
+
     const data: Prisma.ProfileUpdateInput = {};
     if (body.step !== undefined) data.setupStep = body.step;
     if (body.avatarUrl !== undefined) data.avatarUrl = body.avatarUrl;
-    if (body.fullName !== undefined) data.displayName = body.fullName.trim();
+    if (body.fullName !== undefined) data.displayName = sanitizeDisplayName(body.fullName);
     if (body.persona !== undefined) data.persona = body.persona;
-    if (body.hasVehicle !== undefined) data.hasVehicle = body.hasVehicle;
-    if (body.driverData !== undefined) {
-      data.driverData =
-        body.driverData === null
-          ? Prisma.DbNull
-          : (body.driverData as Prisma.InputJsonValue);
+    if (body.hasVehicle !== undefined) {
+      // Never downgrade an existing Captain to Circler via onboarding PATCH.
+      if (shouldApplyHasVehiclePatch(profile.hasVehicle, body.hasVehicle)) {
+        data.hasVehicle = body.hasVehicle;
+      }
     }
-    if (body.riderData !== undefined) {
-      data.riderData =
-        body.riderData === null
-          ? Prisma.DbNull
-          : (body.riderData as Prisma.InputJsonValue);
+
+    Object.assign(
+      data,
+      mergeProfileJsonFields(profile, {
+        driverData: body.driverData,
+        riderData: body.riderData,
+        commutePrefs: body.commutePrefs,
+      }),
+    );
+    if (body.paymentPrefs !== undefined) {
+      Object.assign(
+        data,
+        mergeProfileJsonFields(profile, { paymentPrefs: body.paymentPrefs }),
+      );
     }
-    if (body.commutePrefs !== undefined) {
-      data.commutePrefs =
-        body.commutePrefs === null
-          ? Prisma.DbNull
-          : (body.commutePrefs as Prisma.InputJsonValue);
+    const homeArea = applyOptionalTrimmedString(body.homeArea);
+    const workArea = applyOptionalTrimmedString(body.workArea);
+    Object.assign(
+      data,
+      applyCommuteLocationPatch({
+        homeArea: homeArea ?? undefined,
+        workArea: workArea ?? undefined,
+        homeLat: body.homeLat,
+        homeLng: body.homeLng,
+        workLat: body.workLat,
+        workLng: body.workLng,
+      }),
+    );
+    if (body.nic !== undefined) {
+      const nic = applyNicPatch(body.nic);
+      if (nic) {
+        data.nic = nic;
+        const nicSubmitted = maybeMarkNicSubmitted(profile, nic);
+        if (nicSubmitted) data.nicSubmittedAt = nicSubmitted;
+      }
     }
-    if (body.homeArea !== undefined) data.homeArea = body.homeArea.trim();
-    if (body.workArea !== undefined) data.workArea = body.workArea.trim();
     if (body.notificationsEnabled !== undefined) {
       data.notificationsEnabled = body.notificationsEnabled;
     }
@@ -91,13 +142,47 @@ export class OnboardingMeController {
     if (body.phoneE164 !== undefined) {
       const raw = body.phoneE164.trim();
       const normalized = raw ? normalizePhoneE164(raw) : null;
+      const current = await this.prisma.account.findUniqueOrThrow({
+        where: { id: user.accountId },
+        select: { phoneE164: true, phoneVerifiedAt: true },
+      });
+
+      if (normalized && normalized !== current.phoneE164) {
+        const taken = await this.prisma.account.findFirst({
+          where: { phoneE164: normalized, NOT: { id: user.accountId } },
+          select: { id: true },
+        });
+        if (taken) {
+          throw new ConflictException({
+            code: "PHONE_IN_USE",
+            message:
+              "That phone number is already linked to another CommuCircle account. Use a different number, or sign in to the account that already has this number.",
+          });
+        }
+      }
+
+      const phoneChanged = normalized !== current.phoneE164;
       await this.prisma.account.update({
         where: { id: user.accountId },
         data: {
           phoneE164: normalized,
-          // Collect now; verify in post-dashboard details setup.
-          ...(normalized ? { phoneVerifiedAt: null } : {}),
+          ...(phoneChanged ? { phoneVerifiedAt: null } : {}),
         },
+      });
+    }
+
+    const refreshed = await this.prisma.account.findUniqueOrThrow({
+      where: { id: user.accountId },
+      include: { profile: true },
+    });
+    const identityCompleteAt = maybeMarkIdentityComplete(
+      refreshed.profile!,
+      refreshed,
+    );
+    if (identityCompleteAt) {
+      await this.prisma.profile.update({
+        where: { accountId: user.accountId },
+        data: { identityCompletedAt: identityCompleteAt },
       });
     }
 
@@ -107,45 +192,47 @@ export class OnboardingMeController {
   @Post("onboarding/complete")
   @HttpCode(200)
   async complete(@CurrentUser() user: AuthUser) {
-    const draft = await this.getOnboarding(user);
-    if (!draft.fullName || draft.fullName.trim().length < 2) {
+    const account = await this.prisma.account.findUniqueOrThrow({
+      where: { id: user.accountId },
+      include: { profile: true },
+    });
+    const profile = account.profile!;
+
+    if (!profile.displayName || profile.displayName.trim().length < 2) {
       throw new BadRequestException({
         code: "SETUP_INCOMPLETE",
         message: "Add your name to finish.",
       });
     }
-    if (!draft.phoneE164) {
-      throw new BadRequestException({
-        code: "SETUP_INCOMPLETE",
-        message: "Add your phone number to finish.",
-      });
-    }
-    if (!draft.persona) {
-      throw new BadRequestException({
-        code: "SETUP_INCOMPLETE",
-        message: "Tell us who you are to finish.",
-      });
-    }
-    if (draft.hasVehicle === null || draft.hasVehicle === undefined) {
-      throw new BadRequestException({
-        code: "SETUP_INCOMPLETE",
-        message: "Tell us if you have a vehicle.",
+
+    let hasVehicle = resolveHasVehicleOnComplete(profile.hasVehicle);
+    if (profile.hasVehicle === null || profile.hasVehicle === undefined) {
+      await this.prisma.profile.update({
+        where: { accountId: user.accountId },
+        data: { hasVehicle: false },
       });
     }
 
-    const isRider = draft.hasVehicle === false;
+    const isRider = hasVehicle === false;
+    const now = new Date();
+    const preLaunch = getLaunchStateForAccount(account).preLaunch;
 
     await this.prisma.$transaction([
       this.prisma.profile.update({
         where: { accountId: user.accountId },
         data: {
-          setupCompletedAt: new Date(),
-          setupStep: "finish",
-          ...(isRider
-            ? {
-                riderSetupCompletedAt: new Date(),
-              }
-            : {}),
+          setupCompletedAt: now,
+          setupStep: "weekly_schedule",
+          persona: profile.persona ?? "other",
+          identityCompletedAt: profile.identityCompletedAt ?? now,
+          ...(preLaunch
+            ? {}
+            : {
+                detailsSetupCompletedAt: now,
+                ...(isRider
+                  ? { riderSetupCompletedAt: now }
+                  : { driverSetupCompletedAt: now }),
+              }),
         },
       }),
       this.prisma.account.update({
@@ -154,7 +241,17 @@ export class OnboardingMeController {
       }),
     ]);
 
+    await this.referrals.qualifyOnboardingComplete(user.accountId);
     return this.auth.buildMe(user.accountId);
+  }
+
+  @Post("phone/firebase")
+  @HttpCode(200)
+  linkFirebasePhone(
+    @CurrentUser() user: AuthUser,
+    @Body() body: FirebasePhoneTokenDto,
+  ) {
+    return this.auth.linkFirebasePhone(user.accountId, body.idToken);
   }
 
   @Post("phone/verification")
@@ -171,4 +268,36 @@ export class OnboardingMeController {
   confirmPhone(@CurrentUser() user: AuthUser, @Body() body: OtpConfirmDto) {
     return this.auth.confirmPhone(user.accountId, body.otp);
   }
+}
+
+/**
+ * Resolve hasVehicle for onboarding completion without downgrading Captains.
+ * Exported for unit tests.
+ */
+export function resolveHasVehicleOnComplete(
+  currentHasVehicle: boolean | null | undefined,
+): boolean {
+  if (currentHasVehicle === true) return true;
+  if (currentHasVehicle === false) return false;
+  return false;
+}
+
+export { shouldApplyHasVehiclePatch } from "../common/profile-patch";
+
+/**
+ * Build merged JSON field values for onboarding PATCH.
+ * Exported for unit tests.
+ */
+export function mergeOnboardingJsonFields(
+  profile: {
+    driverData: unknown;
+    riderData: unknown;
+    commutePrefs: unknown;
+  },
+  body: Pick<
+    OnboardingPatchDto,
+    "driverData" | "riderData" | "commutePrefs"
+  >,
+) {
+  return mergeProfileJsonFields(profile, body);
 }

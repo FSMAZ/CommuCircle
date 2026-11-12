@@ -33,7 +33,7 @@ export function AboutPage() {
         compact
         title="We built the circle we wished existed on the road."
         description="CommuCircle began with a simple ache: too many empty seats, too much solitude, and too little trust between people who already share a workplace or campus."
-        imageSrc="/images/landing/morning-street.jpg"
+        imageSrc="/images/landing/cc-morning-commute.jpg"
         imageAlt="Soft morning light on a quiet street"
         actions={
           <Button asChild size="lg">
@@ -74,6 +74,43 @@ export function AboutPage() {
       <Section className="bg-[var(--color-bg-muted)]">
         <RevealText>
           <SectionHeading
+            eyebrow="How it fits together"
+            title="Routes, stops, and your weekly rhythm."
+            description="CommuCircle is built around the commute you already live. Not a one-time trip, but a corridor you travel again and again."
+          />
+        </RevealText>
+        <ul className="grid gap-[var(--space-8)] md:grid-cols-3">
+          {[
+            {
+              title: "Your route",
+              body: "The path from home to work, campus, or anywhere in between. Captains publish it. Circlers search along it.",
+            },
+            {
+              title: "Stops along the way",
+              body: "Pick-up and drop-off points on that corridor. Circlers join near a stop that already sits on the Captain's path.",
+            },
+            {
+              title: "Weekly schedule",
+              body: "The days and departure times you travel. Matching stays close to real habits, not random one-offs.",
+            },
+          ].map((item, i) => (
+            <Reveal key={item.title} delay={i * 0.08}>
+              <li className="flex flex-col gap-[var(--space-3)] border-t border-[var(--color-brand)] pt-[var(--space-5)]">
+                <h3 className="font-[family-name:var(--font-display)] text-[length:var(--text-xl)] font-[number:var(--font-weight-semibold)] text-[var(--color-fg)]">
+                  {item.title}
+                </h3>
+                <p className="text-[length:var(--text-md)] leading-[var(--leading-md)] text-[var(--color-fg-secondary)]">
+                  {item.body}
+                </p>
+              </li>
+            </Reveal>
+          ))}
+        </ul>
+      </Section>
+
+      <Section className="bg-[var(--color-bg)]">
+        <RevealText>
+          <SectionHeading
             eyebrow="What we believe"
             title="Three promises we won’t negotiate."
           />
@@ -98,7 +135,7 @@ export function AboutPage() {
         <div className="grid items-center gap-[var(--space-10)] lg:grid-cols-2">
           <Reveal>
             <ImageReveal
-              src="/images/landing/trust-circle.jpg"
+              src="/images/landing/cc-trust-community.jpg"
               alt="People together in natural outdoor light"
             />
           </Reveal>

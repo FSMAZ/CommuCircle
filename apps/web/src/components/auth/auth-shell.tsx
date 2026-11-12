@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { AuthParticles } from "@/components/auth/auth-particles";
 import { APP_NAME } from "@/constants/app";
 import { routes } from "@/constants/routes";
@@ -31,8 +32,9 @@ export function AuthShell({
     <div className="relative flex min-h-svh flex-col overflow-x-hidden bg-[var(--color-bg)]">
       <AuthAtmosphere reduce={Boolean(reduce)} premium={premium} />
 
-      <header className="relative z-20 flex items-center justify-between gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8">
+      <header className="relative z-20 flex min-h-11 items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8">
         <motion.div
+          className="relative z-10 shrink-0"
           initial={reduce ? false : { opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.55, ease }}
@@ -44,22 +46,20 @@ export function AuthShell({
             <span className="flex size-9 items-center justify-center rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] transition-transform duration-300 group-hover:-translate-x-0.5">
               <ArrowLeft className="size-4" aria-hidden />
             </span>
-            Back to home
+            <span className="hidden sm:inline">Back to home</span>
           </Link>
         </motion.div>
 
         <motion.div
+          className="absolute left-1/2 top-[max(1.25rem,env(safe-area-inset-top))] -translate-x-1/2 sm:static sm:translate-x-0"
           initial={reduce ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.05, ease }}
         >
-          <Link
-            href={routes.home}
-            className="font-[family-name:var(--font-display)] text-[17px] font-semibold tracking-[-0.03em] text-[var(--color-fg)] transition-opacity hover:opacity-70"
-          >
-            {APP_NAME}
-          </Link>
+          <BrandLogo size={32} showName={false} />
         </motion.div>
+
+        <span className="size-9 shrink-0 sm:hidden" aria-hidden />
       </header>
 
       <main
@@ -131,7 +131,7 @@ function AuthAtmosphere({
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_55%_at_50%_-8%,color-mix(in_srgb,var(--color-brand)_14%,transparent),transparent_70%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_88%,color-mix(in_srgb,var(--color-brand)_8%,transparent),transparent_42%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_18%,color-mix(in_srgb,#C45C26_10%,transparent),transparent_38%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_18%,color-mix(in_srgb,var(--cc-color-2)_10%,transparent),transparent_38%)]" />
 
       {/* Soft paper grain */}
       <div
@@ -146,7 +146,7 @@ function AuthAtmosphere({
         <>
           {/* Static washes: avoid animated blur orbs (scroll jank) */}
           <div className="absolute -left-24 top-[18%] size-[20rem] rounded-full bg-[color-mix(in_srgb,var(--color-brand)_14%,transparent)] blur-3xl" />
-          <div className="absolute -right-20 bottom-[12%] size-[22rem] rounded-full bg-[color-mix(in_srgb,#C45C26_10%,transparent)] blur-3xl" />
+          <div className="absolute -right-20 bottom-[12%] size-[22rem] rounded-full bg-[color-mix(in_srgb,var(--cc-color-2)_10%,transparent)] blur-3xl" />
           {!reduce ? <AuthParticles enabled /> : null}
         </>
       ) : null}

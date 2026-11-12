@@ -23,10 +23,32 @@ export function fetchDiscoveryBootstrap() {
   }>("/v1/me/discovery");
 }
 
+export type PartnerMode = "all" | "car" | "bike" | "rickshaw" | "walk";
+
+export type AreaPeer = {
+  id: string;
+  kind: "vehicle" | "rider";
+  name: string;
+  detail: string;
+  lat: number;
+  lng: number;
+};
+
+export function areaPeers(body: {
+  home: DiscoveryPlace;
+  destination: DiscoveryPlace;
+}) {
+  return apiRequest<{ kind: "vehicles" | "riders"; items: AreaPeer[] }>(
+    "/v1/me/discovery/area",
+    { method: "POST", body },
+  );
+}
+
 export function searchDiscovery(body: {
   home: DiscoveryPlace;
   destination: DiscoveryPlace;
   radiusMeters?: number;
+  partnerMode?: PartnerMode;
 }) {
   return apiRequest<DiscoverySearchResponse>("/v1/me/discovery/search", {
     method: "POST",
@@ -42,6 +64,8 @@ export function createRideRequest(body: {
   walkMeters: number;
   walkMinutes: number;
   note?: string | null;
+  paymentMethod?: "cash" | "easypaisa" | "jazzcash";
+  paymentAccount?: string | null;
 }) {
   return apiRequest<RideRequest>("/v1/me/ride-requests", {
     method: "POST",

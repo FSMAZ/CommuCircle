@@ -13,7 +13,7 @@ export function ContactPage() {
         compact
         title="Tell us about your circle."
         description="Whether you lead a workplace, a campus, or you’re simply curious, write like you’re talking to a neighbor. We read every message."
-        imageSrc="/images/landing/hero-commute.jpg"
+        imageSrc="/images/landing/cc-dawn-journey.jpg"
         imageAlt="Dawn road inviting a conversation about commute"
       />
 
@@ -42,6 +42,13 @@ export function ContactPage() {
                   </span>
                   <br />
                   Usually within two business days
+                </li>
+                <li>
+                  <span className="font-[number:var(--font-weight-semibold)] text-[var(--color-fg)]">
+                    Getting started
+                  </span>
+                  <br />
+                  Sign up free, set your route and weekly schedule, and explore matches on your dashboard.
                 </li>
               </ul>
             </Reveal>

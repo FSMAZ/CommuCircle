@@ -16,11 +16,31 @@ import {
   type RideRequest,
   type RouteStop,
 } from "@prisma/client";
-import { ensureDefaultDailyRoute } from "../daily-routes/ensure-default-route";
 import { PrismaService } from "../prisma/prisma.service";
 import { ChatService } from "../chat/chat.service";
+import { RewardsService } from "../rewards/rewards.service";
+import { TripLiveService } from "../trips/trip-live.service";
+import {
+  assertFinishTrip,
+  assertPauseTrip,
+  assertResumeTrip,
+  evaluateStartTrip,
+} from "../trips/trip-lifecycle-policy";
+import { NotificationService } from "../notifications/notification.service";
+import { NotificationEventType } from "../notifications/notification.types";
+import {
+  RealtimeEvents,
+  RealtimePublisher,
+} from "../realtime/realtime.publisher";
+import {
+  assertPendingTransition,
+  toPublicRideRequestStatus,
+} from "../discovery/ride-request-policy";
 
-type RiderAccount = Pick<Account, "id" | "phoneE164" | "phoneVerifiedAt"> & {
+type RiderAccount = Pick<
+  Account,
+  "id" | "phoneE164" | "phoneVerifiedAt" | "createdAt"
+> & {
   profile: Profile | null;
 };
 
@@ -36,6 +56,10 @@ export class DriverDashboardService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly chat: ChatService,
+    private readonly realtime: RealtimePublisher,
+    private readonly rewards: RewardsService,
+    private readonly tripLive: TripLiveService,
+    private readonly notifications: NotificationService,
   ) {}
 
   private todayKey(date = new Date()) {
@@ -170,6 +194,15 @@ export class DriverDashboardService {
       startedAt: trip.startedAt.toISOString(),
       pausedAt: trip.pausedAt?.toISOString() ?? null,
       finishedAt: trip.finishedAt?.toISOString() ?? null,
+      live:
+        trip.liveLat != null && trip.liveLng != null
+          ? {
+              lat: trip.liveLat,
+              lng: trip.liveLng,
+              heading: trip.liveHeading,
+              recordedAt: trip.liveAt?.toISOString() ?? null,
+            }
+          : null,
     };
   }
 
@@ -224,7 +257,7 @@ export class DriverDashboardService {
     };
     return {
       id: req.id,
-      status: req.status,
+      status: toPublicRideRequestStatus(req.status),
       walkMeters: req.walkMeters,
       walkMinutes: req.walkMinutes,
       note: req.note,
@@ -237,6 +270,8 @@ export class DriverDashboardService {
         persona: req.rider.profile?.persona ?? null,
         homeArea: req.rider.profile?.homeArea ?? null,
         workArea: req.rider.profile?.workArea ?? null,
+        nicOnFile: Boolean(req.rider.profile?.nic),
+        memberSince: req.rider.createdAt?.toISOString() ?? null,
         phoneVerified: Boolean(req.rider.phoneVerifiedAt),
         /** Only present when request is accepted and phone is verified. */
         contactPhone: this.contactPhone(req.rider, req.status),
@@ -269,7 +304,8 @@ export class DriverDashboardService {
     const serviceDate = this.todayKey();
     const day = this.todayLabel();
 
-    await ensureDefaultDailyRoute(this.prisma, accountId, profile);
+    // Captains build their own routes — nothing is auto-created.
+    void profile;
 
     const routes = await this.prisma.dailyRoute.findMany({
       where: { accountId, status: DailyRouteStatus.active },
@@ -300,6 +336,7 @@ export class DriverDashboardService {
           id: true,
           phoneE164: true,
           phoneVerifiedAt: true,
+          createdAt: true,
           profile: true,
         },
       },
@@ -475,6 +512,21 @@ export class DriverDashboardService {
       });
     }
 
+    const finished = await this.prisma.commuteTrip.findFirst({
+      where: {
+        dailyRouteId: req.dailyRouteId,
+        status: CommuteTripStatus.finished,
+        finishedAt: { gte: req.createdAt },
+      },
+      select: { id: true },
+    });
+    if (!finished) {
+      throw new BadRequestException({
+        code: "REVIEW_NOT_ELIGIBLE",
+        message: "Reviews open after that trip is finished.",
+      });
+    }
+
     const existing = await this.prisma.commuteReview.findUnique({
       where: {
         authorAccountId_rideRequestId: {
@@ -503,14 +555,12 @@ export class DriverDashboardService {
       },
     });
 
-    await this.prisma.appNotification.create({
-      data: {
-        accountId: req.riderAccountId,
-        title: "New review",
-        body: `Someone who shared seats rated you ${input.rating}/5.`,
-        kind: "review",
-        href: "/join",
-      },
+    await this.notifications.publish({
+      accountId: req.riderAccountId,
+      type: NotificationEventType.ACCOUNT_UPDATED,
+      idempotencyKey: `ACCOUNT_UPDATED:review:${review.id}`,
+      referenceType: "review",
+      referenceId: review.id,
     });
 
     return {
@@ -549,12 +599,6 @@ export class DriverDashboardService {
         status: { in: [CommuteTripStatus.active, CommuteTripStatus.paused] },
       },
     });
-    if (existingOpen) {
-      throw new BadRequestException({
-        code: "TRIP_ALREADY_OPEN",
-        message: "You already have an open trip today. Finish it first.",
-      });
-    }
 
     const existingSame = await this.prisma.commuteTrip.findUnique({
       where: {
@@ -565,22 +609,60 @@ export class DriverDashboardService {
         },
       },
     });
-    if (existingSame?.status === CommuteTripStatus.finished) {
+
+    const decision = evaluateStartTrip({ existingOpen, existingSame });
+    if (decision.action === "reject") {
       throw new BadRequestException({
-        code: "TRIP_ALREADY_FINISHED",
-        message: "This route was already finished today.",
+        code: decision.code,
+        message: decision.message,
       });
     }
+    if (decision.action === "return_existing") {
+      return this.serializeTrip(decision.trip);
+    }
 
-    const trip = await this.prisma.commuteTrip.create({
-      data: {
-        accountId,
-        dailyRouteId,
-        serviceDate,
-        status: CommuteTripStatus.active,
-        startedAt: new Date(),
-      },
-    });
+    let trip: CommuteTrip;
+    try {
+      trip = await this.prisma.commuteTrip.create({
+        data: {
+          accountId,
+          dailyRouteId,
+          serviceDate,
+          status: CommuteTripStatus.active,
+          startedAt: new Date(),
+        },
+      });
+    } catch (err: unknown) {
+      const raced = await this.prisma.commuteTrip.findUnique({
+        where: {
+          accountId_dailyRouteId_serviceDate: {
+            accountId,
+            dailyRouteId,
+            serviceDate,
+          },
+        },
+      });
+      if (raced) {
+        return this.serializeTrip(raced);
+      }
+      throw err;
+    }
+
+    const payload = { tripId: trip.id, dailyRouteId, status: trip.status };
+    const audience = await this.tripLive.audience(accountId, dailyRouteId);
+    this.realtime.emitToUsers(audience, RealtimeEvents.tripStarted, payload);
+    this.realtime.emitToRoom(`trip:${trip.id}`, RealtimeEvents.tripStarted, payload);
+    for (const memberId of audience) {
+      if (memberId === accountId) continue;
+      await this.notifications.publish({
+        accountId: memberId,
+        type: NotificationEventType.TRIP_STARTED,
+        idempotencyKey: `TRIP_STARTED:${trip.id}:${memberId}`,
+        referenceType: "trip",
+        referenceId: trip.id,
+        skipPush: this.realtime.isUserInRoom(memberId, `trip:${trip.id}`),
+      });
+    }
 
     return this.serializeTrip(trip);
   }
@@ -596,16 +678,26 @@ export class DriverDashboardService {
         message: "Trip not found.",
       });
     }
-    if (trip.status !== CommuteTripStatus.active) {
-      throw new BadRequestException({
-        code: "TRIP_NOT_ACTIVE",
-        message: "Only an active trip can be paused.",
-      });
-    }
+    assertPauseTrip(trip);
     const updated = await this.prisma.commuteTrip.update({
       where: { id: tripId },
       data: { status: CommuteTripStatus.paused, pausedAt: new Date() },
     });
+    const payload = { tripId: updated.id, dailyRouteId: updated.dailyRouteId, status: updated.status };
+    const audience = await this.tripLive.audience(accountId, updated.dailyRouteId);
+    this.realtime.emitToUsers(audience, RealtimeEvents.tripUpdated, payload);
+    for (const memberId of audience) {
+      if (memberId === accountId) continue;
+      await this.notifications.publish({
+        accountId: memberId,
+        type: NotificationEventType.TRIP_UPDATED,
+        idempotencyKey: `TRIP_UPDATED:${updated.id}:${updated.status}:${memberId}`,
+        referenceType: "trip",
+        referenceId: updated.id,
+        vars: { detail: "The trip is paused." },
+        skipPush: this.realtime.isUserInRoom(memberId, `trip:${updated.id}`),
+      });
+    }
     return this.serializeTrip(updated);
   }
 
@@ -620,16 +712,26 @@ export class DriverDashboardService {
         message: "Trip not found.",
       });
     }
-    if (trip.status !== CommuteTripStatus.paused) {
-      throw new BadRequestException({
-        code: "TRIP_NOT_PAUSED",
-        message: "Only a paused trip can be resumed.",
-      });
-    }
+    assertResumeTrip(trip);
     const updated = await this.prisma.commuteTrip.update({
       where: { id: tripId },
       data: { status: CommuteTripStatus.active, pausedAt: null },
     });
+    const payload = { tripId: updated.id, dailyRouteId: updated.dailyRouteId, status: updated.status };
+    const audience = await this.tripLive.audience(accountId, updated.dailyRouteId);
+    this.realtime.emitToUsers(audience, RealtimeEvents.tripUpdated, payload);
+    for (const memberId of audience) {
+      if (memberId === accountId) continue;
+      await this.notifications.publish({
+        accountId: memberId,
+        type: NotificationEventType.TRIP_UPDATED,
+        idempotencyKey: `TRIP_UPDATED:${updated.id}:${updated.status}:${memberId}`,
+        referenceType: "trip",
+        referenceId: updated.id,
+        vars: { detail: "The trip is moving again." },
+        skipPush: this.realtime.isUserInRoom(memberId, `trip:${updated.id}`),
+      });
+    }
     return this.serializeTrip(updated);
   }
 
@@ -644,23 +746,33 @@ export class DriverDashboardService {
         message: "Trip not found.",
       });
     }
-    if (
-      trip.status !== CommuteTripStatus.active &&
-      trip.status !== CommuteTripStatus.paused
-    ) {
-      throw new BadRequestException({
-        code: "TRIP_NOT_OPENABLE",
-        message: "This trip is already finished.",
-      });
-    }
+    assertFinishTrip(trip);
     const updated = await this.prisma.commuteTrip.update({
       where: { id: tripId },
       data: {
         status: CommuteTripStatus.finished,
         finishedAt: new Date(),
         pausedAt: null,
+        liveLat: null,
+        liveLng: null,
+        liveHeading: null,
+        liveAt: null,
       },
     });
+    const audience = await this.tripLive.audience(accountId, updated.dailyRouteId);
+    await this.rewards.awardTripCompletion(updated.id, audience);
+    const payload = { tripId: updated.id, dailyRouteId: updated.dailyRouteId, status: updated.status };
+    this.realtime.emitToUsers(audience, RealtimeEvents.tripCompleted, payload);
+    this.realtime.emitToRoom(`trip:${updated.id}`, RealtimeEvents.tripCompleted, payload);
+    for (const memberId of audience) {
+      await this.notifications.publish({
+        accountId: memberId,
+        type: NotificationEventType.TRIP_COMPLETED,
+        idempotencyKey: `TRIP_COMPLETED:${updated.id}:${memberId}`,
+        referenceType: "trip",
+        referenceId: updated.id,
+      });
+    }
     return this.serializeTrip(updated);
   }
 
@@ -674,6 +786,7 @@ export class DriverDashboardService {
       id: true,
       phoneE164: true,
       phoneVerifiedAt: true,
+      createdAt: true,
       profile: true,
     } as const;
 
@@ -691,12 +804,12 @@ export class DriverDashboardService {
         message: "Request not found.",
       });
     }
-    if (req.status !== RideRequestStatus.pending) {
-      throw new BadRequestException({
-        code: "REQUEST_NOT_PENDING",
-        message: "Only pending requests can be updated.",
-      });
-    }
+    assertPendingTransition(
+      req.status,
+      action === "accept"
+        ? RideRequestStatus.accepted
+        : RideRequestStatus.declined,
+    );
 
     if (action === "accept") {
       const acceptedCount = await this.prisma.rideRequest.count({
@@ -733,18 +846,16 @@ export class DriverDashboardService {
       updated.route.homeAddress.split(",")[0];
     const hostName = driverProfile.displayName.split(" ")[0] || "Someone";
 
-    await this.prisma.appNotification.create({
-      data: {
-        accountId: updated.riderAccountId,
-        title:
-          action === "accept" ? "Seat confirmed" : "Seat request declined",
-        body:
-          action === "accept"
-            ? `${hostName} accepted. Meet near ${stopLabel}. Call or chat from your request.`
-            : `${hostName} declined this seat. Try another car nearby.`,
-        kind: action === "accept" ? "ride_accepted" : "ride_declined",
-        href: "/rides/requests",
-      },
+    await this.notifications.publish({
+      accountId: updated.riderAccountId,
+      type:
+        action === "accept"
+          ? NotificationEventType.BOOKING_ACCEPTED
+          : NotificationEventType.BOOKING_DECLINED,
+      idempotencyKey: `${action === "accept" ? "BOOKING_ACCEPTED" : "BOOKING_DECLINED"}:${updated.id}`,
+      referenceType: "booking",
+      referenceId: updated.id,
+      vars: { actorName: hostName, place: stopLabel },
     });
 
     if (action === "accept") {
@@ -752,6 +863,24 @@ export class DriverDashboardService {
         .getOrCreateForRequest(accountId, updated.id)
         .catch(() => null);
     }
+
+    const event =
+      action === "accept"
+        ? RealtimeEvents.bookingAccepted
+        : RealtimeEvents.bookingDeclined;
+    const payload = {
+      requestId: updated.id,
+      dailyRouteId: updated.dailyRouteId,
+      riderAccountId: updated.riderAccountId,
+      driverAccountId: updated.driverAccountId,
+      status: updated.status,
+    };
+    this.realtime.emitToUsers(
+      [updated.riderAccountId, updated.driverAccountId],
+      event,
+      payload,
+    );
+    this.realtime.emitToRoom(`booking:${updated.id}`, event, payload);
 
     return this.serializeRequest(updated);
   }

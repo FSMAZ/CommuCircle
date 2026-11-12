@@ -5,9 +5,11 @@ import { APP_GUARD } from "@nestjs/core";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { AuthGuard } from "../common/auth.guard";
+import { FirebaseModule } from "../firebase/firebase.module";
 
 @Module({
   imports: [
+    FirebaseModule,
     JwtModule.registerAsync({
       global: true,
       imports: [ConfigModule],

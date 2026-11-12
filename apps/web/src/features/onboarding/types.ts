@@ -1,3 +1,8 @@
+import {
+  buildStepSequence as buildSharedStepSequence,
+  normalizeOnboardingStep as normalizeSharedStep,
+} from "./onboarding-steps";
+
 export type Persona =
   | "employee"
   | "student"
@@ -6,20 +11,28 @@ export type Persona =
   | "other";
 
 export type OnboardingStepId =
-  | "welcome"
+  | "identity"
+  | "location"
+  | "preferences"
+  | "confirm"
+  | "contact"
+  | "you"
+  | "vehicle"
+  | "schedule"
+  | "route"
+  | "welcome" // legacy aliases map into the 3-step flow
   | "avatar"
   | "full_name"
   | "phone"
   | "persona"
-  | "vehicle"
   | "driver_profile"
   | "rider_profile"
   | "commute"
   | "schedules"
-  | "corridor" // legacy
-  | "corridor_routes" // legacy
-  | "home_area" // legacy
-  | "work_area" // legacy
+  | "corridor"
+  | "corridor_routes"
+  | "home_area"
+  | "work_area"
   | "notifications"
   | "finish";
 
@@ -41,6 +54,8 @@ export type FixedSchedule = {
   leaveBefore: string;
 };
 
+export type CaptainPricingMode = "fixed" | "flexible" | "custom";
+
 export type DriverVehicle = {
   id: string;
   vehicleType?: string;
@@ -51,6 +66,24 @@ export type DriverVehicle = {
   seatsAvailable?: number;
   year?: number | null;
   photos?: string[];
+  fuelType?: string;
+  kmPerLiter?: number | null;
+  perKmChargePkr?: number | null;
+  ac?: boolean;
+  vehicleIssues?: string | null;
+  pricingMode?: CaptainPricingMode;
+};
+
+export type CaptainProfileExtras = {
+  drivingLicenseNumber?: string | null;
+  drivingLicensePhotoUrl?: string | null;
+  experienceYears?: number | null;
+  linkedInUrl?: string | null;
+  instagramUrl?: string | null;
+  twitterUrl?: string | null;
+  bankAccountName?: string | null;
+  bankName?: string | null;
+  iban?: string | null;
 };
 
 export type DriverData = {
@@ -63,6 +96,7 @@ export type DriverData = {
   seats?: number;
   note?: string;
   nic?: string | null;
+  companyPreference?: "all_male" | "all_female" | "mix";
   /** Multiple vehicles (post-onboarding details setup). */
   vehicles?: DriverVehicle[];
   defaultRoute?: { from?: string; to?: string } | null;
@@ -99,12 +133,49 @@ export type CommutePrefs = {
   days?: string[];
   leaveAfter?: string;
   leaveBefore?: string;
+  weeklySchedule?: {
+    version: 1;
+    days: Array<{
+      day: string;
+      enabled: boolean;
+      departureTime: string;
+      returnTime: string | null;
+    }>;
+    completedAt?: string | null;
+  };
+  weeklyScheduleCompletedAt?: string | null;
+  /** Weeks of the month this weekly rhythm applies (1–4). */
+  monthWeeks?: number[];
+  gender?: "male" | "female" | "other" | "prefer_not";
+  companyAsDriver?: "all_male" | "all_female" | "mix";
+  companyAsRider?: "all_male" | "all_female" | "mix";
+  /** Office / company / university name */
+  employerName?: string;
+  /** Job title or role label */
+  designation?: string;
   cityId?: string;
   cityName?: string;
   routeStops?: string[];
   selectedCorridors?: SelectedCorridor[];
   /** Up to 3 fixed recurring schedules */
   fixedSchedules?: FixedSchedule[];
+  /** Saved scheduled + custom corridors (member dashboard). */
+  memberRoutes?: MemberSavedRoute[];
+};
+
+export type MemberSavedRoute = {
+  id: string;
+  kind: "fixed" | "custom";
+  name: string;
+  from: string;
+  to: string;
+  home: { address: string; lat: number; lng: number };
+  destination: { address: string; lat: number; lng: number };
+  stops: Array<{ address: string; lat: number; lng: number }>;
+  encodedPolyline?: string | null;
+  distanceMeters?: number | null;
+  durationSeconds?: number | null;
+  savedAt: string;
 };
 
 export type OnboardingDraft = {
@@ -119,42 +190,30 @@ export type OnboardingDraft = {
   driverData: DriverData | null;
   riderData: RiderData | null;
   commutePrefs: CommutePrefs | null;
+  paymentPrefs?: {
+    method?: "cash" | "easypaisa" | "jazzcash";
+    easypaisa?: string;
+    jazzcash?: string;
+  } | null;
   homeArea: string | null;
   workArea: string | null;
+  homeLat?: number | null;
+  homeLng?: number | null;
+  workLat?: number | null;
+  workLng?: number | null;
+  nic: string | null;
   notificationsEnabled: boolean | null;
 };
 
 export function normalizeOnboardingStep(
   step: string | null | undefined,
 ): OnboardingStepId {
-  // Legacy heavy steps → drop into the short flow.
-  if (
-    step === "home_area" ||
-    step === "work_area" ||
-    step === "corridor" ||
-    step === "corridor_routes" ||
-    step === "schedules" ||
-    step === "commute" ||
-    step === "notifications" ||
-    step === "avatar" ||
-    step === "driver_profile" ||
-    step === "rider_profile"
-  ) {
-    return "persona";
-  }
-  return (step as OnboardingStepId) || "welcome";
+  return normalizeSharedStep(step);
 }
 
-/** Short signup + schedule so matching can show day overlap. */
-export function buildStepSequence(_hasVehicle: boolean | null): OnboardingStepId[] {
-  return [
-    "welcome",
-    "full_name",
-    "phone",
-    "persona",
-    "vehicle",
-    "commute",
-    "schedules",
-    "finish",
-  ];
+export function buildStepSequence(
+  _hasVehicle: boolean | null,
+  preLaunch = false,
+): OnboardingStepId[] {
+  return buildSharedStepSequence(preLaunch);
 }

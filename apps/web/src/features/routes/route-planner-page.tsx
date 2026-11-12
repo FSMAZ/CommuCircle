@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@commucircle/ui";
-import { ArrowLeft, MapPinPlus } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,23 +15,7 @@ import {
 import { routes } from "@/constants/routes";
 import { AuthGate } from "@/features/auth/auth-gate";
 import { getMe } from "@/features/auth/api";
-import { getCity, type CityId } from "@/features/onboarding/pakistan-geo";
-import {
-  getGoogleMapsApiKey,
-  GoogleMapsProvider,
-} from "@/features/routes/map/google-maps-provider";
-import { AreaLocationPicker } from "@/features/routes/map/area-location-picker";
-import { CorridorStopsPicker } from "@/features/routes/map/corridor-stops-picker";
-import { RouteMap } from "@/features/routes/map/route-map";
-import { ScheduleEditor } from "@/features/routes/map/schedule-editor";
-import { SeatsControl } from "@/features/routes/map/seats-control";
-import { StopList } from "@/features/routes/map/stop-list";
-import {
-  createDailyRoute,
-  getDailyRoute,
-  listDailyRoutes,
-  updateDailyRoute,
-} from "@/features/routes/routes-api";
+import { reverseGeocodePlace } from "@/features/location/location-utils";
 import {
   cityIdNearPlace,
   mergeAutoStops,
@@ -41,14 +25,45 @@ import {
   type CorridorSuggestion,
 } from "@/features/routes/suggest-corridor-stops";
 import {
+  RouteBuilderPanel,
+  type MapPickTarget,
+} from "@/features/routes/map/route-builder-panel";
+import { RouteFarePanel } from "@/features/routes/map/route-fare-panel";
+import {
+  DEFAULT_KM_PER_LITER,
+  type FuelType,
+} from "@/lib/commute-pricing";
+import {
+  LeafletRouteMap,
+  RouteMapCanvas,
+} from "@/features/routes/map/route-map-canvas";
+import "@/features/routes/map/route-map.css";
+import { ScheduleEditor } from "@/features/routes/map/schedule-editor";
+import { SeatsControl } from "@/features/routes/map/seats-control";
+import {
+  createDailyRoute,
+  getDailyRoute,
+  listDailyRoutes,
+  updateDailyRoute,
+} from "@/features/routes/routes-api";
+import {
   draftFromRoute,
   emptyDraft,
   useRouteDraft,
 } from "@/features/routes/use-route-draft";
-import type { PlacePoint, StopKind } from "@/features/routes/types";
+import { useOsrmRoute, type RouteRoutingState } from "@/features/routes/use-osrm-route";
+import type { PlacePoint } from "@/features/routes/types";
+import { canAccessCaptainApp } from "@/features/auth/captain-access";
 import { ApiError } from "@/services/api/client";
+import type { MeResponse } from "@/types/api";
+import type { CityId } from "@/features/onboarding/pakistan-geo";
 
-type PickMode = "home" | "destination" | "pickup" | "dropoff" | null;
+type PendingPick = {
+  lat: number;
+  lng: number;
+  address: string;
+  loading: boolean;
+};
 
 function formatDistance(meters: number | null) {
   if (!meters) return null;
@@ -72,10 +87,10 @@ function PlannerInner({ routeId }: { routeId?: string }) {
     setDraft,
     setHome,
     setDestination,
-    addStop,
     updateStop,
     removeStop,
-    moveStop,
+    reorderStop,
+    addEmptyStop,
     setRouteKind,
     setScheduleMode,
     toggleDay,
@@ -87,28 +102,22 @@ function PlannerInner({ routeId }: { routeId?: string }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pickMode, setPickMode] = useState<PickMode>(null);
-  const [panel, setPanel] = useState<"stops" | "schedule">("stops");
+  const [pickTarget, setPickTarget] = useState<MapPickTarget | null>(null);
+  const [pendingPick, setPendingPick] = useState<PendingPick | null>(null);
+  const [panel, setPanel] = useState<"stops" | "schedule" | "fares">("stops");
+  const [fuelType, setFuelType] = useState<FuelType>("petrol");
+  const [kmPerLiter, setKmPerLiter] = useState<number>(
+    DEFAULT_KM_PER_LITER.petrol,
+  );
   const [sharedCityId, setSharedCityId] = useState<CityId | null>(null);
   const [suggestions, setSuggestions] = useState<CorridorSuggestion[]>([]);
   const [checkedIds, setCheckedIds] = useState<Set<string>>(new Set());
-  const [mapFailed, setMapFailed] = useState(false);
-  const [showMap, setShowMap] = useState(false);
-  const mapsReady =
-    Boolean(getGoogleMapsApiKey()) && !mapFailed && showMap;
+  const [routingState, setRoutingState] = useState<RouteRoutingState>({
+    loading: false,
+    provider: null,
+  });
 
-  useEffect(() => {
-    const w = window as Window & { gm_authFailure?: () => void };
-    const previous = w.gm_authFailure;
-    w.gm_authFailure = () => {
-      setMapFailed(true);
-      setShowMap(false);
-      previous?.();
-    };
-    return () => {
-      w.gm_authFailure = previous;
-    };
-  }, []);
+  useOsrmRoute(draft, setRouteGeometry, setRoutingState);
 
   const applyCorridor = useCallback(
     (home: PlacePoint, destination: PlacePoint) => {
@@ -117,9 +126,9 @@ function PlannerInner({ routeId }: { routeId?: string }) {
         max: 10,
       });
       setSuggestions(next);
-      const ids = new Set(next.map((s) => s.id));
-      setCheckedIds(ids);
-      const autoStops = suggestionsToDraftStops(next, ids);
+      // Predefined stops are offered on the map as tappable pins — not force-added.
+      // The Circler/Captain picks the boarding points they actually use.
+      setCheckedIds(new Set());
       const from = home.address.split(",")[0] ?? "Home";
       const to = destination.address.split(",")[0] ?? "Destination";
       const city = cityIdNearPlace(home) ?? cityIdNearPlace(destination);
@@ -128,7 +137,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
         ...d,
         home,
         destination,
-        stops: mergeAutoStops([], autoStops),
+        stops: mergeAutoStops(d.stops, []),
         name: d.name.trim() ? d.name : `${from} → ${to}`,
       }));
     },
@@ -165,16 +174,126 @@ function PlannerInner({ routeId }: { routeId?: string }) {
     [applyCorridor, setDraft],
   );
 
-  const syncCheckedStops = useCallback(
-    (nextChecked: Set<string>, nextSuggestions: CorridorSuggestion[]) => {
-      setCheckedIds(nextChecked);
-      const autoStops = suggestionsToDraftStops(nextSuggestions, nextChecked);
+  const replaceCorridorLocation = useCallback(
+    (id: string, place: PlacePoint) => {
+      setSuggestions((prev) =>
+        prev.map((s) => {
+          if (s.id !== id) return s;
+          return {
+            ...s,
+            area: {
+              ...s.area,
+              name: place.address.split(",")[0] ?? s.area.name,
+              lat: place.lat,
+              lng: place.lng,
+            },
+            address: place.address,
+            lat: place.lat,
+            lng: place.lng,
+          };
+        }),
+      );
+
       setDraft((d) => ({
         ...d,
-        stops: mergeAutoStops(d.stops, autoStops),
+        stops: d.stops.map((st) =>
+          st.clientId === id
+            ? {
+                ...st,
+                address: place.address,
+                lat: place.lat,
+                lng: place.lng,
+                placeId: place.placeId ?? null,
+              }
+            : st,
+        ),
       }));
+
+      const city = cityIdNearPlace(place);
+      if (city) setSharedCityId(city);
     },
     [setDraft],
+  );
+
+  const handleRemoveStop = useCallback(
+    (clientId: string) => {
+      removeStop(clientId);
+      if (clientId.startsWith("auto-")) {
+        const next = new Set(checkedIds);
+        next.delete(clientId);
+        setCheckedIds(next);
+      }
+    },
+    [checkedIds, removeStop],
+  );
+
+  // Tap a pre-defined boarding point on the map → add it to the route.
+  const addPredefinedStop = useCallback(
+    (id: string) => {
+      const sug = suggestions.find((s) => s.id === id);
+      if (!sug) return;
+      setDraft((d) => {
+        if (d.stops.some((s) => s.clientId === id)) return d;
+        return {
+          ...d,
+          stops: mergeAutoStops(
+            d.stops,
+            suggestionsToDraftStops([sug], new Set([id])),
+          ),
+        };
+      });
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        next.add(id);
+        return next;
+      });
+    },
+    [suggestions, setDraft],
+  );
+
+  // Predefined pins = corridor suggestions not already on the route (by id or
+  // by proximity to an existing stop), so we never stack a pin on a chosen one.
+  const predefinedStops = useMemo(() => {
+    const active = draft.stops.filter((s) => s.address.trim());
+    return suggestions
+      .filter((s) => !active.some((st) => st.clientId === s.id))
+      .filter(
+        (s) =>
+          !active.some(
+            (st) =>
+              Math.abs(st.lat - s.lat) < 0.0025 &&
+              Math.abs(st.lng - s.lng) < 0.0025,
+          ),
+      )
+      .map((s) => ({
+        id: s.id,
+        lat: s.lat,
+        lng: s.lng,
+        label: s.area.name,
+        sublabel: s.cityName,
+      }));
+  }, [suggestions, draft.stops]);
+
+  const applyPick = useCallback(
+    (place: PlacePoint) => {
+      if (!pickTarget) return;
+      if (pickTarget.kind === "home") onHome(place);
+      else if (pickTarget.kind === "destination") onDestination(place);
+      else {
+        updateStop(pickTarget.clientId, {
+          address: place.address,
+          lat: place.lat,
+          lng: place.lng,
+          placeId: place.placeId ?? null,
+        });
+        if (pickTarget.clientId.startsWith("auto-")) {
+          replaceCorridorLocation(pickTarget.clientId, place);
+        }
+      }
+      setPickTarget(null);
+      setPendingPick(null);
+    },
+    [onDestination, onHome, pickTarget, replaceCorridorLocation, updateStop],
   );
 
   useEffect(() => {
@@ -211,7 +330,11 @@ function PlannerInner({ routeId }: { routeId?: string }) {
           }
         } else {
           const { hints } = await listDailyRoutes();
-          if (!cancelled) setDraft(emptyDraft(hints));
+          if (!cancelled) {
+            // Start with a blank canvas — the Captain sets their own start,
+            // stops and destination on the map. Nothing is pre-made.
+            setDraft(emptyDraft(hints));
+          }
         }
       } catch (err) {
         if (!cancelled) {
@@ -230,15 +353,41 @@ function PlannerInner({ routeId }: { routeId?: string }) {
 
   const onMapPick = useCallback(
     ({ lat, lng }: { lat: number; lng: number }) => {
-      if (!pickMode) return;
-      const place = placeFromCatalogCoords(lat, lng);
-      if (pickMode === "home") onHome(place);
-      else if (pickMode === "destination") onDestination(place);
-      else addStop(pickMode, place);
-      setPickMode(null);
+      if (!pickTarget) return;
+      setPendingPick({
+        lat,
+        lng,
+        address: "Finding this address…",
+        loading: true,
+      });
+
+      void reverseGeocodePlace(lat, lng)
+        .then((remote) => {
+          const fallback = placeFromCatalogCoords(lat, lng);
+          setPendingPick({
+            lat,
+            lng,
+            address: remote?.label || fallback.address,
+            loading: false,
+          });
+        })
+        .catch(() => {
+          const fallback = placeFromCatalogCoords(lat, lng);
+          setPendingPick({
+            lat: fallback.lat,
+            lng: fallback.lng,
+            address: fallback.address,
+            loading: false,
+          });
+        });
     },
-    [pickMode, onHome, onDestination, addStop],
+    [pickTarget],
   );
+
+  const cancelMapPick = useCallback(() => {
+    setPickTarget(null);
+    setPendingPick(null);
+  }, []);
 
   async function onSave() {
     const payload = toPayload();
@@ -258,10 +407,27 @@ function PlannerInner({ routeId }: { routeId?: string }) {
     }
   }
 
-  const checkedCount = useMemo(
-    () => suggestions.filter((s) => checkedIds.has(s.id)).length,
-    [suggestions, checkedIds],
+  const stopCount = useMemo(
+    () => draft.stops.filter((s) => s.address.trim()).length,
+    [draft.stops],
   );
+
+  const pickModeForMap = pickTarget
+    ? pickTarget.kind === "home"
+      ? "home"
+      : pickTarget.kind === "destination"
+        ? "destination"
+        : "pickup"
+    : null;
+
+  const pickTargetLabel =
+    pickTarget?.kind === "home"
+      ? "start"
+      : pickTarget?.kind === "destination"
+        ? "destination"
+        : pickTarget?.kind === "stop"
+          ? "stop"
+          : "";
 
   if (loading) {
     return (
@@ -274,102 +440,35 @@ function PlannerInner({ routeId }: { routeId?: string }) {
   }
 
   return (
-    <div className="relative flex h-svh flex-col overflow-hidden bg-[var(--color-bg)]">
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <Link
-          href={routes.driverDashboard}
-          className="flex size-11 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-bg)_88%,transparent)] text-[var(--color-fg)] shadow-sm backdrop-blur"
-          aria-label="Back to dashboard"
-        >
-          <ArrowLeft className="size-5" />
-        </Link>
-        <div className="rounded-full bg-[color-mix(in_srgb,var(--color-bg)_88%,transparent)] px-3 py-2 text-[12px] font-medium text-[var(--color-fg)] shadow-sm backdrop-blur">
-          {formatDistance(draft.distanceMeters) ??
-            (checkedCount ? `${checkedCount} stops` : "Route")}
-          {draft.durationInTrafficSeconds || draft.durationSeconds
-            ? ` · ${formatDuration(draft.durationInTrafficSeconds ?? draft.durationSeconds)}`
-            : ""}
+    <div className="flex h-svh flex-col overflow-hidden bg-[var(--color-bg)] lg:flex-row">
+      {/* Left sidebar — route editor */}
+      <aside className="order-2 flex w-full flex-col border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[var(--color-bg)] lg:order-1 lg:h-full lg:w-[min(420px,36vw)] lg:shrink-0 lg:border-r lg:border-t-0">
+        <div className="flex items-center gap-2 border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-4 py-3">
+          <Link
+            href={routes.driverDashboard}
+            className="flex size-10 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]"
+            aria-label="Back to dashboard"
+          >
+            <ArrowLeft className="size-5" />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold text-[var(--color-fg)]">
+              Route builder
+            </p>
+            <p className="truncate text-[12px] text-[var(--color-fg-muted)]">
+              {formatDistance(draft.distanceMeters) ?? "Set your corridor"}
+              {draft.durationSeconds
+                ? ` · ${formatDuration(draft.durationSeconds)}`
+                : ""}
+            </p>
+          </div>
         </div>
-        <span className="size-11" />
-      </header>
 
-      <div className="relative min-h-0 flex-1">
-        {mapsReady ? (
-          <div className="h-full w-full">
-            <RouteMap
-              draft={draft}
-              onGeometry={setRouteGeometry}
-              pickMode={pickMode}
-              onMapPick={onMapPick}
-              editable
-              showTraffic={false}
-              onHomeMove={(place) => onHome(place)}
-              onDestinationMove={(place) => onDestination(place)}
-              onStopMove={(clientId, place) =>
-                updateStop(clientId, {
-                  lat: place.lat,
-                  lng: place.lng,
-                  address: place.address,
-                })
-              }
-            />
-          </div>
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center bg-[color-mix(in_srgb,var(--color-brand)_6%,var(--color-bg))] px-8 text-center">
-            <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold text-[var(--color-fg)]">
-              {draft.home && draft.destination
-                ? `${draft.home.address.split(",")[0]} → ${draft.destination.address.split(",")[0]}`
-                : "Build your daily drive"}
-            </p>
-            <p className="mt-2 max-w-[34ch] text-[14px] text-[var(--color-fg-muted)]">
-              Pick area, then exact point (Gate 6, Chase Up…). Corridor stops
-              appear between your ends — add more if you also stop elsewhere.
-            </p>
-            {sharedCityId && getCity(sharedCityId) ? (
-              <p className="mt-3 text-[13px] font-medium text-[var(--color-brand)]">
-                City · {getCity(sharedCityId)!.name}
-              </p>
-            ) : null}
-            {getGoogleMapsApiKey() && !mapFailed ? (
-              <button
-                type="button"
-                onClick={() => setShowMap(true)}
-                className="mt-5 text-[13px] font-medium text-[var(--color-brand)]"
-              >
-                Show map preview
-              </button>
-            ) : null}
-            {mapFailed ? (
-              <p className="mt-4 text-[12px] text-[var(--color-fg-muted)]">
-                Google Map couldn’t load (billing/API key). Saving still works.
-              </p>
-            ) : null}
-          </div>
-        )}
-
-        {pickMode && mapsReady ? (
-          <div className="absolute inset-x-0 top-16 z-10 flex justify-center px-4">
-            <p className="rounded-full bg-[var(--color-brand)] px-4 py-2 text-[13px] font-medium text-[var(--color-on-brand)] shadow">
-              Tap the map to set{" "}
-              {pickMode === "home"
-                ? "home"
-                : pickMode === "destination"
-                  ? "destination"
-                  : pickMode === "pickup"
-                    ? "pickup"
-                    : "drop-off"}
-            </p>
-          </div>
-        ) : null}
-      </div>
-
-      <section className="z-20 flex max-h-[62vh] flex-col rounded-t-[28px] border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[var(--color-bg)] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_-20px_color-mix(in_srgb,var(--color-fg)_40%,transparent)]">
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-[color-mix(in_srgb,var(--color-fg)_14%,transparent)]" />
-
-        <div className="flex items-center gap-2 px-4 pt-3">
+        <div className="flex gap-1 border-b border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-2">
           {(
             [
-              ["stops", "Stops"],
+              ["stops", "Route"],
+              ["fares", "Fares"],
               ["schedule", "Schedule"],
             ] as const
           ).map(([id, label]) => (
@@ -378,10 +477,10 @@ function PlannerInner({ routeId }: { routeId?: string }) {
               type="button"
               onClick={() => setPanel(id)}
               className={[
-                "min-h-10 rounded-full px-4 text-[13px] font-semibold transition",
+                "min-h-9 flex-1 rounded-[10px] text-[13px] font-semibold transition",
                 panel === id
                   ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                  : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
+                  : "text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)]",
               ].join(" ")}
             >
               {label}
@@ -389,186 +488,153 @@ function PlannerInner({ routeId }: { routeId?: string }) {
           ))}
         </div>
 
-        <div className="mt-3 min-h-0 flex-1 overflow-y-auto px-4 pb-3">
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-visible px-4 py-3">
           {panel === "stops" ? (
-            <div className="flex flex-col gap-4">
-              <input
-                type="text"
-                value={draft.name}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, name: e.target.value }))
-                }
-                placeholder="Route name (optional)"
-                className="h-12 w-full rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-4 text-[15px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
-              />
-
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    [
-                      "fixed",
-                      "Fixed schedule",
-                      "Daily office / uni commute",
-                    ],
-                    [
-                      "custom",
-                      "Custom route",
-                      "School drop, errand, one path",
-                    ],
-                  ] as const
-                ).map(([id, label, hint]) => {
-                  const selected = draft.routeKind === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setRouteKind(id)}
-                      className={[
-                        "min-h-14 rounded-[16px] px-3 py-2.5 text-left transition",
-                        selected
-                          ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                          : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
-                      ].join(" ")}
-                    >
-                      <p className="text-[13px] font-semibold">{label}</p>
-                      <p
-                        className={[
-                          "mt-0.5 text-[11px] leading-snug",
-                          selected
-                            ? "opacity-80"
-                            : "text-[var(--color-fg-muted)]",
-                        ].join(" ")}
-                      >
-                        {hint}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-[12px] leading-relaxed text-[var(--color-fg-muted)]">
-                {draft.routeKind === "custom"
-                  ? "Add every stop (e.g. Caltex Chowk → Phase 2 → school). People near those stops can join. Price is agreed in chat."
-                  : "Regular corridor. Matching uses your days + stops. Price is agreed with riders in chat — no platform fare."}
-              </p>
-
-              <AreaLocationPicker
-                id="home-area"
-                label="Start · area, then exact leave point"
-                enableCurrentLocation
-                enableLandmark
-                landmarkPlaceholder="Where you leave · e.g. Gate 6, house street…"
-                sharedCityId={sharedCityId}
-                initialCityId={sharedCityId}
-                onSharedCityChange={setSharedCityId}
-                selectedLabel={draft.home?.address ?? null}
-                onPlace={onHome}
-              />
-              <AreaLocationPicker
-                id="dest-area"
-                label="End · area, then exact arrive point"
-                enableCurrentLocation
-                enableLandmark
-                landmarkPlaceholder="Where you arrive · e.g. Chase Up, office gate…"
-                sharedCityId={sharedCityId}
-                initialCityId={sharedCityId}
-                onSharedCityChange={setSharedCityId}
-                selectedLabel={draft.destination?.address ?? null}
-                onPlace={onDestination}
-              />
-
-              <CorridorStopsPicker
-                suggestions={suggestions}
-                checkedIds={checkedIds}
-                onToggle={(id) => {
-                  const next = new Set(checkedIds);
-                  if (next.has(id)) next.delete(id);
-                  else next.add(id);
-                  syncCheckedStops(next, suggestions);
-                }}
-                onSelectAll={() => {
-                  const next = new Set(suggestions.map((s) => s.id));
-                  syncCheckedStops(next, suggestions);
-                }}
-                onClearAll={() => {
-                  syncCheckedStops(new Set(), suggestions);
-                }}
-              />
-
-              {mapsReady ? (
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      ["home", "Home"],
-                      ["destination", "Destination"],
-                      ["pickup", "Pickup"],
-                      ["dropoff", "Drop-off"],
-                    ] as Array<[Exclude<PickMode, null>, string]>
-                  ).map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() =>
-                        setPickMode((current) =>
-                          current === mode ? null : mode,
-                        )
-                      }
-                      className={[
-                        "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition",
-                        pickMode === mode
-                          ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                          : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
-                      ].join(" ")}
-                    >
-                      <MapPinPlus className="size-3.5" />
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-
-              <StopList
+            <div className="flex flex-col gap-3 pb-2">
+              <RouteBuilderPanel
                 home={draft.home}
                 destination={draft.destination}
                 stops={draft.stops}
-                onUpdateHome={(patch) =>
-                  setHome(draft.home ? { ...draft.home, ...patch } : null)
-                }
-                onUpdateDestination={(patch) =>
-                  setDestination(
-                    draft.destination
-                      ? { ...draft.destination, ...patch }
-                      : null,
-                  )
-                }
-                onUpdateStop={updateStop}
-                onRemoveStop={(clientId) => {
-                  removeStop(clientId);
+                sharedCityId={sharedCityId}
+                pickTarget={pickTarget}
+                distanceLabel={formatDistance(draft.distanceMeters)}
+                durationLabel={formatDuration(
+                  draft.durationInTrafficSeconds ?? draft.durationSeconds,
+                )}
+                onHomeChange={onHome}
+                onDestinationChange={onDestination}
+                onClearHome={() => setHome(null)}
+                onClearDestination={() => setDestination(null)}
+                onStopChange={(clientId, place) => {
+                  updateStop(clientId, {
+                    address: place.address,
+                    lat: place.lat,
+                    lng: place.lng,
+                    placeId: place.placeId ?? null,
+                  });
                   if (clientId.startsWith("auto-")) {
-                    const next = new Set(checkedIds);
-                    next.delete(clientId);
-                    setCheckedIds(next);
+                    replaceCorridorLocation(clientId, place);
                   }
                 }}
-                onMoveStop={moveStop}
+                onAddStop={addEmptyStop}
+                onRemoveStop={handleRemoveStop}
+                onReorderStop={reorderStop}
+                onPickTarget={setPickTarget}
               />
 
-              <ManualAreaStop
-                cityId={sharedCityId}
-                onAdd={(kind, place) => addStop(kind, place)}
+              <details className="rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-3 py-2">
+                <summary className="cursor-pointer text-[13px] font-semibold text-[var(--color-fg)]">
+                  Route options
+                </summary>
+                <div className="mt-3 flex flex-col gap-3">
+                  <input
+                    type="text"
+                    value={draft.name}
+                    onChange={(e) =>
+                      setDraft((d) => ({ ...d, name: e.target.value }))
+                    }
+                    placeholder="Route name (optional)"
+                    className="h-11 w-full rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        ["fixed", "Fixed"],
+                        ["custom", "Custom"],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setRouteKind(id)}
+                        className={[
+                          "min-h-10 rounded-[12px] text-[13px] font-semibold",
+                          draft.routeKind === id
+                            ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
+                            : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]",
+                        ].join(" ")}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </details>
+            </div>
+          ) : panel === "fares" ? (
+            <div className="flex flex-col gap-3 pb-2">
+              <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-3.5">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--color-fg-muted)]">
+                  Your vehicle
+                </p>
+                <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
+                  We compute fares from fuel price ÷ your mileage. Adjust these to
+                  match your car or bike.
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--color-fg)]">
+                    Fuel
+                    <select
+                      value={fuelType}
+                      onChange={(e) => {
+                        const next = e.target.value as FuelType;
+                        setFuelType(next);
+                        setKmPerLiter(DEFAULT_KM_PER_LITER[next]);
+                      }}
+                      className="h-11 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+                    >
+                      <option value="petrol">Petrol</option>
+                      <option value="diesel">Diesel</option>
+                      <option value="cng">CNG</option>
+                      <option value="hybrid">Hybrid</option>
+                      <option value="electric">Electric</option>
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--color-fg)]">
+                    Mileage (km/L)
+                    <input
+                      type="number"
+                      min={1}
+                      max={60}
+                      value={kmPerLiter || ""}
+                      onChange={(e) =>
+                        setKmPerLiter(Math.max(0, Number(e.target.value)))
+                      }
+                      className="h-11 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+                    />
+                  </label>
+                </div>
+              </div>
+              <RouteFarePanel
+                home={draft.home}
+                destination={draft.destination}
+                stops={draft.stops}
+                vehicle={{ fuelType, kmPerLiter: kmPerLiter || null }}
               />
             </div>
           ) : (
-            <div className="flex flex-col gap-5">
-              <p className="text-[13px] text-[var(--color-fg-muted)]">
-                {draft.routeKind === "custom"
-                  ? "Which days this custom path runs (school mornings, etc.)."
-                  : "Fixed commute days for this corridor."}
-              </p>
+            <div className="flex flex-col gap-4 pb-2">
               <ScheduleEditor
                 mode={draft.scheduleMode}
                 days={draft.scheduleDays}
+                leaveAfter={draft.home?.arrivalTime ?? "08:00"}
+                leaveBefore={draft.destination?.arrivalTime ?? "09:30"}
                 onMode={setScheduleMode}
                 onToggleDay={toggleDay}
+                onLeaveAfter={(value) =>
+                  setHome(
+                    draft.home
+                      ? { ...draft.home, arrivalTime: value }
+                      : null,
+                  )
+                }
+                onLeaveBefore={(value) =>
+                  setDestination(
+                    draft.destination
+                      ? { ...draft.destination, arrivalTime: value }
+                      : null,
+                  )
+                }
               />
               <SeatsControl
                 value={draft.seatsAvailable}
@@ -580,13 +646,13 @@ function PlannerInner({ routeId }: { routeId?: string }) {
           )}
 
           {error ? (
-            <p className="mt-3 text-[13px] text-[var(--color-danger)]" role="alert">
+            <p className="mt-2 text-[13px] text-[var(--color-danger)]" role="alert">
               {error}
             </p>
           ) : null}
         </div>
 
-        <div className="border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-4 pt-3">
+        <div className="border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] p-4">
           <Button
             type="button"
             size="lg"
@@ -596,65 +662,101 @@ function PlannerInner({ routeId }: { routeId?: string }) {
           >
             {saving
               ? "Saving…"
-              : checkedCount
-                ? `Save ${draft.routeKind === "custom" ? "custom" : "fixed"} route · ${checkedCount} stops`
-                : draft.routeKind === "custom"
-                  ? "Save custom route"
-                  : "Save fixed schedule"}
+              : stopCount
+                ? `Save route · ${stopCount} stops`
+                : "Save route"}
           </Button>
         </div>
-      </section>
-    </div>
-  );
-}
+      </aside>
 
-function ManualAreaStop({
-  cityId,
-  onAdd,
-}: {
-  cityId: CityId | null;
-  onAdd: (kind: StopKind, place: PlacePoint) => void;
-}) {
-  const [kind, setKind] = useState<StopKind>("pickup");
-  return (
-    <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-3">
-      <p className="mb-2 text-[13px] font-semibold text-[var(--color-fg)]">
-        I also stop here
-      </p>
-      <p className="mb-3 text-[12px] text-[var(--color-fg-muted)]">
-        Add any extra point on your path — riders can request seats near it.
-      </p>
-      <div className="mb-2 flex gap-2">
-        {(
-          [
-            ["pickup", "Add pickup"],
-            ["dropoff", "Add drop-off"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setKind(id)}
-            className={[
-              "min-h-10 rounded-full px-3 text-[12px] font-semibold",
-              kind === id
-                ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]",
-            ].join(" ")}
-          >
-            {label}
-          </button>
-        ))}
+      {/* Map canvas — full height on desktop */}
+      <div className="relative order-1 min-h-[42vh] flex-1 lg:order-2 lg:min-h-[480px]">
+        <RouteMapCanvas className="absolute inset-0 h-full min-h-[42vh]">
+          <LeafletRouteMap
+            draft={draft}
+            pickMode={pickModeForMap}
+            routeLoading={routingState.loading}
+            routeProvider={routingState.provider}
+            predefinedStops={predefinedStops}
+            onAddPredefinedStop={addPredefinedStop}
+            pendingPick={
+              pendingPick
+                ? { lat: pendingPick.lat, lng: pendingPick.lng }
+                : null
+            }
+            onMapPick={onMapPick}
+            onHomeMove={(place) => onHome(place)}
+            onDestinationMove={(place) => onDestination(place)}
+            onStopMove={(clientId, place) =>
+              updateStop(clientId, {
+                lat: place.lat,
+                lng: place.lng,
+                address: place.address,
+              })
+            }
+            cityId={sharedCityId}
+          />
+        </RouteMapCanvas>
+
+        {pickTarget && !pendingPick ? (
+          <div className="absolute inset-x-0 top-4 z-[500] flex justify-center px-4">
+            <div className="flex items-center gap-2 rounded-full bg-[var(--color-brand)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-on-brand)] shadow-lg">
+              <span>Tap map to set {pickTargetLabel}</span>
+              <button
+                type="button"
+                onClick={cancelMapPick}
+                className="rounded-full bg-[color-mix(in_srgb,var(--color-on-brand)_20%,transparent)] px-2.5 py-0.5 text-[12px]"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {pendingPick ? (
+          <div className="absolute inset-x-0 bottom-4 z-[500] flex justify-center px-4">
+            <div className="w-full max-w-sm rounded-[20px] border border-[color-mix(in_srgb,var(--color-fg)_10%,transparent)] bg-[var(--color-bg)] p-4 shadow-xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand)]">
+                Selected location
+              </p>
+              <p className="mt-2 text-[14px] leading-snug text-[var(--color-fg)]">
+                {pendingPick.loading
+                  ? "Finding nearest address…"
+                  : pendingPick.address}
+              </p>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingPick(null);
+                    setPickTarget(pickTarget);
+                  }}
+                  className="min-h-11 flex-1 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] text-[13px] font-semibold"
+                >
+                  Choose again
+                </button>
+                <button
+                  type="button"
+                  disabled={pendingPick.loading}
+                  onClick={() =>
+                    applyPick({
+                      address: pendingPick.address,
+                      lat: pendingPick.lat,
+                      lng: pendingPick.lng,
+                      placeId: null,
+                      radiusMeters: 250,
+                      arrivalTime: null,
+                    })
+                  }
+                  className="min-h-11 flex-1 rounded-[14px] bg-[var(--color-brand)] text-[13px] font-semibold text-[var(--color-on-brand)] disabled:opacity-50"
+                >
+                  Use this location
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
-      <AreaLocationPicker
-        id={`manual-${kind}`}
-        label={`Extra ${kind === "pickup" ? "pickup" : "drop-off"} · area + exact point`}
-        enableLandmark
-        landmarkPlaceholder="Exact stop · e.g. petrol pump, signal, school…"
-        sharedCityId={cityId}
-        initialCityId={cityId}
-        onPlace={(place) => onAdd(kind, place)}
-      />
     </div>
   );
 }
@@ -666,7 +768,7 @@ function DriverRoutesGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     void getMe()
       .then((me) => {
-        if (me.hasVehicle !== true || !me.driverSetupCompleted) {
+        if (!canAccessCaptainApp(me)) {
           router.replace(
             me.hasVehicle === false
               ? routes.riderDashboard
@@ -694,10 +796,7 @@ export function RoutePlannerPage({ routeId }: { routeId?: string }) {
   return (
     <AuthGate expectStep="ready">
       <DriverRoutesGate>
-        {/* No Places library — billing/legacy Places breaks this page. */}
-        <GoogleMapsProvider libraries={["geometry"]}>
-          <PlannerInner routeId={routeId} />
-        </GoogleMapsProvider>
+        <PlannerInner routeId={routeId} />
       </DriverRoutesGate>
     </AuthGate>
   );

@@ -6,8 +6,10 @@ import {
   HttpCode,
   Patch,
   Post,
+  UseGuards,
 } from "@nestjs/common";
 import { Prisma, ReviewStatus } from "@prisma/client";
+import { Type } from "class-transformer";
 import {
   IsArray,
   IsInt,
@@ -19,10 +21,23 @@ import {
   MinLength,
   ValidateNested,
 } from "class-validator";
-import { Type } from "class-transformer";
+
 import { AuthService } from "../auth/auth.service";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
-import { ensureDefaultDailyRoute } from "../daily-routes/ensure-default-route";
+import {
+  captainSubmissionFingerprint,
+  mergeCaptainVehicleArrays,
+  mirrorPrimaryVehicleToDriverData,
+  normalizeCaptainVehicles,
+  readStoredCaptainFingerprint,
+  resolveCaptainReviewUpdate,
+  validateCaptainSetup,
+  type CaptainSetupDraft,
+  type CaptainVehicle,
+} from "../common/captain-setup";
+import { PreLaunchGuard } from "../common/pre-launch.guard";
+import { applyNicPatch } from "../common/profile-patch";
+import { maybeMarkNicSubmitted } from "../common/profile";
 import { PrismaService } from "../prisma/prisma.service";
 
 class VehicleDto {
@@ -81,7 +96,7 @@ class DetailsSetupPatchDto {
   @IsOptional()
   @IsString()
   @MaxLength(2000)
-  avatarUrl?: string;
+  avatarUrl?: string | null;
 
   @IsOptional()
   @IsArray()
@@ -91,6 +106,7 @@ class DetailsSetupPatchDto {
 }
 
 @Controller("v1/me/details-setup")
+@UseGuards(PreLaunchGuard)
 export class DetailsSetupController {
   constructor(
     private readonly auth: AuthService,
@@ -104,7 +120,7 @@ export class DetailsSetupController {
       include: { profile: true },
     });
     const p = account.profile!;
-    const driverData = (p.driverData ?? {}) as Record<string, unknown>;
+    const vehicles = normalizeCaptainVehicles(p.driverData);
     return {
       completed: Boolean(p.detailsSetupCompletedAt),
       hasVehicle: p.hasVehicle,
@@ -116,23 +132,7 @@ export class DetailsSetupController {
       email: account.email,
       emailVerified: Boolean(account.emailVerifiedAt),
       displayName: p.displayName,
-      vehicles: Array.isArray(driverData.vehicles)
-        ? driverData.vehicles
-        : driverData.brand || driverData.model
-          ? [
-              {
-                id: "primary",
-                vehicleType: driverData.vehicleType,
-                brand: driverData.brand,
-                model: driverData.model,
-                color: driverData.color,
-                registrationNumber: driverData.registrationNumber,
-                seatsAvailable:
-                  driverData.seatsAvailable ?? driverData.seats ?? 3,
-                photos: [],
-              },
-            ]
-          : [],
+      vehicles,
     };
   }
 
@@ -145,31 +145,38 @@ export class DetailsSetupController {
       where: { accountId: user.accountId },
     });
     const prev = (profile.driverData ?? {}) as Record<string, unknown>;
-    const nextDriver: Record<string, unknown> = { ...prev };
+    const data: Prisma.ProfileUpdateInput = {};
 
-    if (body.vehicles) {
-      nextDriver.vehicles = body.vehicles;
-      const primary = body.vehicles[0];
-      if (primary) {
-        nextDriver.vehicleType = primary.vehicleType;
-        nextDriver.brand = primary.brand;
-        nextDriver.model = primary.model;
-        nextDriver.color = primary.color;
-        nextDriver.registrationNumber = primary.registrationNumber ?? null;
-        nextDriver.seatsAvailable = primary.seatsAvailable ?? 3;
-      }
+    const nic = applyNicPatch(body.nic);
+    if (nic) {
+      data.nic = nic;
+      const nicSubmitted = maybeMarkNicSubmitted(profile, nic);
+      if (nicSubmitted) data.nicSubmittedAt = nicSubmitted;
     }
 
-    await this.prisma.profile.update({
-      where: { accountId: user.accountId },
-      data: {
-        ...(body.nic !== undefined ? { nic: body.nic.trim() } : {}),
-        ...(body.avatarUrl !== undefined
-          ? { avatarUrl: body.avatarUrl.trim() || null }
-          : {}),
-        driverData: nextDriver as Prisma.InputJsonValue,
-      },
-    });
+    if (body.avatarUrl !== undefined && body.avatarUrl !== null) {
+      const avatar = body.avatarUrl.trim();
+      if (avatar) data.avatarUrl = avatar;
+    }
+
+    if (body.vehicles?.length) {
+      const existing = normalizeCaptainVehicles(profile.driverData);
+      const merged = mergeCaptainVehicleArrays(
+        existing,
+        body.vehicles as CaptainVehicle[],
+      );
+      data.driverData = mirrorPrimaryVehicleToDriverData(
+        merged,
+        prev,
+      ) as Prisma.InputJsonValue;
+    }
+
+    if (Object.keys(data).length > 0) {
+      await this.prisma.profile.update({
+        where: { accountId: user.accountId },
+        data,
+      });
+    }
 
     return this.get(user);
   }
@@ -177,69 +184,65 @@ export class DetailsSetupController {
   @Post("complete")
   @HttpCode(200)
   async complete(@CurrentUser() user: AuthUser) {
-    const draft = await this.get(user);
-    if (draft.hasVehicle === true) {
-      if (!draft.vehicles?.length) {
-        throw new BadRequestException({
-          code: "DETAILS_INCOMPLETE",
-          message: "Add at least one vehicle.",
-        });
-      }
-      if (!draft.nic || draft.nic.length < 5) {
-        throw new BadRequestException({
-          code: "DETAILS_INCOMPLETE",
-          message: "Add your NIC / CNIC number.",
-        });
-      }
-      if (!draft.avatarUrl) {
-        throw new BadRequestException({
-          code: "DETAILS_INCOMPLETE",
-          message: "Add a clear photo of yourself.",
-        });
-      }
-      const missingPlate = (draft.vehicles as VehicleDto[]).some(
-        (v) => !v.registrationNumber?.trim(),
-      );
-      if (missingPlate) {
-        throw new BadRequestException({
-          code: "DETAILS_INCOMPLETE",
-          message: "Add a registration number for each vehicle.",
-        });
-      }
-      const missingPhotos = (draft.vehicles as VehicleDto[]).some(
-        (v) => !v.photos?.length || v.photos.length < 2,
-      );
-      if (missingPhotos) {
-        throw new BadRequestException({
-          code: "DETAILS_INCOMPLETE",
-          message: "Add at least 2 photos for each vehicle.",
-        });
-      }
+    const account = await this.prisma.account.findUniqueOrThrow({
+      where: { id: user.accountId },
+      include: { profile: true },
+    });
+    const profile = account.profile!;
+
+    if (profile.hasVehicle !== true) {
+      const updated = await this.prisma.profile.update({
+        where: { accountId: user.accountId },
+        data: {
+          detailsSetupCompletedAt: new Date(),
+          riderSetupCompletedAt: new Date(),
+          reviewStatus: ReviewStatus.not_required,
+        },
+      });
+      return this.auth.buildMe(user.accountId);
     }
 
-    const profile = await this.prisma.profile.update({
+    const vehicles = normalizeCaptainVehicles(profile.driverData);
+    const draft: CaptainSetupDraft = {
+      nic: profile.nic,
+      avatarUrl: profile.avatarUrl,
+      vehicles,
+    };
+
+    const validationError = validateCaptainSetup(draft);
+    if (validationError) {
+      throw new BadRequestException({
+        code: "DETAILS_INCOMPLETE",
+        message: validationError,
+      });
+    }
+
+    const now = new Date();
+    const nextFingerprint = captainSubmissionFingerprint(draft);
+    const previousFingerprint = readStoredCaptainFingerprint(profile.driverData);
+    const reviewUpdate = resolveCaptainReviewUpdate({
+      currentReviewStatus: profile.reviewStatus,
+      hasVehicle: profile.hasVehicle,
+      previousFingerprint,
+      nextFingerprint,
+    });
+
+    const prevDriver = (profile.driverData ?? {}) as Record<string, unknown>;
+    const updated = await this.prisma.profile.update({
       where: { accountId: user.accountId },
       data: {
-        detailsSetupCompletedAt: new Date(),
-        ...(draft.hasVehicle === true
-          ? {
-              driverSetupCompletedAt: new Date(),
-              driverSetupStep: "details",
-              reviewStatus: ReviewStatus.pending,
-              reviewNote: null,
-              reviewedAt: null,
-              reviewedById: null,
-            }
-          : {
-              riderSetupCompletedAt: new Date(),
-              reviewStatus: ReviewStatus.not_required,
-            }),
+        detailsSetupCompletedAt: profile.detailsSetupCompletedAt ?? now,
+        driverSetupCompletedAt: now,
+        driverSetupStep: "details",
+        driverData: {
+          ...mirrorPrimaryVehicleToDriverData(vehicles, prevDriver),
+          captainSubmissionFingerprint: nextFingerprint,
+        } as Prisma.InputJsonValue,
+        ...reviewUpdate,
       },
     });
 
-    if (draft.hasVehicle === true) {
-      await ensureDefaultDailyRoute(this.prisma, user.accountId, profile);
-    }
+    void updated;
 
     return this.auth.buildMe(user.accountId);
   }

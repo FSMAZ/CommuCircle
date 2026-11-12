@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { RiderDashboardPage } from "@/features/rider-dashboard/rider-dashboard-page";
+import { MemberDashboardPage } from "@/features/dashboard/member-dashboard-page";
 
 export const metadata: Metadata = {
   title: "Finding a seat",
@@ -8,5 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <RiderDashboardPage />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-svh items-center justify-center bg-[var(--color-bg)]">
+          <p className="text-[15px] text-[var(--color-fg-muted)]">Loading…</p>
+        </div>
+      }
+    >
+      <MemberDashboardPage />
+    </Suspense>
+  );
 }

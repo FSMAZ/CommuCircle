@@ -1,10 +1,12 @@
 /**
- * Platform-fixed seat fare from petrol cost.
- * Not negotiable per driver — update PETROL_PKR_PER_LITER when OGRA changes.
+ * Offline fallback seat math for corridor tables and savings when the API
+ * fare engine is unavailable. Prefer `/v1/me/pricing/estimate` for offers.
+ * These numbers mirror the last admin-verified seed — they are NOT live.
+ * Update only as a safe fallback after admin publishes a new FuelPrice.
  */
 
 export const PLATFORM_PRICING = {
-  /** Pakistan petrol (motor spirit), PKR / litre — platform reference. */
+  /** Last admin-verified petrol seed (PKR / litre). Not a live pump feed. */
   petrolPkrPerLiter: 268.68,
   /** Typical shared sedan mix (city + corridor). */
   kmPerLiter: 11,
@@ -16,6 +18,66 @@ export const PLATFORM_PRICING = {
   maxFarePkr: 2500,
   roundToPkr: 5,
 } as const;
+
+/** Fuel price reference in PKR per litre (or per kg for CNG / unit for EV). */
+export const FUEL_PRICES_PKR = {
+  petrol: 268.68,
+  diesel: 276.5,
+  hybrid: 268.68,
+  cng: 190,
+  electric: 60,
+} as const;
+
+export type FuelType = keyof typeof FUEL_PRICES_PKR;
+
+/** Sensible default mileage (km per litre / kg / unit) by fuel type. */
+export const DEFAULT_KM_PER_LITER: Record<FuelType, number> = {
+  petrol: 11,
+  diesel: 13,
+  hybrid: 20,
+  cng: 16,
+  electric: 8,
+};
+
+export type VehicleFuelProfile = {
+  fuelType?: FuelType | null;
+  /** Real-world mileage the Captain enters (km per litre / kg / unit). */
+  kmPerLiter?: number | null;
+};
+
+/**
+ * Per-km seat cost derived from the *Captain's actual vehicle* — fuel type
+ * price ÷ its mileage × the single-seat fuel share. Falls back to the platform
+ * sedan reference when the Captain hasn't entered mileage yet.
+ */
+export function perKmPkrForVehicle(
+  vehicle?: VehicleFuelProfile | null,
+  cfg = PLATFORM_PRICING,
+): number {
+  const fuel = (vehicle?.fuelType ?? "petrol") as FuelType;
+  const price = FUEL_PRICES_PKR[fuel] ?? cfg.petrolPkrPerLiter;
+  const mileage =
+    vehicle?.kmPerLiter && vehicle.kmPerLiter > 0
+      ? vehicle.kmPerLiter
+      : DEFAULT_KM_PER_LITER[fuel] ?? cfg.kmPerLiter;
+  return (price / mileage) * cfg.seatFuelShare;
+}
+
+/**
+ * System-suggested seat fare for a single rider's pickup → drop distance,
+ * using the Captain's vehicle economics. This is the number CommuCircle
+ * proposes; either side can then counter and negotiate in chat.
+ */
+export function suggestSeatFarePkr(
+  distanceKm: number,
+  vehicle?: VehicleFuelProfile | null,
+  cfg = PLATFORM_PRICING,
+): number {
+  const km = Math.max(0, distanceKm);
+  const raw = cfg.baseBoardingPkr + km * perKmPkrForVehicle(vehicle, cfg);
+  const rounded = Math.round(raw / cfg.roundToPkr) * cfg.roundToPkr;
+  return Math.min(cfg.maxFarePkr, Math.max(cfg.minFarePkr, rounded));
+}
 
 export type LatLng = { lat: number; lng: number };
 
@@ -77,9 +139,11 @@ export function platformPerKmPkr(
 export function farePkrForDistanceKm(
   distanceKm: number,
   cfg = PLATFORM_PRICING,
+  perKmOverride?: number,
 ): number {
   const km = Math.max(0, distanceKm);
-  const raw = cfg.baseBoardingPkr + km * platformPerKmPkr(cfg);
+  const perKm = perKmOverride ?? platformPerKmPkr(cfg);
+  const raw = cfg.baseBoardingPkr + km * perKm;
   const rounded =
     Math.round(raw / cfg.roundToPkr) * cfg.roundToPkr;
   return Math.min(
@@ -106,7 +170,11 @@ export function buildRouteFareTable(input: {
   stops: Array<
     LatLng & { id: string; address: string; kind: "pickup" | "dropoff" }
   >;
+  /** When present, fares use the Captain's real vehicle economics. */
+  vehicle?: VehicleFuelProfile | null;
 }): RouteFareTable | null {
+  const perKm = perKmPkrForVehicle(input.vehicle);
+  const fareFor = (km: number) => farePkrForDistanceKm(km, PLATFORM_PRICING, perKm);
   const pickups = input.stops.filter((s) => s.kind === "pickup");
   const dropoffs = input.stops.filter((s) => s.kind === "dropoff");
 
@@ -154,7 +222,7 @@ export function buildRouteFareTable(input: {
       fromLabel: from.label,
       toLabel: to.label,
       distanceKm,
-      farePkr: farePkrForDistanceKm(distanceKm),
+      farePkr: fareFor(distanceKm),
     });
   }
 
@@ -170,16 +238,16 @@ export function buildRouteFareTable(input: {
       fromId: p.id,
       fromLabel: p.label,
       distanceKm,
-      farePkr: farePkrForDistanceKm(distanceKm),
+      farePkr: fareFor(distanceKm),
     };
   });
 
   return {
     petrolPkrPerLiter: PLATFORM_PRICING.petrolPkrPerLiter,
-    perKmPkr: Math.round(platformPerKmPkr() * 10) / 10,
+    perKmPkr: Math.round(perKm * 10) / 10,
     baseBoardingPkr: PLATFORM_PRICING.baseBoardingPkr,
     totalDistanceKm,
-    fullRouteFarePkr: farePkrForDistanceKm(totalDistanceKm),
+    fullRouteFarePkr: fareFor(totalDistanceKm),
     points,
     segments,
     toDestination,
@@ -202,4 +270,34 @@ export function estimateSeatFarePkr(input: {
 
 function shortLabel(address: string) {
   return address.split(",")[0]?.trim() || address;
+}
+
+/** Suggested per-km seat charge from fuel economics (Captain can override). */
+export function suggestCaptainPerKmPkr(
+  vehicle?: VehicleFuelProfile | null,
+): number {
+  const raw = perKmPkrForVehicle(vehicle) * 2.2;
+  return Math.max(8, Math.round(raw / 5) * 5);
+}
+
+/** Captain's corridor charge from OSRM / draft distance. */
+export function estimateCaptainRouteChargePkr(input: {
+  distanceMeters: number | null | undefined;
+  perKmChargePkr: number;
+  seatsAvailable?: number;
+}): {
+  distanceKm: number;
+  perSeatPkr: number;
+  fullTripPkr: number;
+} | null {
+  if (!input.distanceMeters || input.distanceMeters <= 0) return null;
+  if (!input.perKmChargePkr || input.perKmChargePkr <= 0) return null;
+  const distanceKm = Math.round((input.distanceMeters / 1000) * 10) / 10;
+  const perSeatPkr = Math.round(distanceKm * input.perKmChargePkr);
+  const seats = Math.max(1, input.seatsAvailable ?? 1);
+  return {
+    distanceKm,
+    perSeatPkr,
+    fullTripPkr: perSeatPkr * seats,
+  };
 }

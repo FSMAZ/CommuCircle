@@ -14,7 +14,7 @@ export function PremiumAtmosphere({ dense = false }: { dense?: boolean }) {
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_95%_58%_at_50%_-10%,color-mix(in_srgb,var(--color-brand)_16%,transparent),transparent_72%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_8%_92%,color-mix(in_srgb,var(--color-brand)_10%,transparent),transparent_44%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_94%_14%,color-mix(in_srgb,#C45C26_11%,transparent),transparent_40%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_94%_14%,color-mix(in_srgb,var(--cc-color-2)_11%,transparent),transparent_40%)]" />
 
       <div
         className="absolute inset-0 opacity-[0.04]"
@@ -25,7 +25,7 @@ export function PremiumAtmosphere({ dense = false }: { dense?: boolean }) {
       />
 
       <div className="absolute -left-28 top-[16%] size-[22rem] rounded-full bg-[color-mix(in_srgb,var(--color-brand)_14%,transparent)] blur-3xl" />
-      <div className="absolute -right-24 bottom-[10%] size-[24rem] rounded-full bg-[color-mix(in_srgb,#C45C26_11%,transparent)] blur-3xl" />
+      <div className="absolute -right-24 bottom-[10%] size-[24rem] rounded-full bg-[color-mix(in_srgb,var(--cc-color-2)_11%,transparent)] blur-3xl" />
 
       {!reduce ? <AuthParticles enabled /> : null}
 
@@ -57,7 +57,7 @@ export function PremiumAtmosphere({ dense = false }: { dense?: boolean }) {
             cx="592"
             cy="96"
             r="5"
-            fill="#C45C26"
+            fill="var(--cc-color-2)"
             initial={reduce ? false : { scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 1.2, duration: 0.4, ease }}

@@ -9,6 +9,7 @@ import { JwtService } from "@nestjs/jwt";
 import type { Request } from "express";
 import { IS_PUBLIC_KEY, type AuthUser } from "./auth.decorators";
 import { PrismaService } from "../prisma/prisma.service";
+import { validateAccessToken } from "./session-auth";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -34,42 +35,12 @@ export class AuthGuard implements CanActivate {
       });
     }
 
-    try {
-      const payload = await this.jwt.verifyAsync<{ sub: string; sid: string }>(
-        token,
-        { secret: process.env.JWT_SECRET },
-      );
+    const user = await validateAccessToken(this.jwt, this.prisma, token, {
+      touchSession: true,
+    });
 
-      const session = await this.prisma.session.findFirst({
-        where: {
-          id: payload.sid,
-          accountId: payload.sub,
-          revokedAt: null,
-        },
-      });
-      if (!session) {
-        throw new UnauthorizedException({
-          code: "SESSION_EXPIRED",
-          message: "Session expired. Sign in again.",
-        });
-      }
-
-      await this.prisma.session.update({
-        where: { id: session.id },
-        data: { lastSeenAt: new Date() },
-      });
-
-      (request as Request & { user: AuthUser }).user = {
-        accountId: payload.sub,
-        sessionId: payload.sid,
-      };
-      return true;
-    } catch {
-      throw new UnauthorizedException({
-        code: "SESSION_EXPIRED",
-        message: "Session expired. Sign in again.",
-      });
-    }
+    (request as Request & { user: AuthUser }).user = user;
+    return true;
   }
 }
 

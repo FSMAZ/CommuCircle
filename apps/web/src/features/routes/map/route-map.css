@@ -1,0 +1,372 @@
+.leaflet-container {
+  height: 100% !important;
+  width: 100% !important;
+  z-index: 0;
+  font-family: inherit;
+}
+
+.leaflet-container.cc-route-map {
+  background: #e8e8e8;
+}
+
+/* Professional minimal markers */
+.cc-map-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-map-dot__core {
+  display: block;
+  width: var(--dot-size, 14px);
+  height: var(--dot-size, 14px);
+  border-radius: 9999px;
+  background: var(--dot-color, #0f5c4c);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+}
+
+.cc-map-dot--ring {
+  border: 2.5px solid #fff;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.08),
+    0 2px 8px rgba(15, 23, 42, 0.16);
+}
+
+.cc-map-dot--pulse {
+  animation: cc-dot-pulse 2s ease-in-out infinite;
+}
+
+@keyframes cc-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.85;
+  }
+}
+
+/* Hide Leaflet / OSM attribution badge in product UI */
+.leaflet-container.cc-route-map .leaflet-control-attribution,
+.leaflet-container.cc-route-map .leaflet-control-attribution a {
+  display: none !important;
+}
+
+.leaflet-container.cc-map-pick,
+.leaflet-container.cc-map-pick .leaflet-grab {
+  cursor: crosshair !important;
+}
+
+.leaflet-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.cc-map-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cc-map-pin__bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--pin-color, #0f5c4c);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  border: 2.5px solid #fff;
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.22),
+    0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+.cc-map-pin__tail {
+  width: 0;
+  height: 0;
+  margin-top: -2px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 10px solid var(--pin-color, #0f5c4c);
+  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.18));
+}
+
+.cc-map-pin--boarding {
+  animation: cc-pin-in 0.18s ease-out;
+}
+
+.cc-boarding-pin-img {
+  display: block;
+  width: 12px;
+  height: 16px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(2, 88, 51, 0.28));
+  pointer-events: auto;
+  user-select: none;
+}
+
+@media (min-width: 1024px) {
+  .cc-boarding-pin-img {
+    width: 13px;
+    height: 17px;
+  }
+}
+
+@keyframes cc-pin-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cc-pin-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* Marker tooltip (hover label) */
+.leaflet-tooltip.leaflet-tooltip-top {
+  border: none;
+  border-radius: 8px;
+  padding: 4px 9px;
+  background: #0f172a;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
+}
+.leaflet-tooltip.leaflet-tooltip-top::before {
+  border-top-color: #0f172a;
+}
+.cc-map-tip__title {
+  white-space: nowrap;
+}
+
+/* Marker popup (click detail) */
+.cc-route-map .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+}
+.cc-route-map .leaflet-popup-content {
+  margin: 12px 14px;
+}
+.cc-map-pop__title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.cc-map-pop__sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #475569;
+}
+.cc-map-pop__hint {
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0f5c4c;
+}
+.cc-map-pop__btn {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 34px;
+  border-radius: 10px;
+  background: #0f5c4c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+}
+.cc-map-pop__btn:hover {
+  background: #0c4a3d;
+}
+
+.cc-map-route-status {
+  position: absolute;
+  z-index: 500;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+}
+
+.cc-map-route-status--loading {
+  background: rgba(255, 255, 255, 0.96);
+  color: #334155;
+}
+
+.cc-map-route-status--warn {
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+
+/* Preview path while OSRM calculates */
+.cc-route-preview {
+  animation: cc-route-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes cc-route-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* Smooth road path reveal */
+.cc-route-road {
+  animation: cc-route-in 0.35s ease-out;
+}
+
+@keyframes cc-route-in {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+/* -------- Professional basemap -------- */
+.cc-tiles--pro {
+  filter: saturate(0.92) contrast(1.01) brightness(1.02);
+}
+
+.cc-tiles--street {
+  filter: saturate(0.92) contrast(1.01);
+}
+
+.cc-tiles--labels {
+  filter: none;
+  pointer-events: none;
+  opacity: 0.55 !important;
+}
+
+/* Walk radius overlay */
+.cc-walk-radius {
+  fill: color-mix(in srgb, #0f5c4c 8%, transparent);
+  stroke: color-mix(in srgb, #0f5c4c 35%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+/* Leaflet zoom — subtle */
+.leaflet-container.cc-route-map .leaflet-control-zoom {
+  border: none !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+
+.leaflet-container.cc-route-map .leaflet-control-zoom a {
+  color: #334155 !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: none !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  font-size: 16px !important;
+}
+
+.leaflet-container.cc-route-map .leaflet-control-zoom a:hover {
+  background: #fff !important;
+  color: #0f5c4c !important;
+}
+
+/* -------- Map / Satellite toggle -------- */
+.cc-map-wrap {
+  overflow: hidden;
+  contain: layout size;
+}
+
+@media (max-width: 1023px) {
+  .cc-basemap-toggle {
+    top: max(10px, env(safe-area-inset-top));
+  }
+
+  .cc-basemap-toggle__btn {
+    min-height: 40px;
+    min-width: 56px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .cc-map-route-status {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: calc(100% - 2rem);
+    text-align: center;
+  }
+
+  .leaflet-control-zoom a {
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+  }
+}
+
+.cc-basemap-toggle {
+  position: absolute;
+  z-index: 600;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.cc-basemap-toggle__btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  background: transparent;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.cc-basemap-toggle__btn:hover {
+  color: #0f5c4c;
+}
+
+.cc-basemap-toggle__btn.is-active {
+  background: #0f5c4c;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(15, 92, 76, 0.4);
+}

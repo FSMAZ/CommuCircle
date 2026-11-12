@@ -1,0 +1,189 @@
+[
+  {
+    "id": "corridor-kl-quaidabad",
+    "cityId": "karachi",
+    "name": "Quaidabad",
+    "lat": 24.8772,
+    "lng": 67.1748,
+    "district": "Korangi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 1
+  },
+  {
+    "id": "corridor-kl-babar-market",
+    "cityId": "karachi",
+    "name": "Babar Market",
+    "lat": 24.8734,
+    "lng": 67.1776,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 2
+  },
+  {
+    "id": "corridor-kl-landhi",
+    "cityId": "karachi",
+    "name": "Landhi",
+    "lat": 24.8681,
+    "lng": 67.1819,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 3
+  },
+  {
+    "id": "corridor-kl-6-number",
+    "cityId": "karachi",
+    "name": "6 Number",
+    "lat": 24.8642,
+    "lng": 67.1858,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 4
+  },
+  {
+    "id": "corridor-kl-5-number",
+    "cityId": "karachi",
+    "name": "5 Number",
+    "lat": 24.8618,
+    "lng": 67.1882,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 5
+  },
+  {
+    "id": "corridor-kl-4-number",
+    "cityId": "karachi",
+    "name": "4 Number",
+    "lat": 24.8596,
+    "lng": 67.1904,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 6
+  },
+  {
+    "id": "corridor-kl-3-5-number",
+    "cityId": "karachi",
+    "name": "3/5 Number",
+    "lat": 24.8574,
+    "lng": 67.1926,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 7
+  },
+  {
+    "id": "corridor-kl-3-number",
+    "cityId": "karachi",
+    "name": "3 Number",
+    "lat": 24.8552,
+    "lng": 67.1948,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 8
+  },
+  {
+    "id": "corridor-kl-2-5-number",
+    "cityId": "karachi",
+    "name": "2/5 Number",
+    "lat": 24.853,
+    "lng": 67.197,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 9
+  },
+  {
+    "id": "corridor-kl-2-number",
+    "cityId": "karachi",
+    "name": "2 Number",
+    "lat": 24.8508,
+    "lng": 67.1992,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 10
+  },
+  {
+    "id": "corridor-kl-1-5-number",
+    "cityId": "karachi",
+    "name": "1/5 Number",
+    "lat": 24.8486,
+    "lng": 67.2014,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 11
+  },
+  {
+    "id": "corridor-kl-1-number",
+    "cityId": "karachi",
+    "name": "1 Number",
+    "lat": 24.8464,
+    "lng": 67.2036,
+    "district": "Landhi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 12
+  },
+  {
+    "id": "corridor-kl-nasir-jump",
+    "cityId": "karachi",
+    "name": "Nasir Jump",
+    "lat": 24.8442,
+    "lng": 67.2058,
+    "district": "Korangi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 13
+  },
+  {
+    "id": "corridor-kl-lucknow-society",
+    "cityId": "karachi",
+    "name": "Lucknow Society",
+    "lat": 24.842,
+    "lng": 67.208,
+    "district": "Korangi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 14
+  },
+  {
+    "id": "corridor-kl-dar-ul-salam",
+    "cityId": "karachi",
+    "name": "Dar ul Salam Society",
+    "lat": 24.8398,
+    "lng": 67.2102,
+    "district": "Korangi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 15
+  },
+  {
+    "id": "corridor-kl-indus-hospital",
+    "cityId": "karachi",
+    "name": "Indus Hospital",
+    "lat": 24.8376,
+    "lng": 67.2124,
+    "district": "Korangi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 16
+  },
+  {
+    "id": "corridor-kl-crossing",
+    "cityId": "karachi",
+    "name": "Crossing",
+    "lat": 24.8354,
+    "lng": 67.2146,
+    "district": "Korangi",
+    "precise": true,
+    "corridorId": "korangi-landhi",
+    "sequence": 17
+  }
+]

@@ -1,4 +1,4 @@
-export type ScheduleMode = "weekdays" | "weekends" | "custom";
+export type ScheduleMode = "weekdays" | "weekends" | "daily" | "custom";
 export type RouteKind = "fixed" | "custom";
 export type StopKind = "pickup" | "dropoff";
 

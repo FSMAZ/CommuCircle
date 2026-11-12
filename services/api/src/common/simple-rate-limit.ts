@@ -1,4 +1,7 @@
-/** Tiny in-memory rate limiter for upload / chat bursts. */
+import { HttpException, HttpStatus } from "@nestjs/common";
+import type { Response } from "express";
+
+/** Tiny in-memory rate limiter for auth, upload, and chat bursts. */
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
 export function assertRateLimit(
@@ -20,4 +23,22 @@ export function assertRateLimit(
   }
   cur.count += 1;
   return { ok: true };
+}
+
+export function enforceRateLimit(
+  res: Response,
+  key: string,
+  limit: number,
+  windowMs: number,
+): void {
+  const result = assertRateLimit(key, limit, windowMs);
+  if (result.ok) return;
+  res.setHeader("Retry-After", String(result.retryAfterSec));
+  throw new HttpException(
+    {
+      code: "RATE_LIMITED",
+      message: `Too many attempts. Try again in ${result.retryAfterSec}s.`,
+    },
+    HttpStatus.TOO_MANY_REQUESTS,
+  );
 }

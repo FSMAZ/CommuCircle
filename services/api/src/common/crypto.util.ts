@@ -1,8 +1,16 @@
 import { createHash, randomBytes, randomInt } from "crypto";
 import * as argon2 from "argon2";
+import { resolveOtpCode } from "./production-safety";
+
+const ARGON2_OPTIONS = {
+  type: argon2.argon2id,
+  memoryCost: 65536,
+  timeCost: 3,
+  parallelism: 4,
+} as const;
 
 export async function hashPassword(password: string): Promise<string> {
-  return argon2.hash(password, { type: argon2.argon2id });
+  return argon2.hash(password, ARGON2_OPTIONS);
 }
 
 export async function verifyPassword(
@@ -25,9 +33,8 @@ export function generateOpaqueToken(): string {
 }
 
 export function generateOtp(): string {
-  if (process.env.OTP_DEV_FIXED && /^\d{6}$/.test(process.env.OTP_DEV_FIXED)) {
-    return process.env.OTP_DEV_FIXED;
-  }
+  const fixed = resolveOtpCode();
+  if (fixed) return fixed;
   return String(randomInt(0, 1_000_000)).padStart(6, "0");
 }
 

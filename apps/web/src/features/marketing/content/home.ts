@@ -1,133 +1,141 @@
+import { routes } from "@/constants/routes";
+
 export const homeCopy = {
   hero: {
-    title: "The safest way to share your daily commute.",
-    description:
-      "Ride with people from your company or campus, on the same roads, at the same hour, with trust built in before the engine starts.",
+    headline: "Move together.",
+    subline: "A more human way to share everyday journeys.",
+    body: "Connect with people heading your way, share everyday commutes, and make the journey feel a little less alone.",
+    eyebrow: "Now live across Pakistan",
+    primaryCta: "Sign up",
+    secondaryCta: "Sign in",
   },
-  problem: {
-    eyebrow: "The quiet fear",
-    title: "You shouldn’t have to brave a stranger to share a seat.",
-    description:
-      "Every morning, millions of empty passenger seats pass the same gates. And still, most of us drive alone, not because we love traffic, but because trust feels too expensive to risk.",
-    points: [
+  humanConnection: {
+    eyebrow: "The quiet truth",
+    title: "Your commute is already shared.",
+    paragraphs: [
+      "Every morning, thousands of people travel along the same roads, past the same turns, through the same neighbourhoods, toward similar destinations.",
+      "Most of us make that journey alone, even when someone nearby is heading the same way. Not because we don't care about company, but because we never had a calm way to connect.",
+      "CommuCircle is built for that everyday overlap: real routes, real schedules, real people in Pakistan who simply want the drive to feel a little more human.",
+    ],
+    image: "/images/landing/cc-morning-commute.jpg",
+    imageAlt: "Morning street in Pakistan with commuters starting their day",
+  },
+  howItWorks: {
+    eyebrow: "How it works",
+    title: "Four simple steps toward a shared journey.",
+    steps: [
       {
-        title: "A marketplace is not a neighborhood",
-        body: "When anyone can request a ride, you inherit anyone’s risk. Availability is not the same as belonging.",
+        title: "Choose your journey",
+        body: "Tell us where your day begins and where you're headed: home, work, campus, or anywhere in between.",
       },
       {
-        title: "One trip, zero context",
-        body: "A person you’ll never see again asks for your route, your time, your calm. That is a heavy ask for a Tuesday morning.",
+        title: "Set your schedule",
+        body: "Share the days and times you travel. CommuCircle works around the rhythm you already live.",
       },
       {
-        title: "Noise where you need quiet",
-        body: "Surge language and stranger chat don’t make you feel safer. They make you feel hurried.",
+        title: "Connect with people going your way",
+        body: "Find Captains with seats to spare, or Circlers looking for a seat along a route that already exists.",
+      },
+      {
+        title: "Move together",
+        body: "Share the road with people on a similar path: familiar faces, clearer expectations, less isolation in traffic.",
       },
     ],
+    image: "/images/landing/cc-dawn-journey.jpg",
+    imageAlt: "Open road at dawn suggesting a calm shared commute",
   },
-  solution: {
-    eyebrow: "A different promise",
-    title: "A circle of people who already share your road.",
-    description:
-      "CommuCircle is for colleagues and classmates with overlapping daily routes. We don’t start with a map pin. We start with who you already belong to.",
-    pull:
-      "Trust is the product. Community is the product. The ride is simply how you arrive.",
+  roles: {
+    eyebrow: "Two sides, one road",
+    title: "Captain or Circler. Same road, different seat.",
+    captain: {
+      label: "Captain",
+      title: "Already driving your route?",
+      body: "Share your empty seats with people heading your way. Same roads you take every day, with room for someone who belongs on the journey.",
+      image: "/images/landing/cc-captain-drive.jpg",
+      imageAlt: "Car on a daily commute route",
+    },
+    circler: {
+      label: "Circler",
+      title: "Heading the same way?",
+      body: "Find a seat with someone already making the journey. No theatrics, just a calmer way to travel alongside people going your direction.",
+      image: "/images/landing/cc-circler-ride.jpg",
+      imageAlt: "Passenger perspective of a shared commute",
+    },
   },
-  steps: [
-    {
-      step: "01",
-      title: "Enter through your door",
-      body: "Join with your company or university circle. Membership means something before anyone offers a seat.",
-    },
-    {
-      step: "02",
-      title: "Find your rhythm",
-      body: "Share the commute you already take, the exit, the hour, the familiar stretch of road.",
-    },
-    {
-      step: "03",
-      title: "Travel with faces you can place",
-      body: "Confirm, meet, and ride with clear identities and accountability that lives inside your circle.",
-    },
-  ],
   trust: {
-    eyebrow: "Emotional safety",
-    title: "Safety you can feel before you buckle in.",
+    eyebrow: "Trust & safety",
+    title: "Built for people you can recognise.",
     description:
-      "We design for the moment your hand hesitates on the door handle, and remove that hesitation with clarity, not slogans.",
+      "CommuCircle is designed around accountability, verification, and community behaviour, not anonymous one-off rides.",
     points: [
       {
-        title: "Verified circles",
-        body: "Access is tied to real workplaces and campuses, not anonymous open lists.",
+        title: "Profiles that feel real",
+        body: "Members build a clear identity before they share a seat: names, context, and the details that help you know who you're travelling with.",
       },
       {
-        title: "Repeated routes",
-        body: "Familiar patterns beat one-off roulette. Same roads. Same rhythm. Growing recognition.",
+        title: "Verification where it matters",
+        body: "Email, phone, and profile checks give everyone a clearer starting point before a journey is shared.",
       },
       {
-        title: "Human accountability",
-        body: "Ratings and reporting that matter because you’ll see these people again.",
+        title: "Community behaviour",
+        body: "Reviews and reporting help the circle stay respectful, because shared commutes work when people feel accountable to each other.",
       },
       {
-        title: "Calm product craft",
-        body: "No pressure theater. Clear choices. Time to decide without a countdown clock.",
+        title: "Safer shared journeys",
+        body: "Recurring routes, familiar schedules, and transparent expectations, so the journey feels considered, not rushed.",
+      },
+    ],
+    image: "/images/landing/cc-trust-community.jpg",
+    imageAlt: "People together in natural light",
+  },
+  community: {
+    eyebrow: "Community vision",
+    title: "Every commute is a network.",
+    paragraphs: [
+      "A morning drive is never just A to B. It's neighbourhoods, workplaces, campuses, and the small routines that connect them.",
+      "When everyday journeys overlap, communities grow quieter and stronger: fewer empty seats, more familiar faces, roads that feel a little less anonymous.",
+      "CommuCircle is for Pakistan's daily commuters who believe sharing a route can be dignified, warm, and worth showing up for.",
+    ],
+    links: [
+      {
+        title: "For companies",
+        body: "Bring calmer commutes to your workplace.",
+        href: routes.companies,
+      },
+      {
+        title: "For universities",
+        body: "Help students and staff travel with more confidence.",
+        href: routes.universities,
       },
     ],
   },
-  stats: [
-    { value: 1, suffix: "", label: "Seat filled can spare one lonely drive" },
-    { value: 2, suffix: "×", label: "Eyes on the road when you ride together" },
-    { value: 100, suffix: "%", label: "Focus on trust before the trip begins" },
-  ],
-  audiences: [
-    {
-      title: "For companies",
-      body: "A commute benefit people actually use, fewer solo cars at the gate, more colleagues arriving as humans.",
-      href: "/companies",
-      label: "Explore for workplaces",
-    },
-    {
-      title: "For universities",
-      body: "Safer student mobility between home, campus, and internship corridors, with an institution behind the circle.",
-      href: "/universities",
-      label: "Explore for campuses",
-    },
-  ],
-  voices: [
-    {
-      quote:
-        "I stopped calculating risk in the parking lot. Same badge. Same exit. Same quiet drive.",
-      name: "Amina R.",
-      role: "Product designer · early circle",
-    },
-    {
-      quote:
-        "It feels like the carpool your parents talked about, just built for people who share a building.",
-      name: "Daniel K.",
-      role: "Operations lead · early circle",
-    },
-    {
-      quote:
-        "Late campus runs stopped feeling lonely. I knew who was picking me up, and why we both belonged there.",
-      name: "Sofia M.",
-      role: "Graduate student · early circle",
-    },
-  ],
+  join: {
+    eyebrow: "Join the circle",
+    title: "Your commute starts here.",
+    body: "Create your account, set your route and weekly schedule, and find people already heading your way.",
+    primaryCta: "Sign up",
+    secondaryCta: "Sign in",
+  },
   faqs: [
     {
-      q: "Is this another taxi app?",
-      a: "No. CommuCircle is for people who already share a workplace or campus and a daily route. We organize trust first, then the ride.",
+      q: "Is CommuCircle live?",
+      a: "Yes. CommuCircle is live. Sign up, complete your profile, set your route and weekly schedule, and start matching with people on similar journeys.",
     },
     {
-      q: "Who gets in?",
-      a: "Members join through verified company or university circles. Anonymous open-market matching is not our model.",
+      q: "What is a Captain and a Circler?",
+      a: "A Captain shares a car along a regular route. A Circler is looking for a seat with someone already heading that way.",
     },
     {
-      q: "What makes it feel safer?",
-      a: "Circle-level verification, clear identities, route familiarity, and accountability among people who share a real institution.",
+      q: "What are routes and stops?",
+      a: "A route is your regular corridor. Stops are points along that path where Circlers can join or leave. Captains define both before matching begins.",
     },
     {
-      q: "When can I join?",
-      a: "We’re opening circles carefully. Reach out if your workplace or campus wants to be among the first.",
+      q: "Is this for strangers?",
+      a: "CommuCircle is built for people with overlapping routes and schedules, often through workplaces, universities, and shared communities.",
+    },
+    {
+      q: "How do I get started?",
+      a: "Create a free account, tell us about your journey, and set your schedule. You'll land on your dashboard ready to explore matches.",
     },
   ],
 } as const;

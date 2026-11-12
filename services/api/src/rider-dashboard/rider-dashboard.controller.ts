@@ -8,15 +8,19 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from "@nestjs/common";
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import { PreLaunchGuard } from "../common/pre-launch.guard";
 import {
   CreateSavedRouteDto,
   FavoriteDriverDto,
+  CreateRiderReviewDto,
 } from "./rider-dashboard.dto";
 import { RiderDashboardService } from "./rider-dashboard.service";
 
 @Controller("v1/me/rider")
+@UseGuards(PreLaunchGuard)
 export class RiderDashboardController {
   constructor(private readonly dashboard: RiderDashboardService) {}
 
@@ -57,6 +61,15 @@ export class RiderDashboardController {
     @Param("driverAccountId", ParseUUIDPipe) driverAccountId: string,
   ) {
     return this.dashboard.removeFavorite(user.accountId, driverAccountId);
+  }
+
+  @Post("reviews")
+  @HttpCode(201)
+  createReview(
+    @CurrentUser() user: AuthUser,
+    @Body() body: CreateRiderReviewDto,
+  ) {
+    return this.dashboard.createReview(user.accountId, body);
   }
 
   @Patch("notifications/:id/read")

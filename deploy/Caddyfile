@@ -5,8 +5,8 @@
 commucircle.com, www.commucircle.com {
 	encode gzip zstd
 
-	@uploads path /uploads/*
-	handle @uploads {
+	@api path /v1/* /realtime* /uploads/*
+	handle @api {
 		reverse_proxy api:3001
 	}
 
@@ -18,8 +18,8 @@ commucircle.com, www.commucircle.com {
 admin.commucircle.com {
 	encode gzip zstd
 
-	@uploads path /uploads/*
-	handle @uploads {
+	@api path /v1/* /realtime* /uploads/*
+	handle @api {
 		reverse_proxy api:3001
 	}
 

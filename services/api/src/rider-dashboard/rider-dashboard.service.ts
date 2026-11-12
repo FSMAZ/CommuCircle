@@ -7,14 +7,23 @@ import {
 import {
   CommuteTripStatus,
   DailyRouteStatus,
+  ReviewStatus,
   RideRequestStatus,
+  RouteOwnerRole,
   type DailyRoute,
   type Profile,
   type RideRequest,
   type RouteStop,
 } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
-import { haversineMeters } from "../discovery/geo";
+import { ensureRiderProfile } from "../common/ensure-rider";
+import { requireRiderProfile } from "../common/route-ownership";
+import { NotificationService } from "../notifications/notification.service";
+import { NotificationEventType } from "../notifications/notification.types";
+import { scoreRouteForRider } from "../discovery/matching-engine";
+import { resolveRiderCorridor } from "../discovery/structured-corridor";
+import { toPublicRideRequestStatus } from "../discovery/ride-request-policy";
+import { BlocksService } from "../blocks/blocks.service";
 import {
   CreateSavedRouteDto,
 } from "./rider-dashboard.dto";
@@ -33,11 +42,14 @@ type RiderDataShape = {
 };
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
-const NEARBY_RADIUS_M = 2500;
 
 @Injectable()
 export class RiderDashboardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationService,
+    private readonly blocks: BlocksService,
+  ) {}
 
   private todayKey() {
     return new Date().toISOString().slice(0, 10);
@@ -48,41 +60,7 @@ export class RiderDashboardService {
   }
 
   async requireRider(accountId: string) {
-    const account = await this.prisma.account.findUniqueOrThrow({
-      where: { id: accountId },
-      include: { profile: true },
-    });
-    let profile = account.profile;
-    if (!profile || profile.hasVehicle !== false) {
-      throw new ForbiddenException({
-        code: "NOT_A_RIDER",
-        message: "This dashboard is for members looking for a seat.",
-      });
-    }
-    // Product onboarding is enough: heal legacy riders missing riderSetupCompletedAt.
-    if (!profile.riderSetupCompletedAt) {
-      if (!profile.setupCompletedAt && !profile.homeArea) {
-        throw new ForbiddenException({
-          code: "RIDER_SETUP_INCOMPLETE",
-          message: "Finish setup first.",
-        });
-      }
-      profile = await this.prisma.profile.update({
-        where: { accountId },
-        data: {
-          riderSetupCompletedAt: new Date(),
-          riderData: (profile.riderData ?? {
-            commuteRoute: {
-              from: profile.homeArea ?? "",
-              to: profile.workArea ?? "",
-            },
-            pickupArea: profile.homeArea,
-            dropoffArea: profile.workArea,
-          }) as object,
-        },
-      });
-    }
-    return { account, profile };
+    return ensureRiderProfile(this.prisma, accountId);
   }
 
   serializeRide(
@@ -108,15 +86,11 @@ export class RiderDashboardService {
       arrivalTime: req.stop?.arrivalTime ?? req.route.homeArrivalTime,
     };
     const contactPhone =
-      req.status === RideRequestStatus.accepted &&
-      req.driver.phoneVerifiedAt &&
-      req.driver.phoneE164
-        ? req.driver.phoneE164
-        : null;
+      req.status === RideRequestStatus.accepted ? req.driver.phoneE164 : null;
 
     return {
       requestId: req.id,
-      status: req.status,
+      status: toPublicRideRequestStatus(req.status),
       walkMeters: req.walkMeters,
       walkMinutes: req.walkMinutes,
       pickup,
@@ -241,10 +215,113 @@ export class RiderDashboardService {
     });
 
     const savedRoutes = await this.prisma.riderSavedRoute.findMany({
-      where: { accountId },
+      where: {
+        accountId,
+        commuteRoute: { status: DailyRouteStatus.active },
+      },
+      include: { commuteRoute: true },
       orderBy: { updatedAt: "desc" },
       take: 20,
     });
+
+    const primarySaved = savedRoutes[0] ?? null;
+    const corridor = resolveRiderCorridor(
+      profile,
+      primarySaved
+        ? {
+            homeAddress: primarySaved.homeAddress,
+            homeLat: primarySaved.homeLat,
+            homeLng: primarySaved.homeLng,
+            destAddress: primarySaved.destAddress,
+            destLat: primarySaved.destLat,
+            destLng: primarySaved.destLng,
+          }
+        : null,
+    );
+
+    const blockedIds = await this.blocks.blockedPeerIds(accountId);
+    const defaultRadius = Math.min(
+      3000,
+      Math.max(
+        1500,
+        (((profile.riderData ?? {}) as RiderDataShape & {
+          maxWalkMinutes?: number;
+          preferences?: { maxWalkMinutes?: number };
+        }).preferences?.maxWalkMinutes ?? 20) * 80,
+      ),
+    );
+
+    let matchedRoutes: Array<{
+      id: string;
+      dailyRouteId: string;
+      stopId: string | null;
+      score: number;
+      walkMeters: number;
+      walkMinutes: number;
+      eta: string | null;
+      from: string;
+      to: string;
+      seatsAvailable: number;
+      scheduleDays: string[];
+      driverName: string;
+      driverAccountId: string;
+      reasons: string[];
+    }> = [];
+
+    if (corridor) {
+      const candidates = await this.prisma.dailyRoute.findMany({
+        where: {
+          status: DailyRouteStatus.active,
+          accountId: { not: accountId },
+          seatsAvailable: { gt: 0 },
+          account: {
+            profile: {
+              hasVehicle: true,
+              reviewStatus: ReviewStatus.approved,
+            },
+          },
+        },
+        include: {
+          stops: { orderBy: { sequence: "asc" } },
+          account: { include: { profile: true } },
+        },
+        take: 60,
+      });
+
+      matchedRoutes = candidates
+        .filter((r) => !blockedIds.has(r.accountId))
+        .flatMap((route) => {
+          const scored = scoreRouteForRider({
+            route,
+            home: corridor.home,
+            destination: corridor.destination,
+            radiusMeters: defaultRadius,
+            riderProfile: profile,
+          });
+          const best = scored[0];
+          if (!best) return [];
+          return [
+            {
+              id: `${route.id}:${best.stopId ?? "home"}`,
+              dailyRouteId: route.id,
+              stopId: best.stopId,
+              score: best.score,
+              walkMeters: best.walkMeters,
+              walkMinutes: best.walkMinutes,
+              eta: best.arrivalTime ?? route.homeArrivalTime,
+              from: route.homeAddress,
+              to: route.destAddress,
+              seatsAvailable: route.seatsAvailable,
+              scheduleDays: route.scheduleDays,
+              driverName: route.account.profile?.displayName ?? "Member",
+              driverAccountId: route.accountId,
+              reasons: best.reasons,
+            },
+          ];
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8);
+    }
 
     const notifications = await this.prisma.appNotification.findMany({
       where: { accountId },
@@ -252,77 +329,17 @@ export class RiderDashboardService {
       take: 30,
     });
 
-    // Nearby routes running today near rider home (today’s ride or recent history)
-    const homeLat =
-      todayRide?.home.lat ?? history[0]?.riderHomeLat ?? null;
-    const homeLng =
-      todayRide?.home.lng ?? history[0]?.riderHomeLng ?? null;
-
-    let nearbyRoutes: Array<{
-      id: string;
-      name: string | null;
-      from: string;
-      to: string;
-      seatsAvailable: number;
-      scheduleDays: string[];
-      distanceMeters: number | null;
-      driverName: string;
-    }> = [];
-
-    if (homeLat != null && homeLng != null) {
-      const candidates = await this.prisma.dailyRoute.findMany({
-        where: {
-          status: DailyRouteStatus.active,
-          accountId: { not: accountId },
-          seatsAvailable: { gt: 0 },
-        },
-        include: { account: { include: { profile: true } } },
-        take: 40,
-      });
-      nearbyRoutes = candidates
-        .filter((r) => r.scheduleDays.includes(day))
-        .map((r) => {
-          const d = Math.round(
-            haversineMeters(
-              { lat: homeLat, lng: homeLng },
-              { lat: r.homeLat, lng: r.homeLng },
-            ),
-          );
-          return {
-            id: r.id,
-            name: r.name,
-            from: r.homeAddress,
-            to: r.destAddress,
-            seatsAvailable: r.seatsAvailable,
-            scheduleDays: r.scheduleDays,
-            distanceMeters: d,
-            driverName: r.account.profile?.displayName ?? "Member",
-          };
-        })
-        .filter((r) => (r.distanceMeters ?? 99999) <= NEARBY_RADIUS_M)
-        .sort((a, b) => (a.distanceMeters ?? 0) - (b.distanceMeters ?? 0))
-        .slice(0, 8);
-    }
-
-    // Seed a helpful notification once if empty and they have a pending/accepted ride
-    if (notifications.length === 0 && todayRide) {
-      const seeded = await this.prisma.appNotification.create({
-        data: {
-          accountId,
-          title:
-            todayRide.status === "accepted"
-              ? "Seat confirmed"
-              : "Request pending",
-          body:
-            todayRide.status === "accepted"
-              ? `Meet at ${todayRide.pickup.address.split(",")[0]}${todayRide.driverEta ? ` by ${todayRide.driverEta}` : ""}.`
-              : "Someone sharing seats will respond soon. We’ll notify you here.",
-          kind: todayRide.status === "accepted" ? "ride" : "info",
-          href: "/join",
-        },
-      });
-      notifications.unshift(seeded);
-    }
+    // Legacy nearby list — prefer structured matchedRoutes when present.
+    const nearbyRoutes = matchedRoutes.map((m) => ({
+      id: m.dailyRouteId,
+      name: null as string | null,
+      from: m.from,
+      to: m.to,
+      seatsAvailable: m.seatsAvailable,
+      scheduleDays: m.scheduleDays,
+      distanceMeters: m.walkMeters,
+      driverName: m.driverName,
+    }));
 
     const unreadCount = notifications.filter((n) => !n.readAt).length;
 
@@ -337,6 +354,17 @@ export class RiderDashboardService {
           dropoffArea: riderData.dropoffArea ?? profile.workArea,
         },
       },
+      commuteRoute: corridor
+        ? {
+            home: corridor.home,
+            destination: corridor.destination,
+            source: corridor.source,
+            homeStructured: corridor.homeStructured,
+            destinationStructured: corridor.destinationStructured,
+          }
+        : null,
+      openRequests: openRequests.map((r) => this.serializeRide(r, null)),
+      matchedRoutes,
       serviceDate,
       dayLabel: day,
       todayRide,
@@ -355,6 +383,8 @@ export class RiderDashboardService {
       driverTripStatus: todayRide?.driverTripStatus ?? null,
       savedRoutes: savedRoutes.map((s) => ({
         id: s.id,
+        commuteRouteId: s.commuteRouteId,
+        ownerRole: "RIDER" as const,
         name: s.name,
         home: {
           address: s.homeAddress,
@@ -392,39 +422,51 @@ export class RiderDashboardService {
   }
 
   async saveRoute(accountId: string, body: CreateSavedRouteDto) {
-    await this.requireRider(accountId);
-    const created = await this.prisma.riderSavedRoute.create({
+    await requireRiderProfile(this.prisma, accountId);
+    const created = await this.prisma.commuteRoute.create({
       data: {
         accountId,
-        name: body.name?.trim() || null,
-        homeAddress: body.home.address.trim(),
-        homeLat: body.home.lat,
-        homeLng: body.home.lng,
-        destAddress: body.destination.address.trim(),
-        destLat: body.destination.lat,
-        destLng: body.destination.lng,
+        ownerRole: RouteOwnerRole.RIDER,
+        status: DailyRouteStatus.active,
+        riderSavedRoute: {
+          create: {
+            accountId,
+            name: body.name?.trim() || null,
+            homeAddress: body.home.address.trim(),
+            homeLat: body.home.lat,
+            homeLng: body.home.lng,
+            destAddress: body.destination.address.trim(),
+            destLat: body.destination.lat,
+            destLng: body.destination.lng,
+          },
+        },
       },
+      include: { riderSavedRoute: true },
     });
+    const saved = created.riderSavedRoute!;
     return {
-      id: created.id,
-      name: created.name,
+      id: saved.id,
+      commuteRouteId: created.id,
+      ownerRole: "RIDER" as const,
+      name: saved.name,
       home: {
-        address: created.homeAddress,
-        lat: created.homeLat,
-        lng: created.homeLng,
+        address: saved.homeAddress,
+        lat: saved.homeLat,
+        lng: saved.homeLng,
       },
       destination: {
-        address: created.destAddress,
-        lat: created.destLat,
-        lng: created.destLng,
+        address: saved.destAddress,
+        lat: saved.destLat,
+        lng: saved.destLng,
       },
     };
   }
 
   async deleteSavedRoute(accountId: string, id: string) {
-    await this.requireRider(accountId);
+    await requireRiderProfile(this.prisma, accountId);
     const existing = await this.prisma.riderSavedRoute.findFirst({
       where: { id, accountId },
+      select: { commuteRouteId: true },
     });
     if (!existing) {
       throw new NotFoundException({
@@ -432,7 +474,9 @@ export class RiderDashboardService {
         message: "Saved route not found.",
       });
     }
-    await this.prisma.riderSavedRoute.delete({ where: { id } });
+    await this.prisma.commuteRoute.delete({
+      where: { id: existing.commuteRouteId },
+    });
     return { message: "Saved route removed." };
   }
 
@@ -502,5 +546,75 @@ export class RiderDashboardService {
       data: { readAt: new Date() },
     });
     return { message: "All notifications marked read." };
+  }
+
+  async createReview(
+    accountId: string,
+    input: { rideRequestId: string; rating: number; body?: string },
+  ) {
+    await this.requireRider(accountId);
+    const req = await this.prisma.rideRequest.findFirst({
+      where: {
+        id: input.rideRequestId,
+        riderAccountId: accountId,
+        status: RideRequestStatus.accepted,
+      },
+    });
+    if (!req) {
+      throw new NotFoundException({
+        code: "REQUEST_NOT_FOUND",
+        message: "Accepted ride not found.",
+      });
+    }
+    const finished = await this.prisma.commuteTrip.findFirst({
+      where: {
+        dailyRouteId: req.dailyRouteId,
+        status: CommuteTripStatus.finished,
+        finishedAt: { gte: req.createdAt },
+      },
+      select: { id: true },
+    });
+    if (!finished) {
+      throw new BadRequestException({
+        code: "REVIEW_NOT_ELIGIBLE",
+        message: "Reviews open after that trip is finished.",
+      });
+    }
+    const existing = await this.prisma.commuteReview.findUnique({
+      where: {
+        authorAccountId_rideRequestId: {
+          authorAccountId: accountId,
+          rideRequestId: req.id,
+        },
+      },
+    });
+    if (existing) {
+      throw new BadRequestException({
+        code: "ALREADY_REVIEWED",
+        message: "You already reviewed this person for this ride.",
+      });
+    }
+    const review = await this.prisma.commuteReview.create({
+      data: {
+        authorAccountId: accountId,
+        subjectAccountId: req.driverAccountId,
+        rideRequestId: req.id,
+        rating: input.rating,
+        body: input.body?.trim() || null,
+      },
+    });
+    await this.notifications.publish({
+      accountId: req.driverAccountId,
+      type: NotificationEventType.ACCOUNT_UPDATED,
+      idempotencyKey: `ACCOUNT_UPDATED:review:${review.id}`,
+      referenceType: "review",
+      referenceId: review.id,
+    });
+    return {
+      id: review.id,
+      rating: review.rating,
+      body: review.body,
+      createdAt: review.createdAt.toISOString(),
+    };
   }
 }

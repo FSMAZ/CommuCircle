@@ -1,11 +1,33 @@
 "use client";
 
-import { Map, useMap } from "@vis.gl/react-google-maps";
+import L from "leaflet";
+import {
+  MapContainer,
+  Marker,
+  Polygon,
+  Polyline,
+  TileLayer,
+  useMap,
+} from "react-leaflet";
 import { useEffect, useMemo } from "react";
 
 import type { DiscoveryMatch, DiscoveryPlace } from "@/features/discovery/types";
-import { getMaps } from "@/features/routes/map/google-maps";
-import { MapControls } from "@/features/routes/map/map-controls";
+import { zonesForPoints } from "@/features/map/hex-cell";
+import { cityMapFrame, nearestCity } from "@/features/onboarding/pakistan-geo";
+import { decodePolylineToLatLng } from "@/features/routes/polyline";
+import { MapInvalidateSize } from "@/features/routes/map/leaflet-map-utils";
+import {
+  LEAFLET_MAP_TILES,
+  LEAFLET_MAP_LABELS_TILES,
+  LEAFLET_MAP_MAX_NATIVE_ZOOM,
+  LEAFLET_MAP_OPTIONS,
+  LEAFLET_MAX_ZOOM,
+  leafletPinIcon,
+  roadRouteStyle,
+} from "@/features/routes/map/leaflet-map-shared";
+
+import "leaflet/dist/leaflet.css";
+import "@/features/routes/map/route-map.css";
 
 type DiscoveryMapProps = {
   home: DiscoveryPlace | null;
@@ -15,7 +37,14 @@ type DiscoveryMapProps = {
   onSelectMatch: (id: string) => void;
 };
 
-const DEFAULT_CENTER = { lat: 24.8607, lng: 67.0011 };
+function FitBounds({ points }: { points: Array<[number, number]> }) {
+  const map = useMap();
+  useEffect(() => {
+    if (points.length < 1) return;
+    map.fitBounds(L.latLngBounds(points), { padding: [28, 28], maxZoom: 12 });
+  }, [map, points]);
+  return null;
+}
 
 export function DiscoveryMap({
   home,
@@ -24,232 +53,140 @@ export function DiscoveryMap({
   selectedId,
   onSelectMatch,
 }: DiscoveryMapProps) {
-  const center = useMemo(() => {
-    if (home) return { lat: home.lat, lng: home.lng };
-    if (destination) return { lat: destination.lat, lng: destination.lng };
-    return DEFAULT_CENTER;
-  }, [home, destination]);
-
   const selected = matches.find((m) => m.id === selectedId) ?? null;
 
-  return (
-    <Map
-      className="h-full w-full"
-      defaultCenter={center}
-      defaultZoom={13}
-      gestureHandling="greedy"
-      disableDefaultUI
-      clickableIcons={false}
-    >
-      <TrafficLayer />
-      <DiscoveryMarkers
-        home={home}
-        destination={destination}
-        matches={matches}
-        selectedId={selectedId}
-        onSelectMatch={onSelectMatch}
-      />
-      <WalkAndDriveLayer
-        home={home}
-        destination={destination}
-        selected={selected}
-      />
-      <MapControls className="absolute bottom-40 right-3 z-20" />
-    </Map>
+  const frame = useMemo(() => {
+    const pin = home ?? destination;
+    const cityId = pin ? nearestCity(pin.lat, pin.lng)?.id : null;
+    return cityMapFrame(cityId);
+  }, [home, destination]);
+
+  const center = frame.center;
+  const cityFit = useMemo(
+    () => [frame.bounds[0], frame.bounds[1]] as Array<[number, number]>,
+    [frame],
   );
-}
 
-function TrafficLayer() {
-  const map = useMap();
-  useEffect(() => {
-    const maps = getMaps();
-    if (!map || !maps) return;
-    const layer = new maps.TrafficLayer();
-    layer.setMap(map);
-    return () => layer.setMap(null);
-  }, [map]);
-  return null;
-}
-
-function DiscoveryMarkers({
-  home,
-  destination,
-  matches,
-  selectedId,
-  onSelectMatch,
-}: DiscoveryMapProps) {
-  const map = useMap();
-
-  useEffect(() => {
-    const maps = getMaps();
-    if (!map || !maps) return;
-    const markers: google.maps.Marker[] = [];
-    const listeners: google.maps.MapsEventListener[] = [];
-
-    function pin(
-      pos: { lat: number; lng: number },
-      label: string,
-      color: string,
-      scale = 12,
-      onClick?: () => void,
-    ) {
-      const marker = new maps!.Marker({
-        map,
-        position: pos,
-        label: {
-          text: label,
-          color: "#fff",
-          fontWeight: "700",
-          fontSize: "10px",
-        },
-        icon: {
-          path: maps!.SymbolPath.CIRCLE,
-          scale,
-          fillColor: color,
-          fillOpacity: 1,
-          strokeColor: "#fff",
-          strokeWeight: 2,
-        },
-        zIndex: onClick ? 10 : 5,
-      });
-      if (onClick) listeners.push(marker.addListener("click", onClick));
-      markers.push(marker);
+  const drivePath = useMemo(() => {
+    if (!selected) return [] as Array<[number, number]>;
+    const encoded = selected.routePreview.encodedPolyline;
+    if (encoded) {
+      const decoded = decodePolylineToLatLng(encoded);
+      if (decoded.length >= 2) return decoded;
     }
-
-    if (home) pin(home, "You", "#1D4ED8", 11);
-    if (destination) pin(destination, "To", "#0F5C4C", 11);
-
-    matches.forEach((m, i) => {
-      const selected = m.id === selectedId;
-      pin(
-        { lat: m.stopLat, lng: m.stopLng },
-        String(i + 1),
-        selected ? "#C45C26" : "#0F5C4C",
-        selected ? 15 : 12,
-        () => onSelectMatch(m.id),
-      );
-    });
-
-    const bounds = new maps.LatLngBounds();
-    let has = false;
-    if (home) {
-      bounds.extend(home);
-      has = true;
-    }
-    if (destination) {
-      bounds.extend(destination);
-      has = true;
-    }
-    matches.forEach((m) => {
-      bounds.extend({ lat: m.stopLat, lng: m.stopLng });
-      has = true;
-    });
-    if (has) map.fitBounds(bounds, 64);
-
-    return () => {
-      listeners.forEach((l) => l.remove());
-      markers.forEach((m) => m.setMap(null));
-    };
-  }, [map, home, destination, matches, selectedId, onSelectMatch]);
-
-  return null;
-}
-
-function WalkAndDriveLayer({
-  home,
-  destination,
-  selected,
-}: {
-  home: DiscoveryPlace | null;
-  destination: DiscoveryPlace | null;
-  selected: DiscoveryMatch | null;
-}) {
-  const map = useMap();
-
-  useEffect(() => {
-    const maps = getMaps();
-    if (!map || !maps || !home || !selected) return;
-
-    const polys: google.maps.Polyline[] = [];
-
-    // Straight / encoded paths only: no Directions API (billing).
-    polys.push(
-      new maps.Polyline({
-        map,
-        path: [
-          { lat: home.lat, lng: home.lng },
-          { lat: selected.stopLat, lng: selected.stopLng },
-        ],
-        strokeOpacity: 0,
-        icons: [
-          {
-            icon: {
-              path: "M 0,-1 0,1",
-              strokeOpacity: 1,
-              scale: 3,
-              strokeColor: "#1D4ED8",
-            },
-            offset: "0",
-            repeat: "11px",
-          },
-        ],
-      }),
-    );
-
-    const driveDest = destination ?? {
+    const dest = destination ?? {
       lat: selected.routePreview.destLat ?? selected.stopLat,
       lng: selected.routePreview.destLng ?? selected.stopLng,
     };
+    return [
+      [selected.stopLat, selected.stopLng],
+      [dest.lat, dest.lng],
+    ] as Array<[number, number]>;
+  }, [selected, destination]);
 
-    if (
-      selected.routePreview.encodedPolyline &&
-      maps.geometry?.encoding
-    ) {
-      try {
-        polys.push(
-          new maps.Polyline({
-            map,
-            path: maps.geometry.encoding.decodePath(
-              selected.routePreview.encodedPolyline,
-            ),
-            strokeColor: "#0F5C4C",
-            strokeOpacity: 0.55,
-            strokeWeight: 4,
-          }),
-        );
-      } catch {
-        polys.push(
-          new maps.Polyline({
-            map,
-            path: [
-              { lat: selected.stopLat, lng: selected.stopLng },
-              { lat: driveDest.lat, lng: driveDest.lng },
-            ],
-            strokeColor: "#0F5C4C",
-            strokeOpacity: 0.55,
-            strokeWeight: 4,
-          }),
-        );
+  const walkPath = useMemo(() => {
+    if (!home || !selected) return [] as Array<[number, number]>;
+    return [
+      [home.lat, home.lng],
+      [selected.stopLat, selected.stopLng],
+    ] as Array<[number, number]>;
+  }, [home, selected]);
+
+  const zones = useMemo(() => {
+    const points: Array<{ lat: number; lng: number }> = [];
+    if (home) points.push(home);
+    if (destination) points.push(destination);
+    if (home && destination) {
+      const steps = 8;
+      for (let i = 1; i < steps; i += 1) {
+        const t = i / steps;
+        points.push({
+          lat: home.lat + (destination.lat - home.lat) * t,
+          lng: home.lng + (destination.lng - home.lng) * t,
+        });
       }
-    } else {
-      polys.push(
-        new maps.Polyline({
-          map,
-          path: [
-            { lat: selected.stopLat, lng: selected.stopLng },
-            { lat: driveDest.lat, lng: driveDest.lng },
-          ],
-          strokeColor: "#0F5C4C",
-          strokeOpacity: 0.55,
-          strokeWeight: 4,
-        }),
-      );
     }
+    for (const pair of drivePath) points.push({ lat: pair[0], lng: pair[1] });
+    return zonesForPoints(points);
+  }, [home, destination, drivePath]);
 
-    return () => {
-      polys.forEach((p) => p.setMap(null));
-    };
-  }, [map, home, destination, selected]);
+  const styles = roadRouteStyle();
 
-  return null;
+  return (
+    <MapContainer
+      center={center}
+      zoom={11}
+      scrollWheelZoom
+      className="cc-route-map h-full min-h-[180px] w-full"
+      {...LEAFLET_MAP_OPTIONS}
+      minZoom={9}
+    >
+      <TileLayer
+        url={LEAFLET_MAP_TILES}
+        maxZoom={LEAFLET_MAX_ZOOM}
+        maxNativeZoom={LEAFLET_MAP_MAX_NATIVE_ZOOM}
+        className="cc-tiles"
+      />
+      <TileLayer
+        url={LEAFLET_MAP_LABELS_TILES}
+        maxZoom={LEAFLET_MAX_ZOOM}
+        maxNativeZoom={LEAFLET_MAP_MAX_NATIVE_ZOOM}
+        className="cc-tiles cc-tiles--labels"
+      />
+      <MapInvalidateSize />
+      <FitBounds points={cityFit} />
+      {zones.map((zone) => (
+        <Polygon
+          key={zone.id}
+          positions={zone.ring.map((point) => [point.lat, point.lng])}
+          pathOptions={{
+            color: "#009e46",
+            weight: 1.5,
+            opacity: 0.9,
+            fillColor: "#70b94b",
+            fillOpacity: 0.28,
+          }}
+        />
+      ))}
+      {walkPath.length > 1 ? (
+        <Polyline
+          positions={walkPath}
+          pathOptions={{
+            color: "#1D4ED8",
+            weight: 4,
+            opacity: 0.85,
+            dashArray: "8, 10",
+            lineJoin: "round",
+            lineCap: "round",
+          }}
+        />
+      ) : null}
+      {drivePath.length > 1 ? (
+        <>
+          <Polyline positions={drivePath} pathOptions={styles.casing} />
+          <Polyline positions={drivePath} pathOptions={styles.line} />
+        </>
+      ) : null}
+      {home ? (
+        <Marker position={[home.lat, home.lng]} icon={leafletPinIcon("#1D4ED8", "You", 28)} />
+      ) : null}
+      {destination ? (
+        <Marker
+          position={[destination.lat, destination.lng]}
+          icon={leafletPinIcon("#0F5C4C", "To", 28)}
+        />
+      ) : null}
+      {matches.map((m, i) => {
+        const active = m.id === selectedId;
+        return (
+          <Marker
+            key={m.id}
+            position={[m.stopLat, m.stopLng]}
+            icon={leafletPinIcon(active ? "#C45C26" : "#0F5C4C", String(i + 1), active ? 34 : 30)}
+            eventHandlers={{ click: () => onSelectMatch(m.id) }}
+          />
+        );
+      })}
+    </MapContainer>
+  );
 }

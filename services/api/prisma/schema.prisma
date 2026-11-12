@@ -28,6 +28,7 @@ enum RouteStopKind {
 enum ScheduleMode {
   weekdays
   weekends
+  daily
   custom
 }
 
@@ -42,11 +43,24 @@ enum DailyRouteStatus {
   archived
 }
 
+/// Role context for a member-owned commute corridor (Captain vs Circler).
+enum RouteOwnerRole {
+  DRIVER
+  RIDER
+}
+
 enum RideRequestStatus {
   pending
   accepted
   declined
   cancelled
+}
+
+/// How Circler pays Captain for a shared seat (manual settle — no PSP yet).
+enum PaymentMethod {
+  cash
+  easypaisa
+  jazzcash
 }
 
 enum CommuteTripStatus {
@@ -86,6 +100,7 @@ model Account {
   devices             TrustedDevice[]
   consents            ConsentAcknowledgement[]
   securityLogs        SecurityEvent[]
+  commuteRoutes        CommuteRoute[]
   dailyRoutes          DailyRoute[]
   rideRequestsAsRider  RideRequest[] @relation("RideRequestsAsRider")
   rideRequestsAsDriver RideRequest[] @relation("RideRequestsAsDriver")
@@ -100,6 +115,14 @@ model Account {
   conversationsAsDriver Conversation[] @relation("ConversationDriver")
   chatMessagesSent      ChatMessage[]
   reviewsGivenAsAdmin   Profile[] @relation("ProfileReviewedBy")
+  blocksCreated         AccountBlock[] @relation("BlocksCreated")
+  blocksReceived        AccountBlock[] @relation("BlocksReceived")
+  pushDevices           PushDevice[]
+  rewardAccount         RewardAccount?
+  referralCode          ReferralCode?
+  referralsMade         ReferralAttribution[] @relation("Referrer")
+  referredBy            ReferralAttribution?  @relation("Referred")
+  entitlements          FeatureEntitlement[]
 
   @@map("accounts")
 }
@@ -113,9 +136,16 @@ model Profile {
   driverData  Json?    @map("driver_data")
   riderData   Json?    @map("rider_data")
   commutePrefs Json?   @map("commute_prefs")
+  /// Preferred settle method + wallet numbers (EasyPaisa / JazzCash).
+  paymentPrefs Json?   @map("payment_prefs")
   homeArea    String?  @map("home_area")
   workArea    String?  @map("work_area")
+  homeLat     Float?   @map("home_lat")
+  homeLng     Float?   @map("home_lng")
+  workLat     Float?   @map("work_lat")
+  workLng     Float?   @map("work_lng")
   notificationsEnabled Boolean? @map("notifications_enabled")
+  notificationCategories Json? @map("notification_categories")
   /// Current product onboarding step id for resume (e.g. welcome, avatar, ...)
   setupStep   String?  @map("setup_step")
   setupCompletedAt DateTime? @map("setup_completed_at")
@@ -125,6 +155,10 @@ model Profile {
   riderSetupCompletedAt DateTime? @map("rider_setup_completed_at")
   /// Post-dashboard details (vehicles, NIC, verifications).
   detailsSetupCompletedAt DateTime? @map("details_setup_completed_at")
+  /// Basic identity (name + reachable contact) marked complete.
+  identityCompletedAt DateTime? @map("identity_completed_at")
+  /// When a CNIC/NIC number was last saved on the profile.
+  nicSubmittedAt DateTime? @map("nic_submitted_at")
   nic         String?  @map("nic")
   reviewStatus ReviewStatus @default(not_required) @map("review_status")
   reviewNote  String?  @map("review_note") @db.Text
@@ -243,9 +277,28 @@ model SecurityEvent {
   @@map("security_events")
 }
 
+/// Canonical route identity — ownership and role context for all commute corridors.
+model CommuteRoute {
+  id        String           @id @default(uuid()) @db.Uuid
+  accountId String           @map("account_id") @db.Uuid
+  ownerRole RouteOwnerRole   @map("owner_role")
+  status    DailyRouteStatus @default(active)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  account         Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  dailyRoute      DailyRoute?
+  riderSavedRoute RiderSavedRoute?
+
+  @@index([accountId, ownerRole, status])
+  @@index([ownerRole, status])
+  @@map("commute_routes")
+}
+
 /// Reusable recurring commute corridor for drivers.
 model DailyRoute {
   id               String           @id @default(uuid()) @db.Uuid
+  commuteRouteId   String           @unique @map("commute_route_id") @db.Uuid
   accountId        String           @map("account_id") @db.Uuid
   name             String?
   homeAddress      String           @map("home_address")
@@ -272,6 +325,7 @@ model DailyRoute {
   updatedAt        DateTime         @updatedAt @map("updated_at")
 
   account      Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  commuteRoute CommuteRoute  @relation(fields: [commuteRouteId], references: [id], onDelete: Cascade)
   stops        RouteStop[]
   rideRequests RideRequest[]
   commuteTrips CommuteTrip[]
@@ -320,6 +374,9 @@ model RideRequest {
   walkMeters      Int               @map("walk_meters")
   walkMinutes     Int               @map("walk_minutes")
   note            String?           @db.Text
+  paymentMethod   PaymentMethod     @default(cash) @map("payment_method")
+  /// Wallet / account number when paymentMethod is easypaisa or jazzcash.
+  paymentAccount  String?           @map("payment_account")
   createdAt       DateTime          @default(now()) @map("created_at")
   updatedAt       DateTime          @updatedAt @map("updated_at")
 
@@ -354,14 +411,17 @@ model CommunityArea {
 }
 
 model Conversation {
-  id               String   @id @default(uuid()) @db.Uuid
-  rideRequestId    String   @unique @map("ride_request_id") @db.Uuid
-  riderAccountId   String   @map("rider_account_id") @db.Uuid
-  driverAccountId  String   @map("driver_account_id") @db.Uuid
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  id               String    @id @default(uuid()) @db.Uuid
+  /// Null for a direct contact thread that is not tied to a seat request.
+  rideRequestId    String?   @unique @map("ride_request_id") @db.Uuid
+  riderAccountId   String    @map("rider_account_id") @db.Uuid
+  driverAccountId  String    @map("driver_account_id") @db.Uuid
+  riderLastReadAt  DateTime? @map("rider_last_read_at")
+  driverLastReadAt DateTime? @map("driver_last_read_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  rideRequest RideRequest  @relation(fields: [rideRequestId], references: [id], onDelete: Cascade)
+  rideRequest RideRequest? @relation(fields: [rideRequestId], references: [id], onDelete: Cascade)
   rider       Account      @relation("ConversationRider", fields: [riderAccountId], references: [id], onDelete: Cascade)
   driver      Account      @relation("ConversationDriver", fields: [driverAccountId], references: [id], onDelete: Cascade)
   messages    ChatMessage[]
@@ -396,6 +456,11 @@ model CommuteTrip {
   startedAt    DateTime          @map("started_at")
   pausedAt     DateTime?         @map("paused_at")
   finishedAt   DateTime?         @map("finished_at")
+  /// Latest authenticated driver fix during an active trip. Not a GPS history.
+  liveLat      Float?            @map("live_lat")
+  liveLng      Float?            @map("live_lng")
+  liveHeading  Float?            @map("live_heading")
+  liveAt       DateTime?         @map("live_at")
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @updatedAt @map("updated_at")
 
@@ -424,8 +489,9 @@ model FavoriteDriver {
 
 /// Rider’s saved home → destination corridors for quick rediscovery.
 model RiderSavedRoute {
-  id          String   @id @default(uuid()) @db.Uuid
-  accountId   String   @map("account_id") @db.Uuid
+  id             String           @id @default(uuid()) @db.Uuid
+  commuteRouteId String           @unique @map("commute_route_id") @db.Uuid
+  accountId      String           @map("account_id") @db.Uuid
   name        String?
   homeAddress String   @map("home_address")
   homeLat     Float    @map("home_lat")
@@ -436,25 +502,36 @@ model RiderSavedRoute {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account      Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  commuteRoute CommuteRoute @relation(fields: [commuteRouteId], references: [id], onDelete: Cascade)
 
   @@index([accountId])
   @@map("rider_saved_routes")
 }
 
 model AppNotification {
-  id        String    @id @default(uuid()) @db.Uuid
-  accountId String    @map("account_id") @db.Uuid
-  title     String
-  body      String
-  kind      String    @default("info")
-  href      String?
-  readAt    DateTime? @map("read_at")
-  createdAt DateTime  @default(now()) @map("created_at")
+  id              String    @id @default(uuid()) @db.Uuid
+  accountId       String    @map("account_id") @db.Uuid
+  title           String
+  body            String
+  kind            String    @default("info")
+  href            String?
+  eventType       String    @default("LEGACY") @map("event_type")
+  category        String    @default("SYSTEM")
+  referenceType   String?   @map("reference_type")
+  referenceId     String?   @map("reference_id")
+  priority        String    @default("NORMAL")
+  deliveryStatus  String    @default("pending") @map("delivery_status")
+  deliveredAt     DateTime? @map("delivered_at")
+  idempotencyKey  String?   @unique @map("idempotency_key")
+  metadata        Json?
+  readAt          DateTime? @map("read_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
 
   account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
   @@index([accountId, createdAt(sort: Desc)])
+  @@index([accountId, readAt])
   @@map("app_notifications")
 }
 
@@ -476,4 +553,271 @@ model CommuteReview {
   @@index([subjectAccountId, createdAt(sort: Desc)])
   @@index([authorAccountId])
   @@map("commute_reviews")
+}
+
+model AccountBlock {
+  id               String   @id @default(uuid()) @db.Uuid
+  blockerAccountId String   @map("blocker_account_id") @db.Uuid
+  blockedAccountId String   @map("blocked_account_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  blocker Account @relation("BlocksCreated", fields: [blockerAccountId], references: [id], onDelete: Cascade)
+  blocked Account @relation("BlocksReceived", fields: [blockedAccountId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerAccountId, blockedAccountId])
+  @@index([blockedAccountId])
+  @@map("account_blocks")
+}
+
+model PushDevice {
+  id             String    @id @default(uuid()) @db.Uuid
+  accountId      String    @map("account_id") @db.Uuid
+  token          String    @unique
+  platform       String
+  appVersion     String?   @map("app_version")
+  lastSeenAt     DateTime? @map("last_seen_at")
+  deactivatedAt  DateTime? @map("deactivated_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([accountId, deactivatedAt])
+  @@map("push_devices")
+}
+
+model RewardAccount {
+  accountId String   @id @map("account_id") @db.Uuid
+  balance   Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  account Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  ledger  RewardLedger[]
+
+  @@map("reward_accounts")
+}
+
+model RewardLedger {
+  id             String   @id @default(uuid()) @db.Uuid
+  accountId      String   @map("account_id") @db.Uuid
+  delta          Int
+  reason         String
+  idempotencyKey String   @unique @map("idempotency_key")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  account RewardAccount @relation(fields: [accountId], references: [accountId], onDelete: Cascade)
+
+  @@index([accountId, createdAt(sort: Desc)])
+  @@map("reward_ledger")
+}
+
+model ReferralCode {
+  accountId String @id @map("account_id") @db.Uuid
+  code      String @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@map("referral_codes")
+}
+
+model ReferralAttribution {
+  id                String    @id @default(uuid()) @db.Uuid
+  referrerAccountId String    @map("referrer_account_id") @db.Uuid
+  referredAccountId String    @unique @map("referred_account_id") @db.Uuid
+  qualifiedAt       DateTime? @map("qualified_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  referrer Account @relation("Referrer", fields: [referrerAccountId], references: [id], onDelete: Cascade)
+  referred Account @relation("Referred", fields: [referredAccountId], references: [id], onDelete: Cascade)
+
+  @@index([referrerAccountId])
+  @@map("referral_attributions")
+}
+
+model FeatureEntitlement {
+  id        String    @id @default(uuid()) @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  featureId String    @map("feature_id")
+  source    String
+  grantedAt DateTime  @default(now()) @map("granted_at")
+  expiresAt DateTime? @map("expires_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, featureId])
+  @@index([accountId])
+  @@map("feature_entitlements")
+}
+
+/// CommuCircle corridor boarding points — tap on map to build a route.
+model BoardingPoint {
+  id       String  @id @db.VarChar(128)
+  cityId   String  @map("city_id") @db.VarChar(64)
+  name     String
+  lat      Float
+  lng      Float
+  district   String? @db.VarChar(128)
+  precise    Boolean @default(false)
+  active     Boolean @default(true)
+  /// Ordered corridor id (e.g. korangi-landhi) for auto stop fill.
+  corridorId String? @map("corridor_id") @db.VarChar(64)
+  sequence   Int?    @map("sequence")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([cityId, lat, lng])
+  @@index([cityId, active])
+  @@map("boarding_points")
+}
+
+enum FuelKind {
+  petrol
+  diesel
+  cng
+  electric
+}
+
+enum FareOfferStatus {
+  pending
+  accepted
+  rejected
+  expired
+  cancelled
+}
+
+/// Admin-verified fuel price. History is every row; the latest effective row is current.
+model FuelPrice {
+  id                  String   @id @default(uuid()) @db.Uuid
+  fuelKind            FuelKind @map("fuel_kind")
+  pricePkr            Float    @map("price_pkr")
+  unit                String
+  source              String
+  region              String?
+  effectiveAt         DateTime @map("effective_at")
+  verifiedAt          DateTime @map("verified_at")
+  createdByAccountId  String?  @map("created_by_account_id") @db.Uuid
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@index([fuelKind, effectiveAt])
+  @@map("fuel_prices")
+}
+
+model VehiclePricingProfile {
+  id                        String   @id @default(uuid()) @db.Uuid
+  code                      String   @unique
+  label                     String
+  fuelKind                  FuelKind @map("fuel_kind")
+  kmPerUnit                 Float    @map("km_per_unit")
+  maintenancePkrPerKm       Float    @map("maintenance_pkr_per_km")
+  depreciationPkrPerKm      Float    @map("depreciation_pkr_per_km")
+  driverTimePkrPerMinute    Float    @map("driver_time_pkr_per_minute")
+  baseFarePkr               Float    @map("base_fare_pkr")
+  minimumFarePkr            Float    @map("minimum_fare_pkr")
+  minimumDriverEarningPkr   Float    @map("minimum_driver_earning_pkr")
+  seats                     Int
+  enabled                   Boolean  @default(true)
+  version                   Int      @default(1)
+  createdAt                 DateTime @default(now()) @map("created_at")
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+
+  @@map("vehicle_pricing_profiles")
+}
+
+model PricingPolicy {
+  id                   String   @id @default(uuid()) @db.Uuid
+  version              Int      @unique
+  active               Boolean  @default(false)
+  commissionRate       Float    @map("commission_rate")
+  roundToPkr           Int      @map("round_to_pkr")
+  minFarePkr           Float    @map("min_fare_pkr")
+  maxFarePkr           Float    @map("max_fare_pkr")
+  maxPickupKm          Float    @map("max_pickup_km")
+  demandEnabled        Boolean  @default(false) @map("demand_enabled")
+  demandMin            Float    @map("demand_min")
+  demandMax            Float    @map("demand_max")
+  staleFuelHours       Int      @map("stale_fuel_hours")
+  offerTtlMinutes      Int      @map("offer_ttl_minutes")
+  pickupBands          Json     @map("pickup_bands")
+  strategies           Json
+  publishedAt          DateTime @map("published_at")
+  publishedByAccountId String?  @map("published_by_account_id") @db.Uuid
+
+  @@index([active])
+  @@map("pricing_policies")
+}
+
+model FareCalculation {
+  id               String   @id @default(uuid()) @db.Uuid
+  accountId        String   @map("account_id") @db.Uuid
+  policyVersion    Int      @map("policy_version")
+  vehicleCode      String   @map("vehicle_code")
+  vehicleVersion   Int      @map("vehicle_version")
+  fuelKind         FuelKind @map("fuel_kind")
+  fuelPricePkr     Float    @map("fuel_price_pkr")
+  fuelUnit         String   @map("fuel_unit")
+  fuelSource       String   @map("fuel_source")
+  fuelEffectiveAt  DateTime @map("fuel_effective_at")
+  fuelStale        Boolean  @map("fuel_stale")
+  distanceQuality  String   @map("distance_quality")
+  traffic          String
+  pickupKm         Float    @map("pickup_km")
+  pickupMinutes    Float    @map("pickup_minutes")
+  tripKm           Float    @map("trip_km")
+  tripMinutes      Float    @map("trip_minutes")
+  demandMultiplier Float    @map("demand_multiplier")
+  demandApplied    Boolean  @map("demand_applied")
+  tollsPkr         Float    @default(0) @map("tolls_pkr")
+  eligible         Boolean
+  breakdown        Json
+  options          Json
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  offers RideFareOffer[]
+
+  @@index([accountId, createdAt])
+  @@map("fare_calculations")
+}
+
+model RideFareOffer {
+  id              String          @id @default(uuid()) @db.Uuid
+  calculationId   String          @map("calculation_id") @db.Uuid
+  idempotencyKey  String          @unique @map("idempotency_key")
+  riderAccountId  String          @map("rider_account_id") @db.Uuid
+  driverAccountId String          @map("driver_account_id") @db.Uuid
+  rideRequestId   String?         @map("ride_request_id") @db.Uuid
+  status          FareOfferStatus @default(pending)
+  strategy        String?
+  custom          Boolean         @default(false)
+  submittedPkr    Float           @map("submitted_pkr")
+  suggestedPkr    Float?          @map("suggested_pkr")
+  driverNetPkr    Float           @map("driver_net_pkr")
+  platformFeePkr  Float           @map("platform_fee_pkr")
+  expiresAt       DateTime        @map("expires_at")
+  acceptedAt      DateTime?       @map("accepted_at")
+  rejectedAt      DateTime?       @map("rejected_at")
+  lockedFarePkr   Float?          @map("locked_fare_pkr")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  calculation FareCalculation @relation(fields: [calculationId], references: [id], onDelete: Cascade)
+
+  @@index([riderAccountId, status])
+  @@index([driverAccountId, status])
+  @@map("ride_fare_offers")
+}
+
+model PricingAuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  actorAccountId String   @map("actor_account_id") @db.Uuid
+  action         String
+  entity         String
+  entityId       String   @map("entity_id")
+  detail         Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([entity, createdAt])
+  @@map("pricing_audit_logs")
 }
