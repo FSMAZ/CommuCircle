@@ -42,6 +42,9 @@ import { searchCorridorPlaces } from "@/features/geo/corridor-boarding";
 import type { PlaceSuggestion } from "@/features/location/types";
 import type { PlacePoint } from "@/features/routes/types";
 
+/** Temporarily off on live — flip true to bring back "Save this address". */
+const SAVE_ADDRESS_ENABLED = false;
+
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -450,7 +453,8 @@ export function RouteLocationField({
           </div>
         ) : null}
       </div>
-      {showSave && readyPin(value) && !open ? (
+      {/* Hidden for now — re-enable by setting SAVE_ADDRESS_ENABLED true + showSave on Start/End */}
+      {SAVE_ADDRESS_ENABLED && showSave && readyPin(value) && !open ? (
         <PinCategoryBar
           saved={categoryAt(library, value.lat, value.lng)?.category ?? null}
           onSave={(category) =>

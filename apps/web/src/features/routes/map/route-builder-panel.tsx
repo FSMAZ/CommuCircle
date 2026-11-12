@@ -87,7 +87,6 @@ export function RouteBuilderPanel({
         pickActive={pickTarget?.kind === "home"}
         onChange={onHomeChange}
         onClear={onClearHome}
-        showSave
         onPickOnMap={() => togglePick({ kind: "home" })}
       />
 
@@ -144,7 +143,6 @@ export function RouteBuilderPanel({
         pickActive={pickTarget?.kind === "destination"}
         onChange={onDestinationChange}
         onClear={onClearDestination}
-        showSave
         onPickOnMap={() => togglePick({ kind: "destination" })}
       />
 
