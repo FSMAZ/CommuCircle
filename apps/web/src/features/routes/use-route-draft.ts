@@ -230,18 +230,24 @@ export function useRouteDraft(initial?: RouteDraft) {
 
   const setRouteGeometry = useCallback(
     (patch: {
-      encodedPolyline: string | null;
-      distanceMeters: number | null;
-      durationSeconds: number | null;
+      encodedPolyline?: string | null;
+      distanceMeters?: number | null;
+      durationSeconds?: number | null;
       durationInTrafficSeconds?: number | null;
+      routeApproximate?: boolean;
     }) => {
       setDraft((d) => {
         // Skip no-op updates so an unchanged route geometry never forces a
         // re-render loop (which previously reloaded the map continuously).
         if (
-          d.encodedPolyline === patch.encodedPolyline &&
-          d.distanceMeters === patch.distanceMeters &&
-          d.durationSeconds === patch.durationSeconds
+          (patch.encodedPolyline === undefined ||
+            d.encodedPolyline === patch.encodedPolyline) &&
+          (patch.distanceMeters === undefined ||
+            d.distanceMeters === patch.distanceMeters) &&
+          (patch.durationSeconds === undefined ||
+            d.durationSeconds === patch.durationSeconds) &&
+          (patch.routeApproximate === undefined ||
+            d.routeApproximate === patch.routeApproximate)
         ) {
           return d;
         }

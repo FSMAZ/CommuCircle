@@ -14,7 +14,8 @@ import { getPublicEnv } from "@/lib/env";
  * `google` remains the default and the rollback path.
  */
 export function resolveMapProvider(): MapProviderId {
-  return getPublicEnv().NEXT_PUBLIC_MAP_PROVIDER;
+  const raw = getPublicEnv().NEXT_PUBLIC_MAP_PROVIDER.trim().toLowerCase();
+  return raw === "google" ? "google" : "maplibre";
 }
 
 /**
@@ -26,8 +27,8 @@ export function resolveMapProvider(): MapProviderId {
 export function isMapAvailable(): boolean {
   switch (resolveMapProvider()) {
     case "maplibre":
-      // No API key needed; the style URL always has a valid default.
-      return Boolean(getPublicEnv().NEXT_PUBLIC_MAP_STYLE_URL);
+      // No API key needed; empty style URL uses the OpenFreeMap default.
+      return true;
     case "google":
       return Boolean(getGoogleMapsApiKey());
     default:

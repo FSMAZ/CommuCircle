@@ -51,6 +51,13 @@ export type DiscoveryMatch = {
   routeKind?: "fixed" | "custom";
   scheduleDays: string[];
   scheduleMode: string;
+  stops?: Array<{
+    id?: string;
+    lat: number;
+    lng: number;
+    address?: string;
+    kind?: string;
+  }>;
   routePreview: {
     name: string | null;
     from: string;
@@ -62,6 +69,7 @@ export type DiscoveryMatch = {
     distanceMeters: number | null;
     durationSeconds: number | null;
     encodedPolyline: string | null;
+    geometrySource?: string | null;
   };
   driver: {
     accountId: string;

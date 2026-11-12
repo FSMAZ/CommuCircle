@@ -26,6 +26,7 @@ export type RiderTodayRide = {
     to: string;
     encodedPolyline: string | null;
     scheduleDays: string[];
+    geometrySource?: string | null;
   };
   driver: {
     accountId: string;

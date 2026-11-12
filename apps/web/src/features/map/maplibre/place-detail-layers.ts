@@ -49,7 +49,7 @@ function showPlacesSooner(map: MaplibreMap) {
     try {
       map.setFilter(
         id,
-        existing ? ["all", existing, hideRibbon] : hideRibbon,
+        (existing ? ["all", existing, hideRibbon] : hideRibbon) as never,
       );
     } catch {
       // Keep the original road names if this style rejects the filter.

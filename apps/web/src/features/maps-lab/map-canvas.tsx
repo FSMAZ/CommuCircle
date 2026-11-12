@@ -200,8 +200,12 @@ export function MapCanvas({ shellRef }: MapCanvasProps) {
         window.setTimeout(() => prefetchSatelliteViewport(instance), 400);
       };
 
-      const onError = (e: { error?: Error }) => {
-        console.warn("[maps-lab] style error → raster hybrid", e?.error);
+      const onError = (e: unknown) => {
+        const err =
+          e && typeof e === "object" && "error" in e
+            ? (e as { error?: unknown }).error
+            : e;
+        console.warn("[maps-lab] style error → raster hybrid", err);
         if (styleModeRef.current === "hybrid") {
           markReady(instance);
           return;

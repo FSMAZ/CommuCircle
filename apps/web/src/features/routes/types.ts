@@ -9,6 +9,7 @@ export type PlacePoint = {
   placeId?: string | null;
   radiusMeters: number;
   arrivalTime?: string | null;
+  note?: string | null;
 };
 
 export type DraftStop = PlacePoint & {
@@ -103,6 +104,8 @@ export type RouteDraft = {
   distanceMeters: number | null;
   durationSeconds: number | null;
   durationInTrafficSeconds?: number | null;
+  /** True when the line is approximate (routing unavailable). */
+  routeApproximate?: boolean;
 };
 
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"] as const;
