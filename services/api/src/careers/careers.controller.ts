@@ -109,14 +109,23 @@ export class CareersController {
   ) {
     enforceRateLimit(res, `careers-apply:${user.accountId}`, 5, 15 * 60_000);
 
+    // Multipart fields can arrive oddly typed; normalize before service use.
     const dto: ApplyJobDto = {
-      fullName: body.fullName,
-      email: body.email,
-      phone: body.phone,
-      portfolioUrl: emptyToUndefined(body.portfolioUrl),
-      linkedinUrl: emptyToUndefined(body.linkedinUrl),
-      experience: emptyToUndefined(body.experience),
-      coverLetter: emptyToUndefined(body.coverLetter),
+      fullName: String(body.fullName ?? "").trim(),
+      email: String(body.email ?? "").trim(),
+      phone: String(body.phone ?? "").trim(),
+      portfolioUrl: emptyToUndefined(
+        body.portfolioUrl == null ? undefined : String(body.portfolioUrl),
+      ),
+      linkedinUrl: emptyToUndefined(
+        body.linkedinUrl == null ? undefined : String(body.linkedinUrl),
+      ),
+      experience: emptyToUndefined(
+        body.experience == null ? undefined : String(body.experience),
+      ),
+      coverLetter: emptyToUndefined(
+        body.coverLetter == null ? undefined : String(body.coverLetter),
+      ),
     };
 
     return this.careers.apply(user.accountId, slug, dto, file);

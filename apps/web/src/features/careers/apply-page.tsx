@@ -98,9 +98,14 @@ export function CareersApplyPage({ slug }: { slug: string }) {
     }
 
     const payload = new FormData();
+    const phoneValue = phone.trim();
+    if (phoneValue.length < 7) {
+      setError("Enter a valid phone number.");
+      return;
+    }
     payload.set("fullName", fullName.trim());
     payload.set("email", email.trim());
-    payload.set("phone", phone.trim());
+    payload.set("phone", phoneValue);
     const portfolioUrl = String(data.get("portfolioUrl") ?? "").trim();
     const linkedinUrl = String(data.get("linkedinUrl") ?? "").trim();
     const experience = String(data.get("experience") ?? "").trim();
@@ -172,47 +177,20 @@ export function CareersApplyPage({ slug }: { slug: string }) {
                 review your application and contact you if your profile matches
                 our requirements.
               </p>
-              <dl className="mt-8 grid gap-4 text-[14px] sm:grid-cols-2">
-                <div>
-                  <dt className="text-[var(--color-fg-muted)]">Role</dt>
-                  <dd className="mt-1 font-semibold text-[var(--color-fg)]">
-                    {result.jobTitle}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[var(--color-fg-muted)]">Reference</dt>
-                  <dd className="mt-1 font-semibold text-[var(--color-fg)]">
-                    {result.referenceNumber}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[var(--color-fg-muted)]">Submitted</dt>
-                  <dd className="mt-1 font-semibold text-[var(--color-fg)]">
-                    {new Date(result.createdAt).toLocaleString()}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[var(--color-fg-muted)]">Status</dt>
-                  <dd className="mt-1 font-semibold text-[var(--color-fg)]">
-                    Submitted
-                  </dd>
-                </div>
-              </dl>
+              <p className="mt-8 text-[14px] text-[var(--color-fg-secondary)]">
+                Role:{" "}
+                <span className="font-semibold text-[var(--color-fg)]">
+                  {result.jobTitle}
+                </span>
+              </p>
               {hr ? (
-                <p className="mt-8 text-[14px] text-[var(--color-fg-secondary)]">
+                <p className="mt-4 text-[14px] text-[var(--color-fg-secondary)]">
                   Questions?{" "}
                   <a
                     href={`mailto:${hr.email}`}
                     className="font-medium text-[var(--color-brand)]"
                   >
                     {hr.email}
-                  </a>{" "}
-                  ·{" "}
-                  <a
-                    href={`tel:${hr.phone}`}
-                    className="font-medium text-[var(--color-brand)]"
-                  >
-                    {hr.phoneDisplay}
                   </a>
                 </p>
               ) : null}
@@ -224,7 +202,7 @@ export function CareersApplyPage({ slug }: { slug: string }) {
           <Reveal>
             <div className="mt-8">
               <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
-                {job.company}
+                {job.department}
               </p>
               <h1 className="mt-2 font-[family-name:var(--font-display)] text-[clamp(1.8rem,3vw,2.5rem)] text-[var(--color-fg)]">
                 Apply — {job.title}
@@ -368,14 +346,6 @@ export function CareersApplyPage({ slug }: { slug: string }) {
                       className="font-medium text-[var(--color-brand)]"
                     >
                       {hr.email}
-                    </a>
-                  </p>
-                  <p className="mt-2 text-[14px]">
-                    <a
-                      href={`tel:${hr.phone}`}
-                      className="font-medium text-[var(--color-brand)]"
-                    >
-                      {hr.phoneDisplay}
                     </a>
                   </p>
                 </div>

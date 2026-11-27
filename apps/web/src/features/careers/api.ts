@@ -67,3 +67,16 @@ export function workModeLabel(mode: JobListing["workMode"]): string {
       return mode;
   }
 }
+
+/** Pills for job cards — skips location when it duplicates work mode (e.g. Remote + Remote). */
+export function jobMetaPills(job: JobListing): string[] {
+  const pills = [jobTypeLabel(job.jobType), workModeLabel(job.workMode)];
+  const location = job.location.trim();
+  const mode = workModeLabel(job.workMode).toLowerCase();
+  if (location && location.toLowerCase() !== mode) {
+    pills.push(location);
+  }
+  if (job.experienceLevel.trim()) pills.push(job.experienceLevel);
+  pills.push(job.status === "open" ? "Open" : "Closed");
+  return pills;
+}

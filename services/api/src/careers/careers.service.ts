@@ -77,8 +77,6 @@ export class CareersService {
   hrContact() {
     return {
       email: "hr@commucircle.com",
-      phone: "+923112876090",
-      phoneDisplay: "+92 311 2876090",
     };
   }
 

@@ -8,7 +8,7 @@ Copy/paste:
 
 ---
 
-We’re hiring a **Junior Social Media Content Creator** (Part-time · Remote) at **LoopVerses**.
+We’re hiring a **Junior Social Media Content Creator** (Full-time · Remote) at **CommuCircle**.
 
 If you love short-form video, clean visuals, and organic social growth — we’d love to see your work.
 
@@ -29,12 +29,12 @@ Help us build a strong online presence through engaging posts, creative visuals,
 - Freshers / 0–1 year welcome (portfolio or samples encouraged)
 - AI content tools are a plus
 
-**Work mode:** Remote · Part-time
+**Work mode:** Remote · Full-time
 
 Apply here (view details freely — sign in only when you Apply):
 https://commucircle.com/careers/junior-social-media-content-creator
 
-#Hiring #RemoteJobs #SocialMediaJobs #ContentCreator #PartTimeJobs #FreshersWelcome #CommuCircle #LoopVerses
+#Hiring #RemoteJobs #SocialMediaJobs #ContentCreator #FullTimeJobs #FreshersWelcome #CommuCircle
 
 ---
 

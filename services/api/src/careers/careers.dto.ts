@@ -9,29 +9,40 @@ import {
   Matches,
 } from "class-validator";
 
+function asTrimmedString({ value }: { value: unknown }) {
+  if (Array.isArray(value)) value = value[0];
+  if (value == null) return "";
+  return String(value).trim();
+}
+
 function blankToUndefined({ value }: { value: unknown }) {
-  if (typeof value !== "string") return value;
+  if (Array.isArray(value)) value = value[0];
+  if (typeof value !== "string") {
+    if (value == null) return undefined;
+    value = String(value);
+  }
   const trimmed = value.trim();
   return trimmed.length ? trimmed : undefined;
 }
 
 export class ApplyJobDto {
-  @Transform(blankToUndefined)
+  @Transform(asTrimmedString)
   @IsString()
   @MinLength(2)
   @MaxLength(120)
   fullName!: string;
 
-  @Transform(blankToUndefined)
+  @Transform(asTrimmedString)
   @IsEmail()
   @MaxLength(254)
   email!: string;
 
-  @Transform(blankToUndefined)
-  @IsString()
-  @MinLength(7)
-  @MaxLength(32)
-  @Matches(/^[+\d][\d\s()-]{6,31}$/, {
+  /** Accepts common PK formats; multipart fields are normalized to a string first. */
+  @Transform(asTrimmedString)
+  @IsString({ message: "Enter a valid phone number." })
+  @MinLength(7, { message: "Enter a valid phone number." })
+  @MaxLength(40, { message: "Enter a valid phone number." })
+  @Matches(/^[+\d][\d\s().-]{5,38}$/, {
     message: "Enter a valid phone number.",
   })
   phone!: string;

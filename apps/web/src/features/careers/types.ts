@@ -29,6 +29,4 @@ export type JobApplicationSummary = {
 
 export type HrContact = {
   email: string;
-  phone: string;
-  phoneDisplay: string;
 };

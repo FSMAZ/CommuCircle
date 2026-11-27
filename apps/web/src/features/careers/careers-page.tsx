@@ -9,11 +9,7 @@ import { Reveal, RevealText } from "@/components/marketing/reveal";
 import { Section, SectionHeading } from "@/components/marketing/section";
 import { SiteShell } from "@/components/marketing/site-shell";
 import { routes } from "@/constants/routes";
-import {
-  jobTypeLabel,
-  listCareersJobs,
-  workModeLabel,
-} from "@/features/careers/api";
+import { jobMetaPills, listCareersJobs } from "@/features/careers/api";
 import type { JobListing } from "@/features/careers/types";
 import { ApiError } from "@/services/api/client";
 
@@ -150,27 +146,24 @@ export function CareersPage() {
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
-                        {job.company} · {job.department}
+                        {job.department}
                       </p>
                       <h3 className="mt-2 font-[family-name:var(--font-display)] text-[26px] leading-tight text-[var(--color-fg)]">
                         {job.title}
                       </h3>
                       <ul className="mt-4 flex flex-wrap gap-2 text-[12px] text-[var(--color-fg-secondary)]">
-                        <li className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1">
-                          {jobTypeLabel(job.jobType)}
-                        </li>
-                        <li className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1">
-                          {workModeLabel(job.workMode)}
-                        </li>
-                        <li className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1">
-                          {job.location}
-                        </li>
-                        <li className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1">
-                          {job.experienceLevel}
-                        </li>
-                        <li className="rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-3 py-1 font-semibold text-[var(--color-brand)]">
-                          {job.status === "open" ? "Open" : "Closed"}
-                        </li>
+                        {jobMetaPills(job).map((pill) => (
+                          <li
+                            key={pill}
+                            className={
+                              pill === "Open" || pill === "Closed"
+                                ? "rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-3 py-1 font-semibold text-[var(--color-brand)]"
+                                : "rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1"
+                            }
+                          >
+                            {pill}
+                          </li>
+                        ))}
                       </ul>
                     </div>
                     <Link

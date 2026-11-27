@@ -1,6 +1,7 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import "@/features/map/maplibre/maplibre-chrome.css";
 
 import type { Map as MaplibreMap, MapMouseEvent } from "maplibre-gl";
 import {
@@ -132,8 +133,7 @@ export function MaplibreCanvas({
               : {}),
             maxPitch: 70,
             fadeDuration: 0,
-            // Replaced below with an always-expanded control (ODbL/OSM:
-            // attribution must stay visible, never behind a toggle).
+            // Product maps keep attribution off for a clean UI.
             attributionControl: false,
             dragRotate: false,
             pitchWithRotate: false,
@@ -146,10 +146,6 @@ export function MaplibreCanvas({
         }
         const created = map;
         created.touchZoomRotate.disableRotation();
-        created.addControl(
-          new lib.AttributionControl({ compact: false }),
-          "bottom-left",
-        );
 
         created.on("load", () => {
           loaded = true;

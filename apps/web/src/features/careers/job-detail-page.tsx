@@ -12,8 +12,7 @@ import {
   getCareersJob,
   getHrContact,
   getMyJobApplication,
-  jobTypeLabel,
-  workModeLabel,
+  jobMetaPills,
 } from "@/features/careers/api";
 import type {
   HrContact,
@@ -98,7 +97,7 @@ export function JobDetailPage({ slug }: { slug: string }) {
             <div>
               <RevealText>
                 <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
-                  {job.company} · {job.department}
+                  {job.department}
                 </p>
                 <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] text-[var(--color-fg)]">
                   {job.title}
@@ -110,21 +109,18 @@ export function JobDetailPage({ slug }: { slug: string }) {
 
               <Reveal delay={0.06}>
                 <ul className="mt-6 flex flex-wrap gap-2 text-[12px] text-[var(--color-fg-secondary)]">
-                  <li className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1">
-                    {jobTypeLabel(job.jobType)}
-                  </li>
-                  <li className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1">
-                    {workModeLabel(job.workMode)}
-                  </li>
-                  <li className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1">
-                    {job.location}
-                  </li>
-                  <li className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1">
-                    {job.experienceLevel}
-                  </li>
-                  <li className="rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-3 py-1 font-semibold text-[var(--color-brand)]">
-                    {job.status === "open" ? "Open" : "Closed"}
-                  </li>
+                  {jobMetaPills(job).map((pill) => (
+                    <li
+                      key={pill}
+                      className={
+                        pill === "Open" || pill === "Closed"
+                          ? "rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-3 py-1 font-semibold text-[var(--color-brand)]"
+                          : "rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1"
+                      }
+                    >
+                      {pill}
+                    </li>
+                  ))}
                 </ul>
               </Reveal>
 
@@ -153,17 +149,14 @@ export function JobDetailPage({ slug }: { slug: string }) {
                     }
                     description={
                       existing
-                        ? `Reference ${existing.referenceNumber}. Our HR team will follow up if there’s a fit.`
+                        ? "You’ve already applied for this role. Our HR team will follow up if there’s a fit."
                         : "Anyone can read this role. Applying requires a CommuCircle account — register once, then submit your CV."
                     }
                   />
 
                   {existing ? (
                     <p className="mt-5 text-[13px] text-[var(--color-fg-secondary)]">
-                      Status:{" "}
-                      <span className="font-semibold text-[var(--color-fg)]">
-                        Submitted
-                      </span>
+                      Application received — thank you.
                     </p>
                   ) : job.status !== "open" ? (
                     <p className="mt-5 text-[14px] text-[var(--color-fg-muted)]">
@@ -202,14 +195,6 @@ export function JobDetailPage({ slug }: { slug: string }) {
                           className="font-medium text-[var(--color-brand)] underline-offset-2 hover:underline"
                         >
                           {hr.email}
-                        </a>
-                      </p>
-                      <p className="mt-2 text-[14px] text-[var(--color-fg)]">
-                        <a
-                          href={`tel:${hr.phone}`}
-                          className="font-medium text-[var(--color-brand)] underline-offset-2 hover:underline"
-                        >
-                          {hr.phoneDisplay}
                         </a>
                       </p>
                     </div>
