@@ -108,27 +108,35 @@ export class ChatService {
         message: `Slow down — try again in ${limit.retryAfterSec}s.`,
       });
     }
-    const route = await this.prisma.dailyRoute.findFirst({
+    // Discovery peers pass DailyRoute ids; corridor drafts may pass CommuteRoute ids.
+    const daily = await this.prisma.dailyRoute.findFirst({
       where: { id: routeId, status: DailyRouteStatus.active },
       select: { accountId: true },
     });
-    if (!route) {
+    const commute = daily
+      ? null
+      : await this.prisma.commuteRoute.findFirst({
+          where: { id: routeId, status: DailyRouteStatus.active },
+          select: { accountId: true },
+        });
+    const peerAccountId = daily?.accountId ?? commute?.accountId ?? null;
+    if (!peerAccountId) {
       throw new NotFoundException({
         code: "ROUTE_NOT_FOUND",
         message: "That person is not available to contact.",
       });
     }
-    if (route.accountId === accountId) {
+    if (peerAccountId === accountId) {
       throw new BadRequestException({
         code: "SELF_CONTACT",
         message: "You cannot contact yourself.",
       });
     }
-    await this.blocks.assertNotBlocked(accountId, route.accountId);
+    await this.blocks.assertNotBlocked(accountId, peerAccountId);
     const [low, high] =
-      accountId < route.accountId
-        ? [accountId, route.accountId]
-        : [route.accountId, accountId];
+      accountId < peerAccountId
+        ? [accountId, peerAccountId]
+        : [peerAccountId, accountId];
     const wherePair = {
       rideRequestId: null,
       riderAccountId: low,

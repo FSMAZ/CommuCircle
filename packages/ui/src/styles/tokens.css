@@ -284,8 +284,8 @@
   --button-pad-y: 12px;
   --button-pad-x: 50px;
   --touch-min: 48px;
-  /* Floating pill header: top offset + bar height */
-  --nav-height: 72px;
+  /* Site header bar (matches SiteHeader h-16 / md:4.5rem / lg:5.25rem) */
+  --nav-height: 64px;
   --bottom-nav-height: 64px;
   --bottom-nav-item-min: 64px;
   --dropdown-max-height: 288px;
@@ -354,5 +354,17 @@
     --duration-fast: 0ms;
     --duration-normal: 0ms;
     --duration-slow: 0ms;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --nav-height: 72px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nav-height: 84px;
   }
 }

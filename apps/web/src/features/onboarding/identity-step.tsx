@@ -171,18 +171,24 @@ export function IdentityStep({
       </div>
 
       <div>
-        <AuthLabel htmlFor="phone">Mobile number</AuthLabel>
+        <AuthLabel htmlFor="phone">Mobile number (required)</AuthLabel>
         <AuthInput
           id="phone"
           value={form.phoneE164}
           placeholder="03001234567"
           inputMode="tel"
           autoComplete="tel"
+          required
+          aria-required="true"
           onChange={(e) => onChange({ phoneE164: e.target.value })}
         />
         {phoneInvalid ? (
           <p className="mt-2 text-[12px] text-[var(--color-danger)]">
             Enter a valid number (at least 10 digits).
+          </p>
+        ) : form.phoneE164.trim().length === 0 ? (
+          <p className="mt-2 text-[12px] text-[var(--color-danger)]">
+            Add your mobile number to continue (e.g. 03001234567).
           </p>
         ) : (
           <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">

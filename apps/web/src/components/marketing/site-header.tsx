@@ -20,17 +20,27 @@ export function SiteHeader() {
     <>
       <motion.header
         className="fixed inset-x-0 top-0 z-[var(--z-sticky)] border-b border-[color-mix(in_srgb,var(--color-border)_70%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_94%,white)] backdrop-blur-sm"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
         initial={reduce ? false : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="relative mx-auto flex h-[5.5rem] w-full max-w-[var(--container-lg)] items-center justify-between gap-4 px-[var(--space-page-x)] md:px-[var(--space-page-x-md)]">
-          <BrandLogo size={64} className="hidden shrink-0 lg:inline-flex" />
+        <div className="relative mx-auto flex h-16 w-full max-w-[var(--container-lg)] items-center justify-between gap-3 px-[var(--space-page-x)] md:h-[4.5rem] md:gap-4 md:px-[var(--space-page-x-md)] lg:h-[5.25rem]">
+          {/* Desktop wordmark */}
+          <BrandLogo size={56} className="hidden shrink-0 lg:inline-flex" />
 
-          <div className="size-9 shrink-0 lg:hidden" aria-hidden />
-
-          <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center lg:hidden">
-            <BrandLogo size={52} className="pointer-events-auto shrink-0" />
+          {/* Phone: centered brand; tablet (md–lg): left-aligned so CTAs don’t collide */}
+          <div className="min-w-0 flex-1 lg:hidden">
+            <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center md:static md:translate-y-0 md:justify-start">
+              <BrandLogo
+                size={40}
+                className="pointer-events-auto shrink-0 md:hidden"
+              />
+              <BrandLogo
+                size={44}
+                className="pointer-events-auto hidden shrink-0 md:inline-flex lg:hidden"
+              />
+            </div>
           </div>
 
           <nav
@@ -58,19 +68,19 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Button
               asChild
               variant="ghost"
               size="sm"
-              className="hidden rounded-[var(--radius-full)] sm:inline-flex"
+              className="hidden rounded-[var(--radius-full)] md:inline-flex"
             >
               <Link href={routes.signIn}>Sign in</Link>
             </Button>
             <Button
               asChild
               size="sm"
-              className="hidden rounded-[var(--radius-full)] sm:inline-flex"
+              className="hidden rounded-[var(--radius-full)] md:inline-flex"
             >
               <Link href={routes.signUp}>Sign up</Link>
             </Button>
@@ -78,7 +88,7 @@ export function SiteHeader() {
               type="button"
               variant="ghost"
               size="icon"
-              className="size-9 rounded-[var(--radius-md)] lg:hidden"
+              className="size-10 rounded-[var(--radius-md)] lg:hidden"
               aria-expanded={open}
               aria-controls="site-mobile-nav"
               onClick={() => setOpen((v) => !v)}
@@ -94,7 +104,7 @@ export function SiteHeader() {
         <nav
           id="site-mobile-nav"
           aria-label="Mobile"
-          className="fixed inset-x-4 top-[6rem] z-[var(--z-dropdown)] flex flex-col gap-1 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-4 shadow-[var(--elev-2)] lg:hidden"
+          className="fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] z-[var(--z-dropdown)] flex max-h-[min(70svh,calc(100dvh-5rem))] flex-col gap-1 overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-3 shadow-[var(--elev-2)] sm:inset-x-4 sm:p-4 md:top-[calc(4.5rem+env(safe-area-inset-top))] lg:hidden"
         >
           {homeNav.map((item) => (
             <Link

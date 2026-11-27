@@ -20,6 +20,7 @@ import {
   buildIdentityPatch,
   buildLocationStepPatch,
   buildPreferencesPatch,
+  identityStepBlockReason,
   isIdentityStepValid,
   readCaptainVehicleFromDriverData,
   readEmployerFromPrefs,
@@ -365,6 +366,14 @@ function OnboardingFlow() {
     }
   }
 
+  const identityBlock = identityStepBlockReason(
+    identity,
+    consentsAccepted,
+    acceptTerms,
+    acceptPrivacy,
+    isCaptain && !preLaunch,
+    vehicle,
+  );
   const identityValid = isIdentityStepValid(
     identity,
     consentsAccepted,
@@ -411,39 +420,57 @@ function OnboardingFlow() {
       saving={saving}
       footer={
         step === "identity" ? (
-          <PrimaryContinue
-            label="Continue"
-            loading={saving}
-            disabled={!identityValid}
-            onClick={() => {
-              void (async () => {
-                try {
-                  if (!consentsAccepted) {
-                    const me = await acceptConsents([
-                      { code: "terms", version: "v1" },
-                      { code: "privacy", version: "v1" },
-                    ]);
-                    setConsentsAccepted(Boolean(me.consentsAccepted));
+          <>
+            {!identityValid && identityBlock ? (
+              <p
+                className="mb-2 text-[13px] font-medium text-[var(--color-danger)]"
+                role="status"
+              >
+                {identityBlock}
+              </p>
+            ) : null}
+            <PrimaryContinue
+              label="Continue"
+              loading={saving}
+              disabled={!identityValid}
+              onClick={() => {
+                void (async () => {
+                  try {
+                    if (!consentsAccepted) {
+                      const me = await acceptConsents([
+                        { code: "terms", version: "v1" },
+                        { code: "privacy", version: "v1" },
+                      ]);
+                      setConsentsAccepted(Boolean(me.consentsAccepted));
+                    }
+                    const nextDraft = await persist(
+                      buildIdentityPatch(
+                        draft,
+                        identity,
+                        isCaptain ? vehicle : null,
+                      ),
+                    );
+                    setDraft(nextDraft);
+                    // Advance locally first so a secondary step-save failure
+                    // cannot leave the user stuck on identity.
+                    setStep("location");
+                    void persist({ step: "location" }).catch(() => {
+                      /* draft already has identity; step sync can retry */
+                    });
+                  } catch {
+                    /* error set */
                   }
-                  const nextDraft = await persist(
-                    buildIdentityPatch(
-                      draft,
-                      identity,
-                      isCaptain ? vehicle : null,
-                    ),
-                  );
-                  setDraft(nextDraft);
-                  goTo("location");
-                } catch {
-                  /* error set */
-                }
-              })();
-            }}
-          />
+                })();
+              }}
+            />
+          </>
         ) : step === "location" ? (
           <>
             {!locationValid && locationHint ? (
-              <p className="mb-2 text-[12px] text-[var(--color-fg-muted)]">
+              <p
+                className="mb-2 text-[13px] font-medium text-[var(--color-danger)]"
+                role="status"
+              >
                 {locationHint}
               </p>
             ) : null}

@@ -3,6 +3,7 @@ import { routes } from "@/constants/routes";
 import { pathAfterOnboardingComplete } from "@/features/launch/launch-routing";
 
 const DEVICE_KEY = "cc_device_fp";
+const RETURN_PATH_KEY = "cc_auth_return";
 
 /**
  * Same-origin relative return path only (blocks open redirects).
@@ -22,6 +23,29 @@ export function safeReturnPath(raw: string | null | undefined): string | null {
   if (decoded.includes("\\")) return null;
   if (decoded.length > 512) return null;
   return decoded;
+}
+
+/** Persist return path across verify-email / consents hard gates. */
+export function rememberReturnPath(raw: string | null | undefined): void {
+  if (typeof window === "undefined") return;
+  const path = safeReturnPath(raw);
+  if (!path) {
+    window.sessionStorage.removeItem(RETURN_PATH_KEY);
+    return;
+  }
+  window.sessionStorage.setItem(RETURN_PATH_KEY, path);
+}
+
+export function consumeReturnPath(): string | null {
+  if (typeof window === "undefined") return null;
+  const path = safeReturnPath(window.sessionStorage.getItem(RETURN_PATH_KEY));
+  if (path) window.sessionStorage.removeItem(RETURN_PATH_KEY);
+  return path;
+}
+
+export function peekReturnPath(): string | null {
+  if (typeof window === "undefined") return null;
+  return safeReturnPath(window.sessionStorage.getItem(RETURN_PATH_KEY));
 }
 
 export function pathForNextStep(nextStep: NextStep): string {
@@ -51,9 +75,20 @@ export function pathAfterAuth(
   me: MeResponse,
   returnTo?: string | null,
 ): string {
-  const next = safeReturnPath(returnTo);
-  // Careers (and other explicit return paths) skip product onboarding bounce.
-  if (next) return next;
+  const fromArg = safeReturnPath(returnTo);
+  if (fromArg) rememberReturnPath(fromArg);
+  const next = fromArg ?? peekReturnPath();
+
+  // Hard gates always win — never skip email/consents for a return URL
+  // (careers apply, etc.). After these, resume the original destination.
+  if (me.nextStep === "verify_email" || me.nextStep === "accept_consents") {
+    return pathForNextStep(me.nextStep);
+  }
+
+  if (next) {
+    consumeReturnPath();
+    return next;
+  }
 
   if (me.nextStep === "none") {
     if (me.setupCompleted) {

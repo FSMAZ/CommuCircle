@@ -39,28 +39,30 @@ export function OnboardingShell({
         aria-hidden
       />
 
-      <header className="relative z-10 mx-auto flex w-full max-w-md items-center justify-between px-6 pt-6">
-        <div className="flex items-center gap-3">
+      <header
+        className="relative z-10 mx-auto flex w-full max-w-md items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 md:max-w-xl"
+      >
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           {canBack ? (
             <button
               type="button"
               onClick={onBack}
-              className="flex size-10 items-center justify-center rounded-full text-[var(--color-fg)] transition hover:bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--color-fg)] transition hover:bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]"
               aria-label="Back"
             >
               <ArrowLeft className="size-5" />
             </button>
           ) : (
-            <span className="size-10" />
+            <span className="size-11 shrink-0" />
           )}
           <BrandLogo size={26} showName={false} link={false} />
         </div>
-        <p className="text-[12px] font-medium text-[var(--color-fg-muted)]">
+        <p className="shrink-0 text-[12px] font-medium text-[var(--color-fg-muted)]">
           {saving ? "Saving…" : (stepLabel ?? `${Math.round(progress * 100)}%`)}
         </p>
       </header>
 
-      <div className="relative z-10 mx-auto mt-4 h-1 w-full max-w-md px-6">
+      <div className="relative z-10 mx-auto mt-3 h-1 w-full max-w-md px-4 sm:mt-4 sm:px-6 md:max-w-xl">
         <div className="h-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]">
           <motion.div
             className="h-full rounded-full bg-[var(--color-brand)]"
@@ -73,28 +75,32 @@ export function OnboardingShell({
         </div>
       </div>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-8 pt-10">
+      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-8 sm:px-6 sm:pt-10 md:max-w-xl">
         <motion.div
           key={title}
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-8"
+          className="mb-6 sm:mb-8"
         >
-          <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--color-fg)]">
+          <h1 className="font-[family-name:var(--font-display)] text-[1.55rem] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--color-fg)] sm:text-[1.75rem]">
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
+            <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)] sm:text-[15px]">
               {subtitle}
             </p>
           ) : null}
         </motion.div>
 
-        <div className="flex flex-1 flex-col">{children}</div>
-
-        {footer ? <div className="mt-8">{footer}</div> : null}
+        <div className="flex flex-1 flex-col gap-5 sm:gap-6">{children}</div>
       </main>
+
+      {footer ? (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_94%,transparent)] px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl sm:px-6">
+          <div className="mx-auto w-full max-w-md md:max-w-xl">{footer}</div>
+        </div>
+      ) : null}
     </div>
   );
 }

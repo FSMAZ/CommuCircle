@@ -57,6 +57,13 @@ export class MailService {
     );
   }
 
+  private webAppUrl(): string {
+    return (
+      process.env.WEB_APP_URL?.trim().replace(/\/$/, "") ||
+      "https://commucircle.com"
+    );
+  }
+
   private htmlForOtp(otp: string, purpose: OtpPurpose) {
     const heading =
       purpose === "password_reset"
@@ -65,7 +72,13 @@ export class MailService {
     const copy =
       purpose === "password_reset"
         ? "Use this code to choose a new password. It expires in 10 minutes."
-        : "Use this code to confirm your CommuCircle account. It expires in 10 minutes.";
+        : "Enter this code on CommuCircle to confirm your account. It expires in 10 minutes.";
+    const verifyUrl =
+      purpose === "password_reset"
+        ? `${this.webAppUrl()}/reset-password`
+        : `${this.webAppUrl()}/onboarding/verify-email`;
+    const ctaLabel =
+      purpose === "password_reset" ? "Open reset page" : "Confirm my email";
 
     return `<!doctype html>
 <html>
@@ -80,6 +93,15 @@ export class MailService {
                 <h1 style="margin:0 0 12px;color:#141210;font-size:28px;line-height:1.15;">${heading}</h1>
                 <p style="margin:0 0 24px;color:#5c564e;font-size:16px;line-height:1.5;">${copy}</p>
                 <p style="margin:0 0 8px;text-align:center;font-family:ui-monospace,monospace;font-size:32px;letter-spacing:0.28em;color:#025833;font-weight:700;">${otp}</p>
+                <p style="margin:8px 0 28px;text-align:center;color:#8a8278;font-size:13px;line-height:1.45;">Type this 6-digit code on the verification page.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 8px;">
+                  <tr>
+                    <td align="center" bgcolor="#025833" style="border-radius:999px;">
+                      <a href="${verifyUrl}" style="display:inline-block;padding:14px 28px;color:#ffffff;text-decoration:none;font-family:system-ui,sans-serif;font-size:15px;font-weight:600;">${ctaLabel}</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:16px 0 0;color:#8a8278;font-size:12px;line-height:1.45;text-align:center;">Or open: <a href="${verifyUrl}" style="color:#025833;">${verifyUrl}</a></p>
                 <p style="margin:24px 0 0;color:#8a8278;font-size:13px;line-height:1.45;">If you didn’t ask for this, you can ignore the email.</p>
               </td>
             </tr>
@@ -102,10 +124,14 @@ export class MailService {
         : resolved === "phone_verify"
           ? "Verify your CommuCircle phone"
           : "Your CommuCircle verification code";
-    const text = `Your code is ${otp}. It expires in 10 minutes.`;
+    const verifyUrl =
+      resolved === "password_reset"
+        ? `${this.webAppUrl()}/reset-password`
+        : `${this.webAppUrl()}/onboarding/verify-email`;
+    const text = `Your CommuCircle code is ${otp}. It expires in 10 minutes.\n\nOpen ${verifyUrl} and enter the code to continue.`;
 
     if (!this.isLive()) {
-      this.logger.log(`[otp:${resolved}] to=${to} code=${otp}`);
+      this.logger.log(`[otp:${resolved}] to=${to} code=${otp} url=${verifyUrl}`);
       return;
     }
 

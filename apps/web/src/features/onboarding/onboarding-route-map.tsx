@@ -133,7 +133,9 @@ export function OnboardingRouteMap({
     };
   }, [waypointKey, waypoints]);
 
-  const mapClass = fillHeight ? "!h-full min-h-0 flex-1 md:!h-full" : undefined;
+  const mapClass = fillHeight
+    ? "!h-full min-h-0 flex-1 md:!h-full"
+    : "h-[220px] sm:h-[260px] md:h-[320px] !min-h-0 rounded-[16px] overflow-hidden";
   const statusClass = fillHeight
     ? "shrink-0 text-center text-[11px] text-[var(--color-fg-muted)]"
     : "text-center text-[12px] text-[var(--color-fg-muted)]";

@@ -20,13 +20,13 @@ export function HomeBanner() {
         aria-hidden
       />
 
-      <div className="relative mx-auto grid w-full max-w-[var(--container-lg)] gap-12 px-[var(--space-page-x)] pb-16 pt-32 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-16 md:px-[var(--space-page-x-md)] md:pb-24 md:pt-40 lg:gap-20">
+      <div className="relative mx-auto grid w-full max-w-[var(--container-lg)] gap-10 px-[var(--space-page-x)] pb-14 pt-[calc(5.5rem+env(safe-area-inset-top))] md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-14 md:px-[var(--space-page-x-md)] md:pb-24 md:pt-[calc(7rem+env(safe-area-inset-top))] lg:gap-20 lg:pt-40">
         <div className="flex flex-col items-start text-left">
           <motion.p
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease }}
-            className="mb-6 inline-flex items-center gap-2 text-[length:var(--text-xs)] font-[number:var(--font-weight-semibold)] uppercase tracking-[0.18em] text-[var(--color-brand)]"
+            className="mb-4 inline-flex items-center gap-2 text-[length:var(--text-xs)] font-[number:var(--font-weight-semibold)] uppercase tracking-[0.18em] text-[var(--color-brand)] md:mb-6"
           >
             <span
               className="size-1.5 rounded-full bg-[var(--color-brand)]"
@@ -36,7 +36,7 @@ export function HomeBanner() {
           </motion.p>
 
           <motion.h1
-            className="font-[family-name:var(--font-display)] text-[clamp(2.75rem,6vw,4.5rem)] font-[number:var(--font-weight-semibold)] leading-[1.02] tracking-[-0.03em] text-[var(--color-fg)]"
+            className="font-[family-name:var(--font-display)] text-[clamp(2.35rem,8.5vw,4.5rem)] font-[number:var(--font-weight-semibold)] leading-[1.02] tracking-[-0.03em] text-[var(--color-fg)]"
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.05, ease }}
@@ -45,7 +45,7 @@ export function HomeBanner() {
           </motion.h1>
 
           <motion.p
-            className="mt-5 max-w-md text-[length:var(--text-xl)] font-[number:var(--font-weight-medium)] leading-[var(--leading-xl)] text-[var(--color-fg)] md:text-[length:var(--text-2xl)]"
+            className="mt-4 max-w-md text-[length:var(--text-lg)] font-[number:var(--font-weight-medium)] leading-[var(--leading-xl)] text-[var(--color-fg)] sm:text-[length:var(--text-xl)] md:mt-5 md:text-[length:var(--text-2xl)]"
             initial={reduce ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.12, ease }}
@@ -54,7 +54,7 @@ export function HomeBanner() {
           </motion.p>
 
           <motion.p
-            className="mt-5 max-w-lg text-[length:var(--text-md)] leading-[var(--leading-lg)] text-[var(--color-fg-secondary)] md:text-[length:var(--text-lg)]"
+            className="mt-4 max-w-lg text-[length:var(--text-md)] leading-[var(--leading-lg)] text-[var(--color-fg-secondary)] md:mt-5 md:text-[length:var(--text-lg)]"
             initial={reduce ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.18, ease }}
@@ -63,7 +63,7 @@ export function HomeBanner() {
           </motion.p>
 
           <motion.div
-            className="mt-10 flex w-full flex-col gap-3 sm:flex-row sm:items-center"
+            className="mt-8 flex w-full flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center"
             initial={reduce ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: 0.24, ease }}

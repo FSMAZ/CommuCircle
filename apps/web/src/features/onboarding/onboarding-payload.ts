@@ -238,22 +238,46 @@ export function isIdentityStepValid(
   isCaptain: boolean,
   vehicle: CaptainVehicleFormState | null,
 ): boolean {
-  const phoneDigits = form.phoneE164.replace(/\D/g, "");
-  const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
-  const baseOk =
-    form.fullName.trim().length >= 2 &&
-    phoneOk &&
-    form.persona !== null &&
-    (consentsOk || (acceptTerms && acceptPrivacy));
-
-  if (!isCaptain) return baseOk;
-
-  return (
-    baseOk &&
-    Boolean(vehicle?.brand.trim()) &&
-    Boolean(vehicle?.model.trim()) &&
-    Boolean(vehicle?.registrationNumber.trim())
+  return !identityStepBlockReason(
+    form,
+    consentsOk,
+    acceptTerms,
+    acceptPrivacy,
+    isCaptain,
+    vehicle,
   );
+}
+
+/** Human-readable reason Continue is disabled on the identity step. */
+export function identityStepBlockReason(
+  form: IdentityFormState,
+  consentsOk: boolean,
+  acceptTerms: boolean,
+  acceptPrivacy: boolean,
+  isCaptain: boolean,
+  vehicle: CaptainVehicleFormState | null,
+): string | null {
+  if (form.fullName.trim().length < 2) {
+    return "Enter your full name (at least 2 characters).";
+  }
+  const phoneDigits = form.phoneE164.replace(/\D/g, "");
+  // Accept PK local (03XXXXXXXXX → 11 digits) or E.164 (+92…).
+  const phoneOk = phoneDigits.length >= 10 && phoneDigits.length <= 15;
+  if (!phoneOk) {
+    return "Enter a valid mobile number (e.g. 03001234567).";
+  }
+  if (!consentsOk && !(acceptTerms && acceptPrivacy)) {
+    return "Accept Terms and Privacy to continue.";
+  }
+  if (isCaptain) {
+    if (!vehicle?.brand.trim() || !vehicle?.model.trim()) {
+      return "Add your vehicle brand and model.";
+    }
+    if (!vehicle.registrationNumber.trim()) {
+      return "Add your vehicle registration number.";
+    }
+  }
+  return null;
 }
 
 export function readEmployerFromPrefs(

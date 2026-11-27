@@ -32,9 +32,9 @@ export function AuthShell({
     <div className="relative flex min-h-svh flex-col overflow-x-hidden bg-[var(--color-bg)]">
       <AuthAtmosphere reduce={Boolean(reduce)} premium={premium} />
 
-      <header className="relative z-20 flex min-h-11 items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8">
+      <header className="relative z-20 grid min-h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
         <motion.div
-          className="relative z-10 shrink-0"
+          className="relative z-10 justify-self-start"
           initial={reduce ? false : { opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.55, ease }}
@@ -43,7 +43,7 @@ export function AuthShell({
             href={routes.home}
             className="group inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-[var(--color-fg-muted)] transition-colors hover:text-[var(--color-fg)]"
           >
-            <span className="flex size-9 items-center justify-center rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] transition-transform duration-300 group-hover:-translate-x-0.5">
+            <span className="flex size-10 items-center justify-center rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] transition-transform duration-300 group-hover:-translate-x-0.5">
               <ArrowLeft className="size-4" aria-hidden />
             </span>
             <span className="hidden sm:inline">Back to home</span>
@@ -51,26 +51,27 @@ export function AuthShell({
         </motion.div>
 
         <motion.div
-          className="absolute left-1/2 top-[max(1.25rem,env(safe-area-inset-top))] -translate-x-1/2 sm:static sm:translate-x-0"
+          className="justify-self-center"
           initial={reduce ? false : { opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.05, ease }}
         >
-          <BrandLogo size={32} showName={false} />
+          <BrandLogo size={28} showName={false} className="sm:hidden" />
+          <BrandLogo size={32} showName={false} className="hidden sm:inline-flex" />
         </motion.div>
 
-        <span className="size-9 shrink-0 sm:hidden" aria-hidden />
+        <span className="justify-self-end size-10" aria-hidden />
       </header>
 
       <main
         id="main-content"
-        className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 py-10 sm:px-8 sm:py-14"
+        className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-14"
       >
         <motion.div
           className={[
-            "flex w-full max-w-[24rem] flex-col",
+            "flex w-full max-w-[22.5rem] flex-col sm:max-w-[24rem] md:max-w-[26rem]",
             premium
-              ? "rounded-[28px] bg-[color-mix(in_srgb,var(--color-bg)_78%,transparent)] px-5 py-8 shadow-[0_24px_80px_-40px_color-mix(in_srgb,var(--color-fg)_35%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--color-fg)_7%,transparent)] backdrop-blur-md sm:px-8 sm:py-10"
+              ? "rounded-[24px] bg-[color-mix(in_srgb,var(--color-bg)_78%,transparent)] px-4 py-7 shadow-[0_24px_80px_-40px_color-mix(in_srgb,var(--color-fg)_35%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--color-fg)_7%,transparent)] backdrop-blur-md sm:rounded-[28px] sm:px-8 sm:py-10"
               : "",
           ].join(" ")}
           initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
@@ -89,7 +90,7 @@ export function AuthShell({
           ) : null}
 
           <motion.h1
-            className="font-[family-name:var(--font-display)] text-[2.05rem] font-semibold leading-[1.12] tracking-[-0.04em] text-[var(--color-fg)] sm:text-[2.35rem]"
+            className="font-[family-name:var(--font-display)] text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.04em] text-[var(--color-fg)] sm:text-[2.35rem]"
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, delay: reduce ? 0 : 0.16, ease }}

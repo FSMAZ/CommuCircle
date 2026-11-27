@@ -75,10 +75,10 @@ export function DashboardShell({
   const mobileMapHeightClass = hideContent
     ? "flex-1 min-h-[240px]"
     : activeTab === "schedule"
-      ? "h-[34vh] shrink-0 min-h-[160px] max-h-[280px]"
+      ? "h-[30vh] shrink-0 min-h-[148px] max-h-[240px] md:h-[34vh] md:min-h-[180px] md:max-h-[300px]"
       : activeTab === "walking"
-        ? "h-[38vh] shrink-0 min-h-[180px] max-h-[320px]"
-        : "h-[min(42vh,360px)] shrink-0 min-h-[200px] max-h-[380px]";
+        ? "h-[34vh] shrink-0 min-h-[168px] max-h-[280px] md:h-[40vh] md:min-h-[200px] md:max-h-[360px]"
+        : "h-[min(38vh,320px)] shrink-0 min-h-[180px] max-h-[320px] md:h-[min(44vh,420px)] md:min-h-[220px] md:max-h-[440px]";
 
   const mobilePaneScroll = showMap && !hideContent;
 
@@ -130,13 +130,14 @@ export function DashboardShell({
       >
         {/* Mobile header — logo centered; ··· balanced on the right */}
         <header
-          className="relative z-20 grid shrink-0 grid-cols-[2.5rem_1fr_2.5rem] items-center border-b border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-4 py-2.5 lg:hidden"
-          style={{ paddingTop: "max(0.65rem, env(safe-area-inset-top))" }}
+          className="relative z-20 grid shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-2 sm:px-4 sm:py-2.5 lg:hidden"
+          style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}
         >
           <div aria-hidden />
           <div className="flex min-w-0 flex-col items-center justify-center gap-0.5 text-center">
-            <BrandLogo size={34} link={false} className="justify-center" />
-            <p className="truncate text-[11px] font-medium text-[var(--color-fg-muted)]">
+            <BrandLogo size={30} link={false} className="justify-center sm:hidden" />
+            <BrandLogo size={34} link={false} className="hidden justify-center sm:inline-flex" />
+            <p className="max-w-full truncate px-1 text-[10px] font-medium text-[var(--color-fg-muted)] sm:text-[11px]">
               {activeMeta?.label ?? APP_NAME}
               <span className="mx-1 opacity-40" aria-hidden>
                 ·
@@ -147,7 +148,7 @@ export function DashboardShell({
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            className="flex size-10 shrink-0 items-center justify-center justify-self-end rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[13px] font-bold text-[var(--color-brand)]"
+            className="flex size-11 shrink-0 items-center justify-center justify-self-end rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[13px] font-bold text-[var(--color-brand)]"
             aria-label="Open all sections"
           >
             ···
@@ -180,16 +181,16 @@ export function DashboardShell({
         {hideContent ? null : (
           <main
             className={[
-              "relative z-10 flex flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-5",
+              "relative z-10 flex flex-col pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-5",
               mobilePaneScroll
                 ? "min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]"
                 : "min-h-min flex-none overflow-visible touch-pan-y",
               isCentered
-                ? "px-4 py-5 lg:flex-1 lg:px-8"
+                ? "px-3 py-4 sm:px-4 sm:py-5 lg:flex-1 lg:px-8"
                 : isSplit
-                  ? "w-full shrink-0 px-4 py-4 lg:w-[min(100%,440px)] lg:max-w-[480px] lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5 xl:max-w-[520px]"
+                  ? "w-full shrink-0 px-3 py-4 sm:px-4 lg:w-[min(100%,440px)] lg:max-w-[480px] lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5 xl:max-w-[520px]"
                   : [
-                      "px-4 py-5 lg:shrink-0 lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5",
+                      "px-3 py-4 sm:px-4 sm:py-5 lg:shrink-0 lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5",
                       showMap
                         ? "lg:w-[min(100%,360px)] lg:max-w-[360px] xl:max-w-[380px]"
                         : "lg:flex-1 lg:max-w-2xl lg:px-8",
@@ -209,7 +210,7 @@ export function DashboardShell({
 
       {/* Mobile bottom nav */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_94%,transparent)] px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5">
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5 md:max-w-2xl">
           {mobileTabs.map(({ id, label, icon: Icon, badge, mobileNavLabel }) => {
             const on = activeTab === id;
             return (
@@ -218,7 +219,7 @@ export function DashboardShell({
                 type="button"
                 onClick={() => onTabChange(id)}
                 className={[
-                  "relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] py-1.5 text-[10px] font-medium active:scale-[0.97]",
+                  "relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] py-1.5 text-[10px] font-medium active:scale-[0.97] md:min-h-[56px] md:text-[11px]",
                   on
                     ? "text-[var(--color-brand)]"
                     : "text-[var(--color-fg-muted)]",
