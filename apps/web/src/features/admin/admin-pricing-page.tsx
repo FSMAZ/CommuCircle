@@ -71,6 +71,7 @@ export function AdminPricingPage() {
   return (
     <AdminGate>
       <AdminShell
+        active="pricing"
         title="Pricing control"
         description="Verified fuel prices, vehicle profiles, fare simulator, and offer metrics. Demand and live traffic stay off until real signals exist."
       >

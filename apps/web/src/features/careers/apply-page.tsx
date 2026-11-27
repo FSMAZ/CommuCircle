@@ -63,7 +63,8 @@ export function CareersApplyPage({ slug }: { slug: string }) {
       } catch (err) {
         if (cancelled) return;
         if (err instanceof ApiError && err.status === 401) {
-          router.replace(routes.signInWithNext(routes.careerApply(slug)));
+          // Apply requires a real CommuCircle account (register or sign in).
+          router.replace(routes.signUpWithNext(routes.careerApply(slug)));
           return;
         }
         setError(

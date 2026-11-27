@@ -241,6 +241,170 @@ export class CareersService {
     };
   }
 
+  async adminListApplications(params: {
+    status?: ApplicationStatus;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const page = Math.max(1, params.page ?? 1);
+    const pageSize = Math.min(100, Math.max(1, params.pageSize ?? 25));
+    const where: Prisma.JobApplicationWhereInput = {};
+    if (params.status) where.status = params.status;
+    const search = params.search?.trim();
+    if (search) {
+      where.OR = [
+        { fullName: { contains: search, mode: "insensitive" } },
+        { email: { contains: search, mode: "insensitive" } },
+        { phone: { contains: search, mode: "insensitive" } },
+        { referenceNumber: { contains: search, mode: "insensitive" } },
+        { job: { title: { contains: search, mode: "insensitive" } } },
+      ];
+    }
+
+    const [total, rows] = await Promise.all([
+      this.prisma.jobApplication.count({ where }),
+      this.prisma.jobApplication.findMany({
+        where,
+        include: {
+          job: {
+            select: {
+              id: true,
+              slug: true,
+              title: true,
+              company: true,
+              department: true,
+            },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+
+    return {
+      total,
+      page,
+      pageSize,
+      applications: rows.map((row) => ({
+        id: row.id,
+        referenceNumber: row.referenceNumber,
+        fullName: row.fullName,
+        email: row.email,
+        phone: row.phone,
+        portfolioUrl: row.portfolioUrl,
+        linkedinUrl: row.linkedinUrl,
+        experience: row.experience,
+        coverLetter: row.coverLetter,
+        status: row.status,
+        emailStatus: row.emailStatus,
+        emailAttempts: row.emailAttempts,
+        emailError: row.emailError,
+        cvOriginalName: row.cvOriginalName,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+        job: row.job,
+      })),
+    };
+  }
+
+  async adminGetApplication(id: string) {
+    const row = await this.prisma.jobApplication.findUnique({
+      where: { id },
+      include: {
+        job: {
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            company: true,
+            department: true,
+          },
+        },
+      },
+    });
+    if (!row) {
+      throw new NotFoundException({
+        code: "APPLICATION_NOT_FOUND",
+        message: "Application not found.",
+      });
+    }
+    return {
+      application: {
+        id: row.id,
+        referenceNumber: row.referenceNumber,
+        fullName: row.fullName,
+        email: row.email,
+        phone: row.phone,
+        portfolioUrl: row.portfolioUrl,
+        linkedinUrl: row.linkedinUrl,
+        experience: row.experience,
+        coverLetter: row.coverLetter,
+        status: row.status,
+        emailStatus: row.emailStatus,
+        emailAttempts: row.emailAttempts,
+        emailError: row.emailError,
+        cvOriginalName: row.cvOriginalName,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+        job: row.job,
+      },
+    };
+  }
+
+  async adminUpdateApplicationStatus(id: string, status: ApplicationStatus) {
+    const existing = await this.prisma.jobApplication.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException({
+        code: "APPLICATION_NOT_FOUND",
+        message: "Application not found.",
+      });
+    }
+    const row = await this.prisma.jobApplication.update({
+      where: { id },
+      data: { status },
+      include: {
+        job: {
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            company: true,
+            department: true,
+          },
+        },
+      },
+    });
+    return {
+      application: {
+        id: row.id,
+        referenceNumber: row.referenceNumber,
+        status: row.status,
+        updatedAt: row.updatedAt.toISOString(),
+        job: row.job,
+      },
+    };
+  }
+
+  async adminRetryHrEmail(id: string) {
+    const existing = await this.prisma.jobApplication.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException({
+        code: "APPLICATION_NOT_FOUND",
+        message: "Application not found.",
+      });
+    }
+    await this.notifyHr(id);
+    return this.adminGetApplication(id);
+  }
+
   async notifyHr(applicationId: string): Promise<void> {
     const application = await this.prisma.jobApplication.findUnique({
       where: { id: applicationId },

@@ -66,11 +66,13 @@ export function JobDetailPage({ slug }: { slug: string }) {
   }, [slug]);
 
   const applyHref = routes.careerApply(slug);
+  // Guests must register/sign in before applying; job details stay public.
   const applyCta = existing
     ? null
     : authed
       ? applyHref
-      : routes.signInWithNext(applyHref);
+      : routes.signUpWithNext(applyHref);
+  const signInCta = routes.signInWithNext(applyHref);
 
   return (
     <SiteShell>
@@ -152,7 +154,7 @@ export function JobDetailPage({ slug }: { slug: string }) {
                     description={
                       existing
                         ? `Reference ${existing.referenceNumber}. Our HR team will follow up if there’s a fit.`
-                        : "Sign in or create your CommuCircle account, then submit your CV. Salary details are shared privately during hiring."
+                        : "Anyone can read this role. Applying requires a CommuCircle account — register once, then submit your CV."
                     }
                   />
 
@@ -172,20 +174,20 @@ export function JobDetailPage({ slug }: { slug: string }) {
                       href={applyCta}
                       className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-[14px] bg-[var(--color-brand)] px-5 text-[15px] font-semibold text-white transition hover:opacity-90"
                     >
-                      {authed ? "Apply Now" : "Sign in to Apply"}
+                      {authed ? "Apply Now" : "Register to Apply"}
                     </Link>
                   ) : null}
 
-                  {!authed ? (
+                  {!authed && job.status === "open" ? (
                     <p className="mt-4 text-[13px] text-[var(--color-fg-muted)]">
-                      New here?{" "}
+                      Already registered?{" "}
                       <Link
-                        href={routes.signUpWithNext(applyHref)}
+                        href={signInCta}
                         className="font-medium text-[var(--color-brand)] underline-offset-2 hover:underline"
                       >
-                        Create an account
+                        Sign in
                       </Link>{" "}
-                      — we’ll bring you straight back to this application.
+                      — you’ll return straight to the application form.
                     </p>
                   ) : null}
 

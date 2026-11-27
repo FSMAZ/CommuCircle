@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BrandLogo } from "@/components/brand-logo";
@@ -6,9 +7,21 @@ type AdminShellProps = {
   children: ReactNode;
   title?: string;
   description?: string;
+  active?: "registrations" | "pricing" | "careers";
 };
 
-export function AdminShell({ children, title, description }: AdminShellProps) {
+const NAV = [
+  { id: "registrations" as const, href: "/admin", label: "Registrations" },
+  { id: "careers" as const, href: "/admin/careers", label: "Careers" },
+  { id: "pricing" as const, href: "/admin/pricing", label: "Pricing" },
+];
+
+export function AdminShell({
+  children,
+  title,
+  description,
+  active = "registrations",
+}: AdminShellProps) {
   return (
     <div className="bg-canvas min-h-svh">
       <header className="border-line bg-surface border-b">
@@ -20,9 +33,25 @@ export function AdminShell({ children, title, description }: AdminShellProps) {
               Admin
             </p>
           </div>
-          <p className="text-xs text-[var(--color-fg-muted)]">
-            Pre-launch · 14 Sep 2026
-          </p>
+          <nav className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {NAV.map((item) => {
+              const isActive = active === item.id;
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={[
+                    "rounded-lg px-2.5 py-1.5 text-[12px] font-semibold transition sm:text-[13px]",
+                    isActive
+                      ? "bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] text-[var(--color-brand)]"
+                      : "text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]",
+                  ].join(" ")}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </header>
 

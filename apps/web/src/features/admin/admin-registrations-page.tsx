@@ -489,17 +489,10 @@ function AdminRegistrationsContent() {
 
   return (
     <AdminShell
+      active="registrations"
       title="Registrations"
       description="Every pre-launch sign-up with full profile, corridor, schedule and payment details."
     >
-      <p className="mb-4 text-[13px]">
-        <a
-          href="/admin/pricing"
-          className="font-semibold text-[var(--color-brand)] underline-offset-2 hover:underline"
-        >
-          Pricing control →
-        </a>
-      </p>
       {stats ? (
         <section className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Total users" value={stats.users} />
