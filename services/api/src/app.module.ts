@@ -24,6 +24,7 @@ import { TripsModule } from "./trips/trips.module";
 import { GeoModule } from "./geo/geo.module";
 import { RoutingModule } from "./routing/routing.module";
 import { PricingModule } from "./pricing/pricing.module";
+import { CareersModule } from "./careers/careers.module";
 import { HealthController } from "./health.controller";
 import { LaunchController } from "./launch.controller";
 import { RequestIdMiddleware } from "./common/request-id.middleware";
@@ -56,6 +57,7 @@ import { PreLaunchGuard } from "./common/pre-launch.guard";
     GeoModule,
     RoutingModule,
     PricingModule,
+    CareersModule,
   ],
   controllers: [HealthController, LaunchController],
   providers: [PreLaunchGuard],

@@ -51,6 +51,10 @@ temp/
 services/api/uploads/
 **/uploads/**
 
+# Private career CVs (never commit; never serve statically)
+services/api/private/
+**/private/cvs/**
+
 # Firebase Admin and other server secrets (never commit)
 services/api/secrets/**
 !services/api/secrets/.gitkeep

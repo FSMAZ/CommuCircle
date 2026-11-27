@@ -4,6 +4,26 @@ import { pathAfterOnboardingComplete } from "@/features/launch/launch-routing";
 
 const DEVICE_KEY = "cc_device_fp";
 
+/**
+ * Same-origin relative return path only (blocks open redirects).
+ * Used after sign-in/sign-up so careers Apply can resume the job form.
+ */
+export function safeReturnPath(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  if (!decoded.startsWith("/")) return null;
+  if (decoded.startsWith("//")) return null;
+  if (decoded.includes("://")) return null;
+  if (decoded.includes("\\")) return null;
+  if (decoded.length > 512) return null;
+  return decoded;
+}
+
 export function pathForNextStep(nextStep: NextStep): string {
   switch (nextStep) {
     case "verify_email":
@@ -27,7 +47,14 @@ export function pathForNextStep(nextStep: NextStep): string {
   }
 }
 
-export function pathAfterAuth(me: MeResponse): string {
+export function pathAfterAuth(
+  me: MeResponse,
+  returnTo?: string | null,
+): string {
+  const next = safeReturnPath(returnTo);
+  // Careers (and other explicit return paths) skip product onboarding bounce.
+  if (next) return next;
+
   if (me.nextStep === "none") {
     if (me.setupCompleted) {
       return pathAfterOnboardingComplete(me);

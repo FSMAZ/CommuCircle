@@ -118,6 +118,7 @@ model Account {
   blocksCreated         AccountBlock[] @relation("BlocksCreated")
   blocksReceived        AccountBlock[] @relation("BlocksReceived")
   pushDevices           PushDevice[]
+  jobApplications       JobApplication[]
   rewardAccount         RewardAccount?
   referralCode          ReferralCode?
   referralsMade         ReferralAttribution[] @relation("Referrer")
@@ -820,4 +821,95 @@ model PricingAuditLog {
 
   @@index([entity, createdAt])
   @@map("pricing_audit_logs")
+}
+
+enum JobType {
+  full_time
+  part_time
+  contract
+  internship
+}
+
+enum WorkMode {
+  remote
+  onsite
+  hybrid
+}
+
+enum JobStatus {
+  open
+  closed
+}
+
+enum ApplicationStatus {
+  submitted
+  under_review
+  shortlisted
+  interview
+  rejected
+  hired
+}
+
+enum ApplicationEmailStatus {
+  pending
+  sent
+  failed
+  skipped
+}
+
+/// Careers: open vacancies. No compensation / salary figures are stored by design.
+model JobPosting {
+  id               String    @id @default(uuid()) @db.Uuid
+  slug             String    @unique
+  title            String
+  company          String    @default("CommuCircle")
+  department       String
+  jobType          JobType   @map("job_type")
+  workMode         WorkMode  @map("work_mode")
+  location         String
+  experienceLevel  String    @map("experience_level")
+  status           JobStatus @default(open)
+  summary          String    @db.Text
+  responsibilities Json
+  requirements     Json
+  benefits         Json
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  applications JobApplication[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("job_postings")
+}
+
+/// Careers: one application per account per job. CV is stored outside the
+/// public uploads root and is only readable by its owner or an admin.
+model JobApplication {
+  id              String                 @id @default(uuid()) @db.Uuid
+  jobId           String                 @map("job_id") @db.Uuid
+  accountId       String                 @map("account_id") @db.Uuid
+  referenceNumber String                 @unique @map("reference_number")
+  fullName        String                 @map("full_name")
+  email           String
+  phone           String
+  cvPath          String                 @map("cv_path")
+  cvOriginalName  String                 @map("cv_original_name")
+  portfolioUrl    String?                @map("portfolio_url")
+  linkedinUrl     String?                @map("linkedin_url")
+  experience      String?                @db.Text
+  coverLetter     String?                @map("cover_letter") @db.Text
+  status          ApplicationStatus      @default(submitted)
+  emailStatus     ApplicationEmailStatus @default(pending) @map("email_status")
+  emailAttempts   Int                    @default(0) @map("email_attempts")
+  emailError      String?                @map("email_error") @db.Text
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+
+  job     JobPosting @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  account Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, accountId])
+  @@index([accountId])
+  @@index([jobId, status])
+  @@map("job_applications")
 }

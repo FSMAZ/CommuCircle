@@ -11,6 +11,8 @@ const paths = [
   routes.universities,
   routes.faq,
   routes.contact,
+  routes.careers,
+  routes.careerJob("junior-social-media-content-creator"),
   routes.privacy,
   routes.terms,
   routes.signIn,

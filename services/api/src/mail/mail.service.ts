@@ -137,4 +137,113 @@ export class MailService {
   async sendPasswordResetEmail(to: string, otp: string) {
     await this.sendOtpEmail(to, otp, "password_reset");
   }
+
+  /**
+   * HR notification for a careers application.
+   * Returns delivery outcome so callers can persist emailStatus without claiming success falsely.
+   */
+  async sendCareerApplicationHrEmail(input: {
+    to: string;
+    referenceNumber: string;
+    jobTitle: string;
+    company: string;
+    fullName: string;
+    email: string;
+    phone: string;
+    portfolioUrl: string | null;
+    linkedinUrl: string | null;
+    experience: string | null;
+    coverLetter: string | null;
+    submittedAt: Date;
+    cvPath: string | null;
+    cvOriginalName: string;
+  }): Promise<{ ok: boolean; skipped?: boolean; error?: string }> {
+    const subject = `[Careers] ${input.jobTitle} — ${input.fullName} (${input.referenceNumber})`;
+    const lines = [
+      `New job application received`,
+      ``,
+      `Reference: ${input.referenceNumber}`,
+      `Position: ${input.jobTitle}`,
+      `Company: ${input.company}`,
+      `Submitted: ${input.submittedAt.toISOString()}`,
+      ``,
+      `Candidate: ${input.fullName}`,
+      `Email: ${input.email}`,
+      `Phone: ${input.phone}`,
+      `Portfolio: ${input.portfolioUrl || "—"}`,
+      `LinkedIn: ${input.linkedinUrl || "—"}`,
+      ``,
+      `Experience:`,
+      input.experience || "—",
+      ``,
+      `Cover letter:`,
+      input.coverLetter || "—",
+    ];
+    const text = lines.join("\n");
+    const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#141210;line-height:1.5">
+      <p style="color:#025833;letter-spacing:0.12em;text-transform:uppercase;font-size:12px">CommuCircle Careers</p>
+      <h1 style="font-size:22px">New application — ${escapeHtml(input.jobTitle)}</h1>
+      <p><strong>Reference:</strong> ${escapeHtml(input.referenceNumber)}<br/>
+      <strong>Company:</strong> ${escapeHtml(input.company)}<br/>
+      <strong>Submitted:</strong> ${escapeHtml(input.submittedAt.toISOString())}</p>
+      <p><strong>Candidate:</strong> ${escapeHtml(input.fullName)}<br/>
+      <strong>Email:</strong> ${escapeHtml(input.email)}<br/>
+      <strong>Phone:</strong> ${escapeHtml(input.phone)}<br/>
+      <strong>Portfolio:</strong> ${escapeHtml(input.portfolioUrl || "—")}<br/>
+      <strong>LinkedIn:</strong> ${escapeHtml(input.linkedinUrl || "—")}</p>
+      <p><strong>Experience</strong><br/>${escapeHtml(input.experience || "—").replace(/\n/g, "<br/>")}</p>
+      <p><strong>Cover letter</strong><br/>${escapeHtml(input.coverLetter || "—").replace(/\n/g, "<br/>")}</p>
+      <p style="color:#8a8278;font-size:13px">CV attached when available. Do not forward outside HR.</p>
+    </body></html>`;
+
+    if (!this.isLive()) {
+      this.logger.log(
+        `[careers-hr] console mode ref=${input.referenceNumber} to=${input.to}`,
+      );
+      this.logger.log(text);
+      return { ok: true, skipped: true };
+    }
+
+    const transporter = this.getTransporter();
+    if (!transporter) {
+      return { ok: false, error: "SMTP transporter unavailable" };
+    }
+
+    try {
+      const attachments = input.cvPath
+        ? [
+            {
+              filename: input.cvOriginalName || "cv.pdf",
+              path: input.cvPath,
+            },
+          ]
+        : [];
+      const info = await transporter.sendMail({
+        from: this.fromAddress(),
+        to: input.to,
+        subject,
+        text,
+        html,
+        attachments,
+      });
+      this.logger.log(
+        `Careers HR email sent ref=${input.referenceNumber} id=${info.messageId}`,
+      );
+      return { ok: true };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(
+        `Careers HR email failed ref=${input.referenceNumber}: ${message}`,
+      );
+      return { ok: false, error: message };
+    }
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }

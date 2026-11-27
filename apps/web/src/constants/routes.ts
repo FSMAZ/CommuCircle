@@ -9,10 +9,18 @@ export const routes = {
   universities: "/universities",
   faq: "/faq",
   contact: "/contact",
+  careers: "/careers",
+  careerJob: (slug: string) => `/careers/${slug}` as const,
+  careerApply: (slug: string) => `/careers/${slug}/apply` as const,
   privacy: "/privacy",
   terms: "/terms",
   signIn: "/sign-in",
   signUp: "/sign-up",
+  /** Sign-in with safe return path (e.g. careers apply). */
+  signInWithNext: (path: string) =>
+    `/sign-in?next=${encodeURIComponent(path)}` as const,
+  signUpWithNext: (path: string) =>
+    `/sign-up?next=${encodeURIComponent(path)}` as const,
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   onboardingVerifyEmail: "/onboarding/verify-email",
@@ -67,6 +75,7 @@ export const footerNav = [
   { href: routes.safety, label: "Safety" },
   { href: routes.companies, label: "Companies" },
   { href: routes.universities, label: "Universities" },
+  { href: routes.careers, label: "Careers" },
   { href: routes.faq, label: "FAQ" },
   { href: routes.contact, label: "Contact" },
   { href: routes.privacy, label: "Privacy" },

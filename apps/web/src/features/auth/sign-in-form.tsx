@@ -3,13 +3,17 @@
 import { Button } from "@commucircle/ui";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { AuthInput, AuthLabel, AuthPasswordInput } from "@/components/auth/auth-field";
 import { GoogleAuthButton } from "@/features/auth/google-button";
 import { googleAuth, loginAccount } from "@/features/auth/api";
-import { getDeviceHint, pathAfterAuth } from "@/features/auth/session";
+import {
+  getDeviceHint,
+  pathAfterAuth,
+  safeReturnPath,
+} from "@/features/auth/session";
 import { routes } from "@/constants/routes";
 import { ApiError } from "@/services/api/client";
 
@@ -31,13 +35,15 @@ const item = {
 
 export function SignInForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = safeReturnPath(searchParams.get("next"));
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [rememberMe, setRememberMe] = useState(true);
 
   async function finish(me: Awaited<ReturnType<typeof loginAccount>>["me"]) {
-    router.replace(pathAfterAuth(me));
+    router.replace(pathAfterAuth(me, returnTo));
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -198,7 +204,11 @@ export function SignInForm() {
       >
         New to CommuCircle?{" "}
         <Link
-          href={routes.signUp}
+          href={
+            returnTo
+              ? `${routes.signUp}?next=${encodeURIComponent(returnTo)}`
+              : routes.signUp
+          }
           className="font-medium text-[var(--color-brand)] underline-offset-4 transition-opacity hover:underline hover:opacity-80"
         >
           Create an account

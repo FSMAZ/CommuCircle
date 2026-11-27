@@ -53,6 +53,7 @@ services:
       OSRM_URL: ${OSRM_URL:-https://router.project-osrm.org}
     volumes:
       - cc_uploads:/app/services/api/uploads
+      - cc_private_cvs:/app/services/api/private/cvs
       - ../services/api/secrets:/app/services/api/secrets:ro
     # Host nginx proxies only web/admin; API stays on docker network.
     # Optional localhost bind for debugging:
@@ -99,6 +100,7 @@ services:
 volumes:
   cc_pg_data:
   cc_uploads:
+  cc_private_cvs:
 
 networks:
   cc:

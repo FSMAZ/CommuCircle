@@ -3,14 +3,18 @@
 import { Button } from "@commucircle/ui";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { AuthInput, AuthLabel, AuthPasswordInput } from "@/components/auth/auth-field";
 import { ConsentCheckboxes } from "@/components/auth/consent-checkboxes";
 import { GoogleAuthButton } from "@/features/auth/google-button";
 import { googleAuth, registerAccount } from "@/features/auth/api";
-import { getDeviceHint, pathAfterAuth } from "@/features/auth/session";
+import {
+  getDeviceHint,
+  pathAfterAuth,
+  safeReturnPath,
+} from "@/features/auth/session";
 import { routes } from "@/constants/routes";
 import { ApiError } from "@/services/api/client";
 
@@ -32,6 +36,8 @@ const item = {
 
 export function SignUpForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = safeReturnPath(searchParams.get("next"));
   const reduce = useReducedMotion();
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +45,7 @@ export function SignUpForm() {
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
 
   async function finish(me: Awaited<ReturnType<typeof registerAccount>>["me"]) {
-    router.replace(pathAfterAuth(me));
+    router.replace(pathAfterAuth(me, returnTo));
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -218,7 +224,11 @@ export function SignUpForm() {
       >
         Already have an account?{" "}
         <Link
-          href={routes.signIn}
+          href={
+            returnTo
+              ? `${routes.signIn}?next=${encodeURIComponent(returnTo)}`
+              : routes.signIn
+          }
           className="font-medium text-[var(--color-brand)] underline-offset-4 transition-opacity hover:underline hover:opacity-80"
         >
           Sign in
