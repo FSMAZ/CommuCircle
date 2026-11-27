@@ -16,12 +16,12 @@ function asTrimmedString({ value }: { value: unknown }) {
 }
 
 function blankToUndefined({ value }: { value: unknown }) {
-  if (Array.isArray(value)) value = value[0];
-  if (typeof value !== "string") {
-    if (value == null) return undefined;
-    value = String(value);
+  let next: unknown = Array.isArray(value) ? value[0] : value;
+  if (typeof next !== "string") {
+    if (next == null) return undefined;
+    next = String(next);
   }
-  const trimmed = value.trim();
+  const trimmed = (next as string).trim();
   return trimmed.length ? trimmed : undefined;
 }
 
