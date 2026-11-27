@@ -66,3 +66,7 @@ services/api/secrets/**
 .venv/
 **/__pycache__/
 *.py[cod]
+
+# Local QA secrets
+Docs/qa-platform-*/test-users.json
+Docs/qa-platform-*/api-results.json
