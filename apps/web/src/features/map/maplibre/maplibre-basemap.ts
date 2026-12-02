@@ -16,11 +16,10 @@ const PLACE_LAYER = "cc-sat-places";
 export const STREET_MAX_ZOOM = 20;
 
 /**
- * Last Esri World Imagery zoom that is still a real photo over Karachi.
- * 18–19 are the same picture stretched, and 20 is a tiny stub, so the
- * pixels split if the camera is allowed past this.
+ * Esri World Imagery still has real tiles over Karachi around here.
+ * Past this, MapLibre would stretch the last photo and roofs look soft.
  */
-export const SATELLITE_MAX_ZOOM = 17;
+export const SATELLITE_MAX_ZOOM = 18;
 
 const ESRI_IMAGERY =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
@@ -50,6 +49,7 @@ function addRaster(
       type: "raster",
       tiles: [tiles],
       tileSize: 256,
+      // Cap source at 18 so MapLibre does not invent blurrier overzoom.
       maxzoom: SATELLITE_MAX_ZOOM,
       attribution,
     });
@@ -63,7 +63,8 @@ function addRaster(
         layout: { visibility: "none" },
         paint: {
           "raster-opacity": 1,
-          "raster-fade-duration": 0,
+          // Short fade avoids hard pops without dragging the camera.
+          "raster-fade-duration": 120,
           "raster-resampling": "linear",
         },
       },
@@ -83,20 +84,8 @@ export function ensureSatelliteBasemap(map: MaplibreMap) {
     "© Esri, Maxar, Earthstar Geographics",
     first,
   );
-  addRaster(
-    map,
-    ROAD_SOURCE,
-    ROAD_LAYER,
-    ESRI_ROADS,
-    "© Esri",
-  );
-  addRaster(
-    map,
-    PLACE_SOURCE,
-    PLACE_LAYER,
-    ESRI_PLACES,
-    "© Esri",
-  );
+  addRaster(map, ROAD_SOURCE, ROAD_LAYER, ESRI_ROADS, "© Esri");
+  addRaster(map, PLACE_SOURCE, PLACE_LAYER, ESRI_PLACES, "© Esri");
 }
 
 function setVisible(map: MaplibreMap, id: string, visible: boolean) {
@@ -105,14 +94,34 @@ function setVisible(map: MaplibreMap, id: string, visible: boolean) {
 }
 
 /**
+ * Product maps stay flat + north-up for smooth pan/zoom.
+ * Skip when the map was created with tilt (mobility 3D preview).
+ */
+export function applyImmersiveGestures(map: MaplibreMap, _satellite: boolean) {
+  if (map.getMaxPitch() > 0) return;
+  map.dragRotate.disable();
+  map.touchPitch.disable();
+  map.touchZoomRotate.disableRotation();
+  if (map.getPitch() > 0 || Math.abs(map.getBearing()) > 0.5) {
+    map.jumpTo({ pitch: 0, bearing: 0 });
+  }
+}
+
+/** Flatten pitch and reset bearing (north-up). */
+export function resetSatelliteCamera(map: MaplibreMap) {
+  map.easeTo({ pitch: 0, bearing: 0, duration: 280 });
+}
+
+/**
  * Swap the basemap without reloading the style, so hexes, the route, and pins stay.
- * Flat buildings only: the 3D layer makes a zoomed street look muddy.
+ * Flat satellite only — no auto-tilt, no 3D extrusions (keeps pan/zoom smooth).
  */
 export function applyBasemap(map: MaplibreMap, basemap: MapBasemap) {
   ensureSatelliteBasemap(map);
   const satellite = basemap === "satellite";
   for (const layer of map.getStyle()?.layers ?? []) {
     if (layer.id.startsWith("cc-")) continue;
+    // Liberty building-3d stays off — muddy + heavy on mobile.
     const visible = layer.id === "building-3d" ? false : !satellite;
     try {
       map.setLayoutProperty(layer.id, "visibility", visible ? "visible" : "none");
@@ -120,13 +129,22 @@ export function applyBasemap(map: MaplibreMap, basemap: MapBasemap) {
       // A layer can reject visibility; the rest of the style still switches.
     }
   }
+  // Drop any leftover immersive extrusion from earlier builds.
+  if (map.getLayer("cc-buildings-3d")) {
+    try {
+      map.removeLayer("cc-buildings-3d");
+    } catch {
+      // ignore
+    }
+  }
   setVisible(map, SAT_LAYER, satellite);
   setVisible(map, ROAD_LAYER, satellite);
   setVisible(map, PLACE_LAYER, satellite);
+  applyImmersiveGestures(map, satellite);
   const cap = satellite ? SATELLITE_MAX_ZOOM : STREET_MAX_ZOOM;
   map.setMaxZoom(cap);
   if (map.getZoom() > cap) {
-    map.easeTo({ zoom: cap, duration: 280 });
+    map.jumpTo({ zoom: cap });
   }
   if (satellite) {
     if (map.getLayer(ROAD_LAYER)) map.moveLayer(ROAD_LAYER);
@@ -134,6 +152,17 @@ export function applyBasemap(map: MaplibreMap, basemap: MapBasemap) {
   }
   installPlaceDetailLayers(map);
   raiseDrawnRoute(map);
+}
+
+/**
+ * Kept for callers that previously bound immersion listeners.
+ * No-op now — auto-tilt on moveend was causing sticky / fighting gestures.
+ */
+export function bindSatelliteImmersion(
+  _map: MaplibreMap,
+  _getBasemap: () => MapBasemap,
+) {
+  return () => {};
 }
 
 /** Keep the driving line above imagery and hexes so it stays the thing you follow. */

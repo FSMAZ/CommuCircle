@@ -16,5 +16,22 @@ services:
       timeout: 5s
       retries: 10
 
+  # Optional Connect realtime scale-out. Set REDIS_URL=redis://127.0.0.1:6379 on API.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      # Host 6380 avoids clash with any local Redis already on 6379
+      - "6380:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - cc_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   cc_pg_data:
+  cc_redis_data:

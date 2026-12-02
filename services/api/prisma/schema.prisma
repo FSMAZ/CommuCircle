@@ -114,10 +114,14 @@ model Account {
   conversationsAsRider  Conversation[] @relation("ConversationRider")
   conversationsAsDriver Conversation[] @relation("ConversationDriver")
   chatMessagesSent      ChatMessage[]
+  messageReactions      MessageReaction[]
   reviewsGivenAsAdmin   Profile[] @relation("ProfileReviewedBy")
   blocksCreated         AccountBlock[] @relation("BlocksCreated")
   blocksReceived        AccountBlock[] @relation("BlocksReceived")
   pushDevices           PushDevice[]
+  connectCryptoDevices  ConnectCryptoDevice[]
+  connectCallParts      ConnectCallParticipant[]
+  connectSchedules      ConnectSchedule[]
   jobApplications       JobApplication[]
   rewardAccount         RewardAccount?
   referralCode          ReferralCode?
@@ -419,6 +423,11 @@ model Conversation {
   driverAccountId  String    @map("driver_account_id") @db.Uuid
   riderLastReadAt  DateTime? @map("rider_last_read_at")
   driverLastReadAt DateTime? @map("driver_last_read_at")
+  /// Connect: ride | direct | group (group uses future participant table).
+  kind             String    @default("direct") @map("kind")
+  title            String?   @map("title")
+  /// Monotonic counter for ChatMessage.seq assignment.
+  messageSeq       BigInt    @default(0) @map("message_seq")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
 
@@ -426,24 +435,280 @@ model Conversation {
   rider       Account      @relation("ConversationRider", fields: [riderAccountId], references: [id], onDelete: Cascade)
   driver      Account      @relation("ConversationDriver", fields: [driverAccountId], references: [id], onDelete: Cascade)
   messages    ChatMessage[]
+  calls       ConnectCall[]
 
   @@index([riderAccountId])
   @@index([driverAccountId])
+  @@index([kind, updatedAt(sort: Desc)])
   @@map("conversations")
 }
 
+model ConnectCall {
+  id                 String    @id @default(uuid()) @db.Uuid
+  conversationId     String    @map("conversation_id") @db.Uuid
+  createdByAccountId String    @map("created_by_account_id") @db.Uuid
+  /// voice | video
+  kind               String    @default("voice")
+  /// ringing | active | ended | missed | rejected
+  status             String    @default("ringing")
+  livekitRoom        String?   @map("livekit_room")
+  startedAt          DateTime? @map("started_at")
+  endedAt            DateTime? @map("ended_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  participants ConnectCallParticipant[]
+
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("connect_calls")
+}
+
+model ConnectCallParticipant {
+  id        String    @id @default(uuid()) @db.Uuid
+  callId    String    @map("call_id") @db.Uuid
+  accountId String    @map("account_id") @db.Uuid
+  role      String    @default("callee")
+  status    String    @default("invited")
+  joinedAt  DateTime? @map("joined_at")
+  leftAt    DateTime? @map("left_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  call    ConnectCall @relation(fields: [callId], references: [id], onDelete: Cascade)
+  account Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([callId, accountId])
+  @@index([accountId])
+  @@map("connect_call_participants")
+}
+
+model ConnectSchedule {
+  id              String   @id @default(uuid()) @db.Uuid
+  ownerAccountId  String   @map("owner_account_id") @db.Uuid
+  title           String
+  timezone        String   @default("Asia/Karachi")
+  /// availability | commute | meetup | custom
+  kind            String   @default("availability")
+  startsAt        DateTime @map("starts_at")
+  endsAt          DateTime @map("ends_at")
+  recurrence      String?
+  locationLabel   String?  @map("location_label")
+  status          String   @default("active")
+  metadata        Json?
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  owner  Account @relation(fields: [ownerAccountId], references: [id], onDelete: Cascade)
+  shares ConnectScheduleShare[]
+
+  @@index([ownerAccountId, startsAt])
+  @@map("connect_schedules")
+}
+
+model ConnectScheduleShare {
+  id                 String    @id @default(uuid()) @db.Uuid
+  scheduleId         String    @map("schedule_id") @db.Uuid
+  conversationId     String    @map("conversation_id") @db.Uuid
+  messageId          String?   @map("message_id") @db.Uuid
+  sharedByAccountId  String    @map("shared_by_account_id") @db.Uuid
+  permission         String    @default("view")
+  /// pending | accepted | declined
+  response           String?
+  respondedAt        DateTime? @map("responded_at")
+  revokedAt          DateTime? @map("revoked_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  schedule ConnectSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([scheduleId])
+  @@map("connect_schedule_shares")
+}
+
+model ConnectPoll {
+  id                 String    @id @default(uuid()) @db.Uuid
+  conversationId     String    @map("conversation_id") @db.Uuid
+  createdByAccountId String    @map("created_by_account_id") @db.Uuid
+  messageId          String?   @map("message_id") @db.Uuid
+  question           String
+  allowMultiple      Boolean   @default(false) @map("allow_multiple")
+  anonymous          Boolean   @default(false)
+  closesAt           DateTime? @map("closes_at")
+  closedAt           DateTime? @map("closed_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+
+  options ConnectPollOption[]
+  votes   ConnectPollVote[]
+
+  @@map("connect_polls")
+}
+
+model ConnectPollOption {
+  id        String @id @default(uuid()) @db.Uuid
+  pollId    String @map("poll_id") @db.Uuid
+  label     String
+  sortOrder Int    @default(0) @map("sort_order")
+
+  poll  ConnectPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes ConnectPollVote[]
+
+  @@map("connect_poll_options")
+}
+
+model ConnectPollVote {
+  id        String   @id @default(uuid()) @db.Uuid
+  pollId    String   @map("poll_id") @db.Uuid
+  optionId  String   @map("option_id") @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  poll   ConnectPoll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option ConnectPollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, accountId, optionId])
+  @@map("connect_poll_votes")
+}
+
+model ConnectTask {
+  id                 String    @id @default(uuid()) @db.Uuid
+  conversationId     String    @map("conversation_id") @db.Uuid
+  createdByAccountId String    @map("created_by_account_id") @db.Uuid
+  assigneeAccountId  String?   @map("assignee_account_id") @db.Uuid
+  messageId          String?   @map("message_id") @db.Uuid
+  title              String
+  description        String?
+  priority           String    @default("normal")
+  status             String    @default("pending")
+  dueAt              DateTime? @map("due_at")
+  completedAt        DateTime? @map("completed_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([conversationId, status])
+  @@map("connect_tasks")
+}
+
+model ConnectLocationShare {
+  id               String    @id @default(uuid()) @db.Uuid
+  conversationId   String    @map("conversation_id") @db.Uuid
+  sharerAccountId  String    @map("sharer_account_id") @db.Uuid
+  messageId        String?   @map("message_id") @db.Uuid
+  lat              Float
+  lng              Float
+  accuracyM        Float?    @map("accuracy_m")
+  expiresAt        DateTime  @map("expires_at")
+  stoppedAt        DateTime? @map("stopped_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  @@index([conversationId, expiresAt])
+  @@map("connect_location_shares")
+}
+
 model ChatMessage {
-  id               String   @id @default(uuid()) @db.Uuid
-  conversationId   String   @map("conversation_id") @db.Uuid
-  senderAccountId  String   @map("sender_account_id") @db.Uuid
-  body             String   @db.Text
-  createdAt        DateTime @default(now()) @map("created_at")
+  id               String    @id @default(uuid()) @db.Uuid
+  conversationId   String    @map("conversation_id") @db.Uuid
+  senderAccountId  String    @map("sender_account_id") @db.Uuid
+  body             String    @db.Text
+  /// Client idempotency key (retries must not duplicate).
+  clientMessageId  String?   @map("client_message_id")
+  /// text | system | image | video | file | voice | schedule | poll | task | location | call
+  type             String    @default("text") @map("type")
+  replyToId        String?   @map("reply_to_id") @db.Uuid
+  editedAt         DateTime? @map("edited_at")
+  deletedAt        DateTime? @map("deleted_at")
+  /// everyone | sender (delete-for-me uses separate hide table later)
+  deletedScope     String?   @map("deleted_scope")
+  metadata         Json?     @map("metadata")
+  /// Monotonic per conversation; assigned on insert when Connect messaging is enabled.
+  seq              BigInt?   @map("seq")
+  createdAt        DateTime  @default(now()) @map("created_at")
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender       Account      @relation(fields: [senderAccountId], references: [id], onDelete: Cascade)
+  replyTo      ChatMessage? @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      ChatMessage[] @relation("MessageReplies")
+  reactions    MessageReaction[]
+  attachments  ChatAttachment[]
 
+  @@unique([conversationId, senderAccountId, clientMessageId])
   @@index([conversationId, createdAt])
+  @@index([conversationId, seq])
   @@map("chat_messages")
+}
+
+/// Encrypted or validated media blob metadata (ciphertext preferred for Connect).
+model ChatAttachment {
+  id               String   @id @default(uuid()) @db.Uuid
+  messageId        String   @map("message_id") @db.Uuid
+  conversationId   String   @map("conversation_id") @db.Uuid
+  uploaderAccountId String  @map("uploader_account_id") @db.Uuid
+  /// local | s3
+  storage          String   @default("local")
+  /// Relative path or object key — never a private crypto key
+  objectKey        String   @map("object_key") @db.Text
+  mimeType         String   @map("mime_type")
+  byteSize         Int      @map("byte_size")
+  /// Client content hash (integrity)
+  contentSha256    String?  @map("content_sha256")
+  /// true when client encrypted before upload
+  clientEncrypted  Boolean  @default(false) @map("client_encrypted")
+  /// Encryption scheme id e.g. cc-file-v1 (no keys)
+  encScheme        String?  @map("enc_scheme")
+  originalName     String?  @map("original_name")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@index([messageId])
+  @@map("chat_attachments")
+}
+
+model MessageReaction {
+  id        String   @id @default(uuid()) @db.Uuid
+  messageId String   @map("message_id") @db.Uuid
+  accountId String   @map("account_id") @db.Uuid
+  emoji     String   @db.VarChar(32)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  message ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  account Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, accountId, emoji])
+  @@index([messageId])
+  @@map("message_reactions")
+}
+
+/// Connect E2EE device identity (public material only — never private keys).
+model ConnectCryptoDevice {
+  id                 String    @id @default(uuid()) @db.Uuid
+  accountId          String    @map("account_id") @db.Uuid
+  /// Client-stable device id (UUID)
+  deviceId           String    @map("device_id")
+  label              String?
+  /// Base64url identity public key
+  identityKeyPub     String    @map("identity_key_pub") @db.Text
+  /// Base64url signed prekey public
+  signedPrekeyPub    String    @map("signed_prekey_pub") @db.Text
+  signedPrekeyId     Int       @map("signed_prekey_id")
+  signedPrekeySig    String    @map("signed_prekey_sig") @db.Text
+  /// One-time prekeys remaining count (opaque bundle stored separately if needed)
+  oneTimePrekeyCount Int       @default(0) @map("one_time_prekey_count")
+  /// Optional JSON array of {id, pub} one-time prekeys (public only)
+  oneTimePrekeys     Json?     @map("one_time_prekeys")
+  verifiedAt         DateTime? @map("verified_at")
+  revokedAt          DateTime? @map("revoked_at")
+  lastSeenAt         DateTime  @default(now()) @map("last_seen_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, deviceId])
+  @@index([accountId, revokedAt])
+  @@map("connect_crypto_devices")
 }
 
 /// One real-world run of a recurring DailyRoute on a given service day.

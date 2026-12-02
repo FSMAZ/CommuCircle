@@ -56,14 +56,25 @@ export function SignUpForm() {
     const email = String(data.get("email") ?? "").trim();
     const password = String(data.get("password") ?? "");
 
-    if (!displayName || !email || !password) {
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (displayName.trim().length < 2) {
       setStatus("error");
-      setError("Please complete every field.");
+      setError("Please enter your full name.");
+      return;
+    }
+    if (!emailOk) {
+      setStatus("error");
+      setError("Please enter a valid email address.");
       return;
     }
     if (password.length < 8) {
       setStatus("error");
       setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setStatus("error");
+      setError("Password needs at least one letter and one number.");
       return;
     }
     if (!acceptTerms || !acceptPrivacy) {

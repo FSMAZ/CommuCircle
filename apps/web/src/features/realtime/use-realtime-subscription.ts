@@ -14,6 +14,32 @@ type RealtimeHandlers = {
     senderAccountId: string;
     senderName: string;
     conversationId: string;
+    clientMessageId?: string | null;
+    replyToId?: string | null;
+    seq?: string | null;
+  }) => void;
+  onMessageUpdated?: (payload: {
+    id: string;
+    body: string;
+    conversationId: string;
+    editedAt?: string | null;
+  }) => void;
+  onMessageDeleted?: (payload: {
+    id: string;
+    conversationId: string;
+    deletedAt?: string | null;
+  }) => void;
+  onMessageReaction?: (payload: {
+    conversationId: string;
+    messageId: string;
+    accountId: string;
+    emoji: string;
+    action: "add" | "remove";
+  }) => void;
+  onTyping?: (payload: {
+    conversationId: string;
+    accountId: string;
+    isTyping: boolean;
   }) => void;
   onChatRead?: (payload: {
     conversationId: string;
@@ -56,9 +82,23 @@ export function useRealtimeSubscription(
       autoConnect: true,
     });
     socketRef.current = socket;
+    (globalThis as unknown as { __ccRealtimeSocket?: Socket }).__ccRealtimeSocket =
+      socket;
 
     socket.on("message.created", (payload) => {
       handlersRef.current.onMessageCreated?.(payload);
+    });
+    socket.on("message.updated", (payload) => {
+      handlersRef.current.onMessageUpdated?.(payload);
+    });
+    socket.on("message.deleted", (payload) => {
+      handlersRef.current.onMessageDeleted?.(payload);
+    });
+    socket.on("message.reaction", (payload) => {
+      handlersRef.current.onMessageReaction?.(payload);
+    });
+    socket.on("typing", (payload) => {
+      handlersRef.current.onTyping?.(payload);
     });
     socket.on("chat.read", (payload) => {
       handlersRef.current.onChatRead?.(payload);
@@ -83,6 +123,10 @@ export function useRealtimeSubscription(
     });
 
     return () => {
+      const g = globalThis as unknown as { __ccRealtimeSocket?: Socket };
+      if (g.__ccRealtimeSocket === socket) {
+        delete g.__ccRealtimeSocket;
+      }
       socket.disconnect();
       socketRef.current = null;
       setConnected(false);
@@ -90,6 +134,16 @@ export function useRealtimeSubscription(
   }, [enabled, channels.map((c) => `${c.channel}:${c.id}`).join("|")]);
 
   return connected;
+}
+
+export function emitTyping(
+  conversationId: string,
+  isTyping: boolean,
+): void {
+  // Best-effort: reuse the active socket if the hook left one on window for Connect.
+  const sock = (globalThis as unknown as { __ccRealtimeSocket?: Socket })
+    .__ccRealtimeSocket;
+  sock?.emit("typing", { conversationId, isTyping });
 }
 
 export async function markConversationRead(conversationId: string) {

@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 
 import {
   formatPinAddress,
+  isCoarseSectorLabel,
+  looksLikeHouseLabel,
   mergeStreetIntoLabel,
   normalizeNominatimResult,
   normalizeNominatimResults,
@@ -24,7 +26,7 @@ describe("normalizeNominatimResult", () => {
       },
     });
     assert.ok(result);
-    assert.equal(result?.label, "Saddar, Karachi, Sindh");
+    assert.equal(result?.label, "Saddar, Karachi, Sindh, Pakistan");
     assert.equal(result?.lat, 24.8607);
     assert.equal(result?.source, "nominatim");
   });
@@ -55,6 +57,23 @@ describe("formatPinAddress", () => {
     });
     assert.equal(formatted.label, "Korangi Sector 34-1, Karachi");
     assert.equal(formatted.hasStreet, false);
+    assert.equal(formatted.hasPoi, false);
+  });
+
+  it("puts a mosque / amenity name ahead of the sector", () => {
+    const formatted = formatPinAddress(
+      {
+        amenity: "Mustufa Masjid",
+        residential: "Korangi Sector 35/A",
+        city: "Karachi Division",
+      },
+      { name: "Mustufa Masjid", category: "amenity", type: "place_of_worship" },
+    );
+    assert.equal(
+      formatted.label,
+      "Mustufa Masjid, Korangi Sector 35/A, Karachi",
+    );
+    assert.equal(formatted.hasPoi, true);
   });
 
   it("keeps the gali and the neighbourhood, and drops the division", () => {
@@ -104,6 +123,20 @@ describe("formatPinAddress", () => {
       "Street 15, Korangi Sector 34-1, Karachi",
     );
     assert.equal(mergeStreetIntoLabel(base, "Korangi"), base);
+  });
+
+  it("marks house numbers and keeps them out of coarse sector labels", () => {
+    const withHouse = formatPinAddress({
+      house_number: "B178",
+      road: "Street 1",
+      residential: "Korangi Sector 35/A",
+      city: "Karachi Division",
+    });
+    assert.equal(withHouse.hasHouse, true);
+    assert.equal(looksLikeHouseLabel("B178 Street 1"), true);
+    assert.equal(looksLikeHouseLabel("Mustufa Masjid"), false);
+    assert.equal(isCoarseSectorLabel("B178 Street 1, Korangi Sector 35/A, Karachi"), false);
+    assert.equal(isCoarseSectorLabel("Korangi Sector 35/A, Karachi"), true);
   });
 });
 

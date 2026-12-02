@@ -20,9 +20,9 @@ export const metadata: Metadata = {
     description: APP_DESCRIPTION,
     images: [
       {
-        url: "/images/landing/cc-map-hero.jpg",
-        width: 2400,
-        height: 1600,
+        url: "/images/landing/og-social.jpg",
+        width: 1200,
+        height: 630,
         alt: "CommuCircle, move together across Pakistan",
       },
     ],
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `CommuCircle | ${APP_TAGLINE}`,
     description: APP_DESCRIPTION,
-    images: ["/images/landing/cc-map-hero.jpg"],
+    images: ["/images/landing/og-social.jpg"],
   },
   robots: { index: true, follow: true },
 };

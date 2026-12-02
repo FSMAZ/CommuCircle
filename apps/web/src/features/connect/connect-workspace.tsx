@@ -1,0 +1,254 @@
+"use client";
+
+import { MessageCircle, Search } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { getMe } from "@/features/auth/api";
+import { ChatPanel } from "@/features/discovery/chat-panel";
+import { useRealtimeSubscription } from "@/features/realtime/use-realtime-subscription";
+import { apiRequest, ApiError } from "@/services/api/client";
+
+type ChatConversation = {
+  id: string;
+  rideRequestId: string | null;
+  peerName: string;
+  lastBody: string | null;
+  lastAt: string;
+  unread: number;
+};
+
+function formatWhen(iso: string) {
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
+}
+
+/**
+ * Full-bleed Connect messaging workspace used by the live Circler dashboard.
+ * Replaces the old single-column Chat list with inbox + thread layout.
+ */
+export function ConnectWorkspace() {
+  const [items, setItems] = useState<ChatConversation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [active, setActive] = useState<ChatConversation | null>(null);
+  const [meId, setMeId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+
+  const reload = useCallback(async () => {
+    setError(null);
+    try {
+      const res = await apiRequest<{ items: ChatConversation[] }>(
+        "/v1/me/chat/conversations",
+      );
+      setItems(res.items);
+      setActive((prev) => {
+        if (!prev) return prev;
+        return res.items.find((c) => c.id === prev.id) ?? prev;
+      });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn’t load Connect.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void reload();
+    void getMe()
+      .then((me) => setMeId(me.id))
+      .catch(() => undefined);
+  }, [reload]);
+
+  useRealtimeSubscription(
+    meId ? [{ channel: "user", id: meId }] : [],
+    {
+      onMessageCreated: () => {
+        void reload();
+      },
+    },
+    Boolean(meId),
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (c) =>
+        c.peerName.toLowerCase().includes(q) ||
+        (c.lastBody ?? "").toLowerCase().includes(q),
+    );
+  }, [items, query]);
+
+  const inbox = (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="shrink-0 border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-4 py-4">
+        <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.03em]">
+          Connect
+        </p>
+        <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
+          Messages, calls, and ride coordination — live.
+        </p>
+        <label className="relative mt-3 block">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--color-fg-muted)]" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search conversations"
+            className="h-10 w-full rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] pl-9 pr-3 text-[13px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+          />
+        </label>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {loading ? (
+          <p className="px-4 py-8 text-center text-[13px] text-[var(--color-fg-muted)]">
+            Opening Connect…
+          </p>
+        ) : null}
+
+        {!loading && !filtered.length ? (
+          <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)]">
+              <MessageCircle className="size-6 text-[var(--color-brand)]" />
+            </span>
+            <p className="text-[14px] font-semibold">No conversations yet</p>
+            <p className="max-w-xs text-[13px] leading-relaxed text-[var(--color-fg-muted)]">
+              Open Find, tap a captain or rider on your route, and Connect opens
+              the thread here.
+            </p>
+            {error ? (
+              <p className="text-[13px] text-[var(--color-danger)]">{error}</p>
+            ) : null}
+          </div>
+        ) : null}
+
+        {filtered.map((c) => {
+          const on = active?.id === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setActive(c)}
+              className={[
+                "flex w-full items-start gap-3 border-b border-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-4 py-3.5 text-left transition",
+                on
+                  ? "bg-[color-mix(in_srgb,var(--color-brand)_10%,transparent)]"
+                  : "hover:bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)]",
+              ].join(" ")}
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] text-[12px] font-bold text-[var(--color-brand)]">
+                {initials(c.peerName)}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate text-[14px] font-semibold">
+                    {c.peerName}
+                  </span>
+                  <span className="shrink-0 text-[10px] text-[var(--color-fg-muted)]">
+                    {formatWhen(c.lastAt)}
+                  </span>
+                </span>
+                <span className="mt-0.5 flex items-center gap-2">
+                  <span className="line-clamp-1 flex-1 text-[12px] text-[var(--color-fg-muted)]">
+                    {c.lastBody ?? "Start the conversation"}
+                  </span>
+                  {c.unread ? (
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand)] text-[10px] font-bold text-[var(--color-on-brand)]">
+                      {c.unread > 9 ? "9+" : c.unread}
+                    </span>
+                  ) : null}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex h-full min-h-0 w-full flex-1 overflow-hidden rounded-[16px] border border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_92%,transparent)] lg:rounded-[20px]">
+      {/* Inbox — always on desktop; hidden when a thread is open on mobile */}
+      <aside
+        className={[
+          "min-h-0 w-full shrink-0 border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] lg:w-[320px] lg:border-r xl:w-[360px]",
+          active ? "hidden lg:flex lg:flex-col" : "flex flex-col",
+        ].join(" ")}
+      >
+        {inbox}
+      </aside>
+
+      {/* Thread */}
+      <section
+        className={[
+          "min-h-0 min-w-0 flex-1 flex-col",
+          active ? "flex" : "hidden lg:flex",
+        ].join(" ")}
+      >
+        {active ? (
+          <>
+            <header className="flex shrink-0 items-center gap-3 border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-3 py-3 sm:px-4">
+              <button
+                type="button"
+                onClick={() => setActive(null)}
+                className="rounded-[10px] px-2 py-1 text-[13px] font-medium text-[var(--color-brand)] lg:hidden"
+              >
+                ← Inbox
+              </button>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] text-[11px] font-bold text-[var(--color-brand)]">
+                {initials(active.peerName)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-semibold">
+                  {active.peerName}
+                </p>
+                <p className="truncate text-[11px] text-[var(--color-fg-muted)]">
+                  Agree pickup, timing, and price here — Connect stays live.
+                </p>
+              </div>
+            </header>
+            <div className="min-h-0 flex-1 overflow-hidden px-2 pb-2 pt-1 sm:px-3 sm:pb-3">
+              <ChatPanel
+                openConversationId={active.id}
+                peerName={active.peerName}
+                enabled
+                variant="workspace"
+              />
+            </div>
+          </>
+        ) : (
+          <div className="hidden h-full flex-col items-center justify-center gap-3 px-8 text-center lg:flex">
+            <span className="flex size-16 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)]">
+              <MessageCircle className="size-7 text-[var(--color-brand)]" />
+            </span>
+            <p className="font-[family-name:var(--font-display)] text-[1.25rem] font-semibold">
+              Pick a conversation
+            </p>
+            <p className="max-w-sm text-[13px] text-[var(--color-fg-muted)]">
+              Voice, video, attachments, replies, and reactions run on the live
+              Connect engine.
+            </p>
+            {error ? (
+              <p className="text-[13px] text-[var(--color-danger)]">{error}</p>
+            ) : null}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

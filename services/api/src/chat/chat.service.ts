@@ -176,6 +176,7 @@ export class ChatService {
     accountId: string,
     conversationId: string,
     body: string,
+    opts?: { clientMessageId?: string; replyToId?: string },
   ) {
     const limit = assertRateLimit(`chat:${accountId}`, 40, 60_000);
     if (!limit.ok) {
@@ -210,27 +211,105 @@ export class ChatService {
     }
     await this.assertConversationAccess(accountId, conversation);
 
-    const message = await this.prisma.chatMessage.create({
-      data: {
-        conversationId,
-        senderAccountId: accountId,
-        body: encryptChatBody(text),
-      },
-      include: { sender: { include: { profile: true } } },
-    });
-    await this.prisma.conversation.update({
-      where: { id: conversationId },
-      data: { updatedAt: new Date() },
-    });
+    const clientMessageId = opts?.clientMessageId?.trim() || undefined;
+    if (clientMessageId) {
+      const existing = await this.prisma.chatMessage.findFirst({
+        where: {
+          conversationId,
+          senderAccountId: accountId,
+          clientMessageId,
+        },
+        include: {
+          sender: { include: { profile: true } },
+          reactions: true,
+        },
+      });
+      if (existing) {
+        return {
+          ...this.serializeMessage(existing, accountId),
+          deduped: true,
+        };
+      }
+    }
 
-    const payload = {
-      id: message.id,
-      body: decryptChatBody(message.body),
-      createdAt: message.createdAt.toISOString(),
-      senderAccountId: message.senderAccountId,
-      senderName: message.sender.profile?.displayName ?? "Member",
-      conversationId,
-    };
+    if (opts?.replyToId) {
+      const parent = await this.prisma.chatMessage.findFirst({
+        where: { id: opts.replyToId, conversationId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!parent) {
+        throw new BadRequestException({
+          code: "REPLY_TARGET_INVALID",
+          message: "Reply target not found in this conversation.",
+        });
+      }
+    }
+
+    let message;
+    try {
+      message = await this.prisma.$transaction(async (tx) => {
+        const bumped = await tx.conversation.update({
+          where: { id: conversationId },
+          data: { messageSeq: { increment: 1 }, updatedAt: new Date() },
+          select: { messageSeq: true },
+        });
+        return tx.chatMessage.create({
+          data: {
+            conversationId,
+            senderAccountId: accountId,
+            body: encryptChatBody(text),
+            clientMessageId: clientMessageId ?? null,
+            type: "text",
+            replyToId: opts?.replyToId ?? null,
+            seq: bumped.messageSeq,
+          },
+          include: {
+            sender: { include: { profile: true } },
+            reactions: true,
+            replyTo: {
+              select: {
+                id: true,
+                body: true,
+                senderAccountId: true,
+                deletedAt: true,
+              },
+            },
+          },
+        });
+      });
+    } catch (err) {
+      // Concurrent retry with same clientMessageId
+      if (clientMessageId && (err as { code?: string })?.code === "P2002") {
+        const existing = await this.prisma.chatMessage.findFirst({
+          where: {
+            conversationId,
+            senderAccountId: accountId,
+            clientMessageId,
+          },
+          include: {
+            sender: { include: { profile: true } },
+            reactions: true,
+            replyTo: {
+              select: {
+                id: true,
+                body: true,
+                senderAccountId: true,
+                deletedAt: true,
+              },
+            },
+          },
+        });
+        if (existing) {
+          return {
+            ...this.serializeMessage(existing, accountId),
+            deduped: true,
+          };
+        }
+      }
+      throw err;
+    }
+
+    const payload = this.serializeMessage(message, accountId);
     this.realtime.emitToRoom(
       `conversation:${conversationId}`,
       RealtimeEvents.messageCreated,
@@ -246,7 +325,7 @@ export class ChatService {
       message.senderAccountId === conversation.riderAccountId
         ? conversation.driverAccountId
         : conversation.riderAccountId;
-    const inConversation = this.realtime.isUserInRoom(
+    const inConversation = await this.realtime.isUserInRoom(
       recipientId,
       `conversation:${conversationId}`,
     );
@@ -262,10 +341,7 @@ export class ChatService {
       skipPush: inConversation,
     });
 
-    return {
-      ...payload,
-      mine: true,
-    };
+    return payload;
   }
 
   async listConversations(accountId: string) {
@@ -334,9 +410,23 @@ export class ChatService {
     conversationId: string,
     cursor?: string,
     take = 50,
+    q?: string,
   ) {
-    const conversation = await this.prisma.conversation.findUnique({
-      where: { id: conversationId },
+    // Single membership check (avoids extra ride-request round-trip for inbox history).
+    const conversation = await this.prisma.conversation.findFirst({
+      where: {
+        id: conversationId,
+        OR: [
+          { riderAccountId: accountId },
+          { driverAccountId: accountId },
+        ],
+      },
+      select: {
+        id: true,
+        riderAccountId: true,
+        driverAccountId: true,
+        rideRequestId: true,
+      },
     });
     if (!conversation) {
       throw new NotFoundException({
@@ -347,29 +437,335 @@ export class ChatService {
     await this.assertConversationAccess(accountId, conversation);
 
     const limit = Math.min(100, Math.max(1, take));
+    const query = q?.trim();
     const latest = await this.prisma.chatMessage.findMany({
       where: {
         conversationId,
+        deletedAt: null,
         ...(cursor ? { createdAt: { lt: new Date(cursor) } } : {}),
+        // At-rest ciphertext cannot be searched server-side when encrypted;
+        // plaintext / unencrypted-legacy bodies can use contains.
+        ...(query && !process.env.CHAT_ENCRYPTION_KEY?.trim()
+          ? { body: { contains: query, mode: "insensitive" as const } }
+          : {}),
       },
       orderBy: { createdAt: "desc" },
       take: limit,
-      include: {
-        sender: { include: { profile: true } },
+      select: {
+        id: true,
+        body: true,
+        createdAt: true,
+        senderAccountId: true,
+        clientMessageId: true,
+        type: true,
+        replyToId: true,
+        editedAt: true,
+        deletedAt: true,
+        deletedScope: true,
+        seq: true,
+        metadata: true,
+        sender: { select: { profile: { select: { displayName: true } } } },
+        reactions: { select: { emoji: true, accountId: true } },
+        replyTo: {
+          select: {
+            id: true,
+            body: true,
+            senderAccountId: true,
+            deletedAt: true,
+          },
+        },
       },
     });
     const messages = latest.slice().reverse();
     return {
       conversationId,
-      items: messages.map((m) => ({
-        id: m.id,
-        body: decryptChatBody(m.body),
-        createdAt: m.createdAt.toISOString(),
-        senderAccountId: m.senderAccountId,
-        senderName: m.sender.profile?.displayName ?? "Member",
-        mine: m.senderAccountId === accountId,
-      })),
-      nextCursor: latest.length === limit ? latest[latest.length - 1]?.createdAt.toISOString() : null,
+      items: messages.map((m) => this.serializeMessage(m, accountId)),
+      nextCursor:
+        latest.length === limit
+          ? latest[latest.length - 1]?.createdAt.toISOString()
+          : null,
+      searchApplied: Boolean(query && !process.env.CHAT_ENCRYPTION_KEY?.trim()),
+    };
+  }
+
+  async editMessage(
+    accountId: string,
+    conversationId: string,
+    messageId: string,
+    body: string,
+  ) {
+    const text = sanitizeChatBody(body);
+    if (!text) {
+      throw new BadRequestException({
+        code: "INVALID_MESSAGE",
+        message: "Message must be 1–2000 characters.",
+      });
+    }
+    try {
+      assertSafeChatBody(text);
+    } catch {
+      throw new BadRequestException({
+        code: "INVALID_MESSAGE",
+        message: "Message contains disallowed content.",
+      });
+    }
+
+    const conversation = await this.requireConversation(conversationId);
+    await this.assertConversationAccess(accountId, conversation);
+
+    const existing = await this.prisma.chatMessage.findFirst({
+      where: { id: messageId, conversationId },
+    });
+    if (!existing || existing.deletedAt) {
+      throw new NotFoundException({
+        code: "MESSAGE_NOT_FOUND",
+        message: "Message not found.",
+      });
+    }
+    if (existing.senderAccountId !== accountId) {
+      throw new ForbiddenException({
+        code: "NOT_SENDER",
+        message: "Only the sender can edit this message.",
+      });
+    }
+
+    const message = await this.prisma.chatMessage.update({
+      where: { id: messageId },
+      data: {
+        body: encryptChatBody(text),
+        editedAt: new Date(),
+      },
+      include: {
+        sender: { include: { profile: true } },
+        reactions: true,
+        replyTo: {
+          select: {
+            id: true,
+            body: true,
+            senderAccountId: true,
+            deletedAt: true,
+          },
+        },
+      },
+    });
+
+    const payload = this.serializeMessage(message, accountId);
+    this.realtime.emitToUsers(
+      [conversation.riderAccountId, conversation.driverAccountId],
+      RealtimeEvents.messageUpdated,
+      payload,
+    );
+    return payload;
+  }
+
+  async deleteMessage(
+    accountId: string,
+    conversationId: string,
+    messageId: string,
+    scope: "everyone" | "sender",
+  ) {
+    const conversation = await this.requireConversation(conversationId);
+    await this.assertConversationAccess(accountId, conversation);
+
+    const existing = await this.prisma.chatMessage.findFirst({
+      where: { id: messageId, conversationId },
+    });
+    if (!existing) {
+      throw new NotFoundException({
+        code: "MESSAGE_NOT_FOUND",
+        message: "Message not found.",
+      });
+    }
+    if (scope === "everyone" && existing.senderAccountId !== accountId) {
+      throw new ForbiddenException({
+        code: "NOT_SENDER",
+        message: "Only the sender can delete for everyone.",
+      });
+    }
+
+    const message = await this.prisma.chatMessage.update({
+      where: { id: messageId },
+      data: {
+        deletedAt: new Date(),
+        deletedScope: scope,
+        body: scope === "everyone" ? encryptChatBody("") : existing.body,
+      },
+      include: {
+        sender: { include: { profile: true } },
+        reactions: true,
+      },
+    });
+
+    const payload = {
+      id: message.id,
+      conversationId,
+      deletedAt: message.deletedAt?.toISOString() ?? null,
+      deletedScope: message.deletedScope,
+      senderAccountId: message.senderAccountId,
+    };
+    this.realtime.emitToUsers(
+      [conversation.riderAccountId, conversation.driverAccountId],
+      RealtimeEvents.messageDeleted,
+      payload,
+    );
+    return payload;
+  }
+
+  async addReaction(
+    accountId: string,
+    conversationId: string,
+    messageId: string,
+    emoji: string,
+  ) {
+    const clean = emoji.trim().slice(0, 32);
+    if (!clean) {
+      throw new BadRequestException({
+        code: "INVALID_REACTION",
+        message: "Emoji is required.",
+      });
+    }
+    const conversation = await this.requireConversation(conversationId);
+    await this.assertConversationAccess(accountId, conversation);
+
+    const message = await this.prisma.chatMessage.findFirst({
+      where: { id: messageId, conversationId, deletedAt: null },
+      select: { id: true },
+    });
+    if (!message) {
+      throw new NotFoundException({
+        code: "MESSAGE_NOT_FOUND",
+        message: "Message not found.",
+      });
+    }
+
+    const reaction = await this.prisma.messageReaction.upsert({
+      where: {
+        messageId_accountId_emoji: {
+          messageId,
+          accountId,
+          emoji: clean,
+        },
+      },
+      create: { messageId, accountId, emoji: clean },
+      update: {},
+    });
+
+    const payload = {
+      conversationId,
+      messageId,
+      accountId,
+      emoji: reaction.emoji,
+      action: "add" as const,
+    };
+    this.realtime.emitToUsers(
+      [conversation.riderAccountId, conversation.driverAccountId],
+      RealtimeEvents.messageReaction,
+      payload,
+    );
+    return payload;
+  }
+
+  async removeReaction(
+    accountId: string,
+    conversationId: string,
+    messageId: string,
+    emoji: string,
+  ) {
+    const clean = emoji.trim().slice(0, 32);
+    const conversation = await this.requireConversation(conversationId);
+    await this.assertConversationAccess(accountId, conversation);
+
+    await this.prisma.messageReaction.deleteMany({
+      where: { messageId, accountId, emoji: clean },
+    });
+
+    const payload = {
+      conversationId,
+      messageId,
+      accountId,
+      emoji: clean,
+      action: "remove" as const,
+    };
+    this.realtime.emitToUsers(
+      [conversation.riderAccountId, conversation.driverAccountId],
+      RealtimeEvents.messageReaction,
+      payload,
+    );
+    return payload;
+  }
+
+  private async requireConversation(conversationId: string) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+    });
+    if (!conversation) {
+      throw new NotFoundException({
+        code: "CONVERSATION_NOT_FOUND",
+        message: "Conversation not found.",
+      });
+    }
+    return conversation;
+  }
+
+  private serializeMessage(
+    m: {
+      id: string;
+      body: string;
+      createdAt: Date;
+      senderAccountId: string;
+      clientMessageId?: string | null;
+      type?: string | null;
+      replyToId?: string | null;
+      editedAt?: Date | null;
+      deletedAt?: Date | null;
+      deletedScope?: string | null;
+      seq?: bigint | null;
+      metadata?: unknown;
+      sender?: { profile?: { displayName?: string | null } | null } | null;
+      reactions?: Array<{ emoji: string; accountId: string }>;
+      replyTo?: {
+        id: string;
+        body: string;
+        senderAccountId: string;
+        deletedAt: Date | null;
+      } | null;
+    },
+    accountId: string,
+  ) {
+    const deleted = Boolean(m.deletedAt);
+    return {
+      id: m.id,
+      body: deleted ? "" : decryptChatBody(m.body),
+      createdAt: m.createdAt.toISOString(),
+      senderAccountId: m.senderAccountId,
+      senderName: m.sender?.profile?.displayName ?? "Member",
+      mine: m.senderAccountId === accountId,
+      clientMessageId: m.clientMessageId ?? null,
+      type: m.type ?? "text",
+      replyToId: m.replyToId ?? null,
+      replyTo: m.replyTo
+        ? {
+            id: m.replyTo.id,
+            body: m.replyTo.deletedAt
+              ? ""
+              : decryptChatBody(m.replyTo.body),
+            senderAccountId: m.replyTo.senderAccountId,
+            deleted: Boolean(m.replyTo.deletedAt),
+          }
+        : null,
+      editedAt: m.editedAt?.toISOString() ?? null,
+      deletedAt: m.deletedAt?.toISOString() ?? null,
+      deletedScope: m.deletedScope ?? null,
+      seq: m.seq != null ? m.seq.toString() : null,
+      reactions: (m.reactions ?? []).reduce<
+        Record<string, { count: number; me: boolean }>
+      >((acc, r) => {
+        const cur = acc[r.emoji] ?? { count: 0, me: false };
+        cur.count += 1;
+        if (r.accountId === accountId) cur.me = true;
+        acc[r.emoji] = cur;
+        return acc;
+      }, {}),
     };
   }
 

@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Safety",
   description:
-    "How CommuCircle designs for emotional and practical safety, verified circles, clear identities, and calm product craft.",
+    "CommuCircle safety — verified circles, clear identities, respectful matching, and product design built for calmer shared commutes in Pakistan.",
   path: "/safety",
 });
 

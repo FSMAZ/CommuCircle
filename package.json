@@ -19,6 +19,8 @@
     "test": "pnpm -r --if-present run test",
     "validate:workspace": "node ./scripts/validate-workspace.mjs",
     "db:up": "docker compose up -d postgres",
+    "geo:up": "docker compose -f geo-data/docker-compose.yml up -d",
+    "geo:down": "docker compose -f geo-data/docker-compose.yml down",
     "prisma:migrate": "pnpm --filter api prisma:migrate"
   },
   "devDependencies": {},

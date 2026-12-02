@@ -12,8 +12,9 @@
 
   /*     Primitive color     */
   --cc-ink: #1c1917;
-  --cc-ink-secondary: #57534e;
-  --cc-ink-muted: #78716c;
+  --cc-ink-secondary: #44403c;
+  /* Darker muted for WCAG AA on cream canvas (~4.6:1). */
+  --cc-ink-muted: #57534e;
   --cc-canvas: #faf7f2;
   --cc-surface: #ffffff;
   --cc-surface-muted: #f5f0e8;

@@ -33,20 +33,88 @@ export const LEGACY_CITIES: LegacyCity[] = [
     areas: [
       a("khi-malir-cantt", "Malir Cantt", 24.9435, 67.2098, ["malir cantonment"]),
       a("khi-malir", "Malir", 24.8944, 67.1882),
-      a("khi-model-colony", "Model Colony", 24.898, 67.171),
+      a("khi-model-colony", "Model Colony", 24.9036, 67.189, [
+        "model colony malir",
+        "mode colony",
+      ]),
+      a("khi-bilal-chowrangi", "Bilal Chowrangi", 24.843, 67.142),
+      a("khi-murtaza-chowrangi", "Murtaza Chowrangi", 24.8506, 67.1811, [
+        "murtuza chowrangi",
+        "herbion chowrangi",
+      ]),
+      a("khi-brooks-chowrangi", "Brooks Chowrangi", 24.8345, 67.0996, [
+        "brookes chowrangi",
+        "godam chowrangi",
+      ]),
+      a("khi-ibex-tower", "Ibex Tower", 24.8593, 67.054, ["ibex"]),
+      a("khi-anum-estate", "Anum Estate", 24.8658, 67.0811, [
+        "anum building",
+        "anum",
+      ]),
+      a("khi-business-arcade", "Business Arcade", 24.8625, 67.0726, [
+        "pak qatar",
+        "pak-qatar",
+      ]),
       a("khi-saudabad", "Saudabad", 24.901, 67.195),
       a("khi-shah-faisal", "Shah Faisal Colony", 24.885, 67.155),
       a("khi-jail-chowrangi", "Jail Chowrangi", 24.8755, 67.1422, ["jail chowk"]),
       a("khi-drigh-road", "Drigh Road", 24.882, 67.128),
       a("khi-airport", "Airport", 24.906, 67.1609),
-      a("khi-landhi", "Landhi", 24.843, 67.2),
-      a("khi-korangi", "Korangi", 24.835, 67.14),
+      a("khi-landhi", "Landhi", 24.843, 67.2, ["landhi town"]),
+      a("khi-korangi", "Korangi", 24.835, 67.14, ["korangi town"]),
+      a("khi-korangi-crossing", "Korangi Crossing", 24.8175, 67.108, [
+        "korangi cross",
+      ]),
+      a("khi-aman-tower", "Aman Tower", 24.8174, 67.1082, [
+        "aman orchid tower",
+        "aman tower korangi",
+      ]),
+      a("khi-indus-hospital", "Indus Hospital Korangi", 24.8162, 67.1101, [
+        "indus hospital",
+      ]),
       a("khi-korangi-road", "Korangi Road", 24.85, 67.12),
       a("khi-shahrah-e-faisal", "Shahrah-e-Faisal", 24.87, 67.09),
       a("khi-karsaz", "Karsaz", 24.868, 67.075),
-      a("khi-pechs", "PECHS", 24.87, 67.055),
-      a("khi-bahadurabad", "Bahadurabad", 24.88, 67.065),
-      a("khi-tariq-road", "Tariq Road", 24.875, 67.06),
+      a("khi-pechs", "PECHS", 24.872, 67.055, [
+        "pakistan employees cooperative housing society",
+      ]),
+      a("khi-bahadurabad", "Bahadurabad", 24.88234, 67.0674),
+      a("khi-tariq-road", "Tariq Road", 24.876, 67.063),
+      a("khi-surjani", "Surjani Town", 25.0205, 67.075, ["surjani"]),
+      a("khi-nagan", "Nagan Chowrangi", 24.965, 67.067, ["nagan"]),
+      a("khi-indus-chowrangi", "Indus Chowrangi", 24.8465, 67.1601),
+      a("khi-quaidabad", "Quaidabad", 24.8551, 67.2117),
+      a("khi-qayyumabad", "Qayyumabad", 24.8294, 67.0808, ["qayumabad"]),
+      a("khi-manzoor", "Manzoor Colony", 24.8457, 67.0877, ["manzur colony"]),
+      a("khi-iqra", "Iqra University", 24.8396, 67.0823, [
+        "iqra uni",
+        "iqra university defence view",
+      ]),
+      a("khi-baloch-pul", "Baloch Pul", 24.8718, 67.0798, [
+        "baloch colony",
+        "baloch colony flyover",
+      ]),
+      a("khi-ftc", "FTC", 24.85845, 67.05225, [
+        "finance and trade centre",
+        "finance trade center",
+      ]),
+      a("khi-governor-house", "Governor House", 24.8509, 67.026, [
+        "sindh governor house",
+      ]),
+      a("khi-scout-auditorium", "Scout Auditorium", 24.8529, 67.0232, [
+        "scouts auditorium",
+      ]),
+      a("khi-bahria-icon", "Bahria Icon Tower", 24.8118, 67.0287, [
+        "bahria icon",
+      ]),
+      a("khi-hussainabad", "Hussainabad", 24.9159, 67.0596, [
+        "hussainabad food street",
+      ]),
+      a("khi-imtiaz-qayyumabad", "Imtiaz Mega Qayyumabad", 24.8313, 67.0805),
+      a("khi-aone-defence", "A-One Super Store", 24.8205, 67.0659, [
+        "a one defence",
+        "a-one dha",
+      ]),
       a("khi-gulshan", "Gulshan-e-Iqbal", 24.92, 67.09, ["gulshan"]),
       a("khi-jauhar", "Gulistan-e-Jauhar", 24.925, 67.135, ["jauhar"]),
       a("khi-nipa", "Nipa", 24.935, 67.1),

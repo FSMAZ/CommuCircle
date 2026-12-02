@@ -53,16 +53,33 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "off" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(self), payment=()",
+    value:
+      "camera=(self), microphone=(self), geolocation=(self), payment=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+  // Cloudflare already terminates TLS; HSTS tells browsers to stay on HTTPS.
+  ...(isProd
+    ? [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=31536000; includeSubDomains; preload",
+        },
+      ]
+    : []),
 ];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  productionBrowserSourceMaps: false,
   ...(isProd ? {} : { allowedDevOrigins: getDevLanOrigins() }),
   output: "standalone",
   transpilePackages: ["@commucircle/ui"],
+  images: {
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
   webpack: (config, { dev, isServer }) => {
     // Relative chunk URLs — dev must not hardcode localhost when opened via LAN IP.
     if (dev && !isServer) {
@@ -79,6 +96,11 @@ const nextConfig: NextConfig = {
       {
         source: "/v1/:path*",
         destination: `${apiTarget}/v1/:path*`,
+      },
+      {
+        // Socket.IO Engine.IO path (namespace /realtime is not an HTTP path)
+        source: "/socket.io/:path*",
+        destination: `${apiTarget}/socket.io/:path*`,
       },
       {
         source: "/uploads/:path*",

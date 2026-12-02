@@ -40,8 +40,9 @@ type DashboardShellProps = {
    * rail — map centre + narrow right panel (Home / Find).
    * centered — full-width centred column (Amount saved).
    * split — map left + wide panel right (Walking partner).
+   * connect — full-bleed messaging workspace (no map).
    */
-  contentLayout?: "rail" | "centered" | "split";
+  contentLayout?: "rail" | "centered" | "split" | "connect";
 };
 
 /**
@@ -63,6 +64,7 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const isCentered = contentLayout === "centered";
   const isSplit = contentLayout === "split";
+  const isConnect = contentLayout === "connect";
   const mobileTabs = tabs.filter((t) => t.mobilePrimary);
   const activeMeta = tabs.find((t) => t.id === activeTab);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -80,7 +82,7 @@ export function DashboardShell({
         ? "h-[34vh] shrink-0 min-h-[168px] max-h-[280px] md:h-[40vh] md:min-h-[200px] md:max-h-[360px]"
         : "h-[min(38vh,320px)] shrink-0 min-h-[180px] max-h-[320px] md:h-[min(44vh,420px)] md:min-h-[220px] md:max-h-[440px]";
 
-  const mobilePaneScroll = showMap && !hideContent;
+  const mobilePaneScroll = (showMap && !hideContent) || isConnect;
 
   return (
     <div className="relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-[var(--color-bg)] lg:h-svh lg:max-h-none lg:flex-row">
@@ -181,24 +183,33 @@ export function DashboardShell({
         {hideContent ? null : (
           <main
             className={[
-              "relative z-10 flex flex-col pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-5",
-              mobilePaneScroll
-                ? "min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]"
-                : "min-h-min flex-none overflow-visible touch-pan-y",
-              isCentered
-                ? "px-3 py-4 sm:px-4 sm:py-5 lg:flex-1 lg:px-8"
-                : isSplit
-                  ? "w-full shrink-0 px-3 py-4 sm:px-4 lg:w-[min(100%,440px)] lg:max-w-[480px] lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5 xl:max-w-[520px]"
-                  : [
-                      "px-3 py-4 sm:px-4 sm:py-5 lg:shrink-0 lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5",
-                      showMap
-                        ? "lg:w-[min(100%,360px)] lg:max-w-[360px] xl:max-w-[380px]"
-                        : "lg:flex-1 lg:max-w-2xl lg:px-8",
-                    ].join(" "),
+              "relative z-10 flex flex-col pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:flex-1",
+              isConnect
+                ? "min-h-0 flex-1 overflow-hidden px-2 py-2 sm:px-3 sm:py-3 lg:overflow-hidden lg:px-4 lg:py-4 lg:pb-4"
+                : [
+                    "lg:overflow-y-auto lg:pb-5",
+                    mobilePaneScroll
+                      ? "min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]"
+                      : "min-h-min flex-none overflow-visible touch-pan-y",
+                    isCentered
+                      ? "px-3 py-4 sm:px-4 sm:py-5 lg:flex-1 lg:px-8"
+                      : isSplit
+                        ? "w-full shrink-0 px-3 py-4 sm:px-4 lg:w-[min(100%,440px)] lg:max-w-[480px] lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5 xl:max-w-[520px]"
+                        : [
+                            "px-3 py-4 sm:px-4 sm:py-5 lg:shrink-0 lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5",
+                            showMap
+                              ? "lg:w-[min(100%,360px)] lg:max-w-[360px] xl:max-w-[380px]"
+                              : "lg:flex-1 lg:max-w-2xl lg:px-8",
+                          ].join(" "),
+                  ].join(" "),
             ].join(" ")}
           >
             {isCentered ? (
               <div className="mx-auto flex w-full max-w-[540px] flex-col">
+                {children}
+              </div>
+            ) : isConnect ? (
+              <div className="flex h-full min-h-0 w-full flex-1 flex-col">
                 {children}
               </div>
             ) : (

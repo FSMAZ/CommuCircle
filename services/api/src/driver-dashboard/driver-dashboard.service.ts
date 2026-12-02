@@ -660,7 +660,7 @@ export class DriverDashboardService {
         idempotencyKey: `TRIP_STARTED:${trip.id}:${memberId}`,
         referenceType: "trip",
         referenceId: trip.id,
-        skipPush: this.realtime.isUserInRoom(memberId, `trip:${trip.id}`),
+        skipPush: await this.realtime.isUserInRoom(memberId, `trip:${trip.id}`),
       });
     }
 
@@ -695,7 +695,7 @@ export class DriverDashboardService {
         referenceType: "trip",
         referenceId: updated.id,
         vars: { detail: "The trip is paused." },
-        skipPush: this.realtime.isUserInRoom(memberId, `trip:${updated.id}`),
+        skipPush: await this.realtime.isUserInRoom(memberId, `trip:${updated.id}`),
       });
     }
     return this.serializeTrip(updated);
@@ -729,7 +729,7 @@ export class DriverDashboardService {
         referenceType: "trip",
         referenceId: updated.id,
         vars: { detail: "The trip is moving again." },
-        skipPush: this.realtime.isUserInRoom(memberId, `trip:${updated.id}`),
+        skipPush: await this.realtime.isUserInRoom(memberId, `trip:${updated.id}`),
       });
     }
     return this.serializeTrip(updated);

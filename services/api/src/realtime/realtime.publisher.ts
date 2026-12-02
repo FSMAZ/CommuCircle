@@ -11,7 +11,12 @@ export const RealtimeEvents = {
   tripCompleted: "trip.completed",
   locationUpdated: "location.updated",
   messageCreated: "message.created",
+  messageUpdated: "message.updated",
+  messageDeleted: "message.deleted",
+  messageReaction: "message.reaction",
   chatRead: "chat.read",
+  typing: "typing",
+  presence: "presence",
   fareOffer: "fare.offer",
   notificationCreated: "notification.created",
 } as const;
@@ -39,21 +44,30 @@ export class RealtimePublisher {
     this.server?.to(room).emit(event, payload);
   }
 
-  isUserInRoom(accountId: string, room: string): boolean {
-    const adapter = this.server?.sockets.adapter;
-    if (!adapter) {
+  /**
+   * Works across nodes when Redis adapter is enabled (fetchSockets is cluster-aware).
+   * Falls back to local adapter room intersection for single-node.
+   */
+  async isUserInRoom(accountId: string, room: string): Promise<boolean> {
+    if (!this.server) {
       return false;
     }
-    const userRoom = adapter.rooms.get(`user:${accountId}`);
-    const target = adapter.rooms.get(room);
-    if (!userRoom || !target) {
-      return false;
-    }
-    for (const socketId of userRoom) {
-      if (target.has(socketId)) {
-        return true;
+    try {
+      const sockets = await this.server.in(`user:${accountId}`).fetchSockets();
+      return sockets.some((s) => s.rooms.has(room));
+    } catch {
+      const adapter = this.server.sockets.adapter;
+      const userRoom = adapter.rooms.get(`user:${accountId}`);
+      const target = adapter.rooms.get(room);
+      if (!userRoom || !target) {
+        return false;
       }
+      for (const socketId of userRoom) {
+        if (target.has(socketId)) {
+          return true;
+        }
+      }
+      return false;
     }
-    return false;
   }
 }

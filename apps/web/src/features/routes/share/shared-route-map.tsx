@@ -23,11 +23,13 @@ function FitJourney({ points }: { points: Array<[number, number]> }) {
   const key = points.map((point) => point.join(",")).join("|");
   useEffect(() => {
     if (points.length === 0) return;
+    // Layout can settle after the panel mounts — invalidate before fitting.
+    map.invalidateSize();
     if (points.length === 1) {
       map.setView(points[0]!, 14);
       return;
     }
-    map.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 15 });
+    map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 15 });
   }, [map, key, points]);
   return null;
 }

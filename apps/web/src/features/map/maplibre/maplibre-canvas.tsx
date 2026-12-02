@@ -14,8 +14,11 @@ import {
 } from "react";
 
 import { reportMapFailure } from "@/features/map/map-provider";
+import { AreaGeoLayers } from "@/features/map/maplibre/area-geo-layers";
 import {
   applyBasemap,
+  bindSatelliteImmersion,
+  resetSatelliteCamera,
   STREET_MAX_ZOOM,
   type MapBasemap,
 } from "@/features/map/maplibre/maplibre-basemap";
@@ -53,6 +56,8 @@ type MaplibreCanvasProps = {
   /** Compass rotation, degrees clockwise from north. */
   bearing?: number;
   onClick?: (point: LatLng) => void;
+  /** Malir Cantt / Askari overlay (loads only when the view touches that area). */
+  areaLayers?: boolean;
   children?: ReactNode;
 };
 
@@ -70,12 +75,15 @@ export function MaplibreCanvas({
   pitch = 0,
   bearing = 0,
   onClick,
+  // Product maps stay clean — Malir research dots/lines are opt-in (maps-lab only).
+  areaLayers = false,
   children,
 }: MaplibreCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState<MaplibreContextValue | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [basemap, setBasemap] = useState<MapBasemap>("map");
+  const basemapRef = useRef<MapBasemap>("map");
 
   // Initial camera only: read once, like Google's `defaultCenter`.
   const initialCamera = useRef({ defaultCenter, defaultGoogleZoom, pitch, bearing });
@@ -85,12 +93,17 @@ export function MaplibreCanvas({
   }, [onClick]);
 
   useEffect(() => {
+    basemapRef.current = basemap;
+  }, [basemap]);
+
+  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     let cancelled = false;
     let map: MaplibreMap | null = null;
     let slowTimer = 0;
+    let unbindImmersion: (() => void) | undefined;
 
     function fail(reason: string) {
       if (cancelled) return;
@@ -120,24 +133,27 @@ export function MaplibreCanvas({
           if (!loaded) fail("Map style timed out");
         }, 12_000);
         try {
+          // Explicit pitch (e.g. mobility 3D preview) keeps tilt; product maps stay flat.
+          const allowTilt = tilt > 0;
           map = new lib.Map({
             container,
             style: MAPLIBRE_STYLE_URL,
             center: [c.lng, c.lat],
             zoom: fromGoogleZoom(z),
-            pitch: tilt,
-            bearing: rotation,
+            pitch: allowTilt ? tilt : 0,
+            bearing: allowTilt ? rotation : 0,
             maxZoom: STREET_MAX_ZOOM,
-            ...(tilt > 0
-              ? { canvasContextAttributes: { antialias: true } }
-              : {}),
-            maxPitch: 70,
-            fadeDuration: 0,
+            maxPitch: allowTilt ? 70 : 0,
+            fadeDuration: 100,
+            maxTileCacheSize: 96,
             // Product maps keep attribution off for a clean UI.
             attributionControl: false,
-            dragRotate: false,
-            pitchWithRotate: false,
-            touchPitch: false,
+            dragRotate: allowTilt,
+            pitchWithRotate: allowTilt,
+            touchPitch: allowTilt,
+            ...(allowTilt
+              ? { canvasContextAttributes: { antialias: true } }
+              : { canvasContextAttributes: { antialias: false } }),
           });
         } catch (error) {
           window.clearTimeout(slowTimer);
@@ -145,12 +161,16 @@ export function MaplibreCanvas({
           return;
         }
         const created = map;
-        created.touchZoomRotate.disableRotation();
+        if (tilt <= 0) created.touchZoomRotate.disableRotation();
 
         created.on("load", () => {
           loaded = true;
           window.clearTimeout(slowTimer);
           if (!cancelled) {
+            unbindImmersion = bindSatelliteImmersion(
+              created,
+              () => basemapRef.current,
+            );
             setValue({ map: created, lib });
             setStatus("ready");
           }
@@ -178,6 +198,7 @@ export function MaplibreCanvas({
     return () => {
       cancelled = true;
       window.clearTimeout(slowTimer);
+      unbindImmersion?.();
       setValue(null);
       map?.remove();
       map = null;
@@ -203,24 +224,39 @@ export function MaplibreCanvas({
         </div>
       ) : null}
       {status === "failed" ? null : (
-        <MaplibreContext.Provider value={value}>{children}</MaplibreContext.Provider>
+        <MaplibreContext.Provider value={value}>
+          {areaLayers ? <AreaGeoLayers /> : null}
+          {children}
+        </MaplibreContext.Provider>
       )}
       {status === "failed" ? null : (
-        <div
-          className="absolute right-3 top-3 z-30 flex rounded-full bg-white/95 p-0.5 shadow-md"
-          role="group"
-          aria-label="Base map"
-        >
-          <BasemapButton
-            label="Map"
-            active={basemap === "map"}
-            onClick={() => setBasemap("map")}
-          />
-          <BasemapButton
-            label="Satellite"
-            active={basemap === "satellite"}
-            onClick={() => setBasemap("satellite")}
-          />
+        <div className="absolute right-3 top-3 z-30 flex flex-col items-end gap-2">
+          <div
+            className="flex rounded-full bg-white/95 p-0.5 shadow-md"
+            role="group"
+            aria-label="Base map"
+          >
+            <BasemapButton
+              label="Map"
+              active={basemap === "map"}
+              onClick={() => setBasemap("map")}
+            />
+            <BasemapButton
+              label="Satellite"
+              active={basemap === "satellite"}
+              onClick={() => setBasemap("satellite")}
+            />
+          </div>
+          {basemap === "satellite" && value ? (
+            <button
+              type="button"
+              onClick={() => resetSatelliteCamera(value.map)}
+              className="rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#334155] shadow-md"
+              aria-label="Reset north up"
+            >
+              North
+            </button>
+          ) : null}
         </div>
       )}
     </div>

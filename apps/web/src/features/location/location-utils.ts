@@ -47,9 +47,10 @@ export function searchLocalPlaces(
   opts?: { cityId?: CityId | null },
 ): PlaceSuggestion[] {
   const q = query.trim();
+  // Keep city focus while typing so Karachi users never see Lahore/Islamabad.
   return catalogHitsToSuggestions(
     searchPakistanPlaces(q, limit, {
-      cityId: q ? null : opts?.cityId ?? null,
+      cityId: opts?.cityId ?? null,
     }),
   );
 }
@@ -57,14 +58,18 @@ export function searchLocalPlaces(
 export async function searchRemotePlaces(
   query: string,
   limit = 10,
-  opts?: { parts?: "numbered" },
+  opts?: { parts?: "numbered"; cityId?: string | null },
 ): Promise<PlaceSuggestion[] | null> {
   const q = query.trim();
   if (q.length < 2) return [];
   try {
     const parts = opts?.parts ? `&parts=${opts.parts}` : "";
+    const city =
+      opts?.cityId && opts.cityId.trim()
+        ? `&city=${encodeURIComponent(opts.cityId.trim().toLowerCase())}`
+        : "&city=karachi";
     const data = await apiRequest<NominatimApiResponse>(
-      `/v1/geo/places/search?q=${encodeURIComponent(q)}&limit=${limit}${parts}`,
+      `/v1/geo/places/search?q=${encodeURIComponent(q)}&limit=${limit}${parts}${city}`,
     );
     return (data.results ?? []).map((item) => ({
       id: item.id,

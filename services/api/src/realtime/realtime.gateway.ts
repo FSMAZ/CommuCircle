@@ -17,6 +17,7 @@ import {
   type SessionUser,
 } from "../common/session-auth";
 import { PrismaService } from "../prisma/prisma.service";
+import { PresenceService } from "./presence.service";
 import { RealtimePublisher } from "./realtime.publisher";
 import { authorizeRealtimeChannelJoin } from "./ws-channel-auth";
 
@@ -33,6 +34,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
     private readonly prisma: PrismaService,
     private readonly publisher: RealtimePublisher,
     private readonly blocks: BlocksService,
+    private readonly presence: PresenceService,
   ) {}
 
   afterInit(server: Server) {
@@ -45,9 +47,48 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
       client.data.user = user;
       client.data.launched = await this.resolveLaunched(user.accountId);
       await client.join(`user:${user.accountId}`);
+      await this.presence.heartbeat(user.accountId);
+      client.conn.on("packet", (packet: { type?: string }) => {
+        if (packet?.type === "ping" || packet?.type === "pong") {
+          void this.presence.heartbeat(user.accountId);
+        }
+      });
+      client.on("disconnect", () => {
+        void this.presence.offline(user.accountId);
+      });
     } catch {
       client.disconnect(true);
     }
+  }
+
+  @SubscribeMessage("presence.ping")
+  async handlePresencePing(@ConnectedSocket() client: Socket) {
+    const user = client.data.user as SessionUser | undefined;
+    if (!user) return { ok: false };
+    await this.presence.heartbeat(user.accountId);
+    return { ok: true, online: true };
+  }
+
+  @SubscribeMessage("presence.query")
+  async handlePresenceQuery(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { accountId?: string },
+  ) {
+    const user = client.data.user as SessionUser | undefined;
+    if (!user || !body?.accountId) return { ok: false };
+    // Only allow querying presence for peers you share a conversation with (basic ACL).
+    const peer = await this.prisma.conversation.findFirst({
+      where: {
+        OR: [
+          { riderAccountId: user.accountId, driverAccountId: body.accountId },
+          { driverAccountId: user.accountId, riderAccountId: body.accountId },
+        ],
+      },
+      select: { id: true },
+    });
+    if (!peer) return { ok: false, code: "FORBIDDEN" };
+    const online = await this.presence.isOnline(body.accountId);
+    return { ok: true, accountId: body.accountId, online };
   }
 
   @SubscribeMessage("subscribe")
@@ -93,6 +134,46 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
       return { ok: false };
     }
     await client.leave(`${body.channel}:${body.id}`);
+    return { ok: true };
+  }
+
+  /** Ephemeral typing indicator — not persisted. */
+  @SubscribeMessage("typing")
+  async handleTyping(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { conversationId?: string; isTyping?: boolean },
+  ) {
+    const user = client.data.user as SessionUser | undefined;
+    if (!user || !body?.conversationId) {
+      return { ok: false, code: "INVALID_TYPING" };
+    }
+    const conversationId = body.conversationId;
+    const result = await authorizeRealtimeChannelJoin(
+      this.prisma,
+      this.blocks,
+      {
+        accountId: user.accountId,
+        channel: "conversation",
+        id: conversationId,
+        launched:
+          typeof client.data.launched === "boolean"
+            ? client.data.launched
+            : await this.resolveLaunched(user.accountId),
+      },
+    );
+    if (!result.ok) {
+      return { ok: false, code: result.code };
+    }
+    this.publisher.emitToRoom(
+      `conversation:${conversationId}`,
+      "typing",
+      {
+        conversationId,
+        accountId: user.accountId,
+        isTyping: Boolean(body.isTyping),
+        at: new Date().toISOString(),
+      },
+    );
     return { ok: true };
   }
 

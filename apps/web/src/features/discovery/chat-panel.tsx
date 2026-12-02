@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { getMe } from "@/features/auth/api";
 import {
+  emitTyping,
   markConversationRead,
   useRealtimeSubscription,
 } from "@/features/realtime/use-realtime-subscription";
@@ -29,6 +30,17 @@ type ChatMessage = {
   senderName: string;
   senderAccountId?: string;
   mine: boolean;
+  clientMessageId?: string | null;
+  replyToId?: string | null;
+  replyTo?: {
+    id: string;
+    body: string;
+    senderAccountId: string;
+    deleted?: boolean;
+  } | null;
+  editedAt?: string | null;
+  deletedAt?: string | null;
+  reactions?: Record<string, { count: number; me: boolean }>;
 };
 
 type ChatPanelProps = {
@@ -40,6 +52,8 @@ type ChatPanelProps = {
   /** System-suggested seat fare (from vehicle fuel + distance) for a quick offer. */
   suggestedPricePkr?: number | null;
   compact?: boolean;
+  /** Full-height Connect workspace (no card chrome). */
+  variant?: "default" | "workspace";
 };
 
 const CHAT_MAX_LEN = 2000;
@@ -72,10 +86,11 @@ function mergeIncomingMessages(
     const confirmed = incoming.some(
       (i) =>
         i.mine &&
-        i.body === m.body &&
-        Math.abs(
-          new Date(i.createdAt).getTime() - new Date(m.createdAt).getTime(),
-        ) < 8000,
+        ((m.clientMessageId && i.clientMessageId === m.clientMessageId) ||
+          (i.body === m.body &&
+            Math.abs(
+              new Date(i.createdAt).getTime() - new Date(m.createdAt).getTime(),
+            ) < 8000)),
     );
     if (!confirmed) merged.set(m.id, m);
   }
@@ -92,7 +107,9 @@ export function ChatPanel({
   enabled,
   suggestedPricePkr = null,
   compact = false,
+  variant = "default",
 }: ChatPanelProps) {
+  const workspace = variant === "workspace";
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [peerName, setPeerName] = useState("Member");
   const [items, setItems] = useState<ChatMessage[]>([]);
@@ -101,10 +118,37 @@ export function ChatPanel({
   const [showPrice, setShowPrice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [peerTyping, setPeerTyping] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const stickToBottom = useRef(true);
   const prevLen = useRef(0);
   const myAccountIdRef = useRef<string | null>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Offline draft preservation (local; not E2EE vault — Phase 10 starter)
+  useEffect(() => {
+    if (!conversationId || typeof window === "undefined") return;
+    const key = `cc:draft:${conversationId}`;
+    try {
+      const saved = window.localStorage.getItem(key);
+      if (saved && !text) setText(saved);
+    } catch {
+      /* ignore */
+    }
+  }, [conversationId]);
+
+  useEffect(() => {
+    if (!conversationId || typeof window === "undefined") return;
+    const key = `cc:draft:${conversationId}`;
+    try {
+      if (text.trim()) window.localStorage.setItem(key, text);
+      else window.localStorage.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }, [conversationId, text]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -146,8 +190,10 @@ export function ChatPanel({
                 (m) =>
                   !(
                     m.id.startsWith("local-") &&
-                    m.body === payload.body &&
-                    m.mine
+                    m.mine &&
+                    (m.clientMessageId
+                      ? m.clientMessageId === payload.clientMessageId
+                      : m.body === payload.body)
                   ),
               )
             : list;
@@ -160,6 +206,8 @@ export function ChatPanel({
               createdAt: payload.createdAt,
               senderName: payload.senderName,
               senderAccountId: payload.senderAccountId,
+              clientMessageId: payload.clientMessageId,
+              replyToId: payload.replyToId,
               mine,
             },
           ];
@@ -167,6 +215,58 @@ export function ChatPanel({
         if (conversationId) {
           void markConversationRead(conversationId).catch(() => undefined);
         }
+      },
+      onMessageUpdated: (payload) => {
+        if (payload.conversationId !== conversationId) return;
+        setItems((list) =>
+          list.map((m) =>
+            m.id === payload.id
+              ? { ...m, body: payload.body, editedAt: payload.editedAt }
+              : m,
+          ),
+        );
+      },
+      onMessageDeleted: (payload) => {
+        if (payload.conversationId !== conversationId) return;
+        setItems((list) =>
+          list.map((m) =>
+            m.id === payload.id
+              ? { ...m, body: "", deletedAt: payload.deletedAt ?? new Date().toISOString() }
+              : m,
+          ),
+        );
+      },
+      onMessageReaction: (payload) => {
+        if (payload.conversationId !== conversationId) return;
+        setItems((list) =>
+          list.map((m) => {
+            if (m.id !== payload.messageId) return m;
+            const reactions = { ...(m.reactions ?? {}) };
+            const cur = reactions[payload.emoji] ?? { count: 0, me: false };
+            const me =
+              myAccountIdRef.current === payload.accountId ? true : cur.me;
+            if (payload.action === "add") {
+              reactions[payload.emoji] = {
+                count: cur.count + 1,
+                me: me || cur.me,
+              };
+            } else {
+              const next = Math.max(0, cur.count - 1);
+              if (next === 0) delete reactions[payload.emoji];
+              else
+                reactions[payload.emoji] = {
+                  count: next,
+                  me: payload.accountId === myAccountIdRef.current ? false : cur.me,
+                };
+            }
+            return { ...m, reactions };
+          }),
+        );
+      },
+      onTyping: (payload) => {
+        if (payload.conversationId !== conversationId) return;
+        if (payload.accountId === myAccountIdRef.current) return;
+        setPeerTyping(payload.isTyping);
       },
     },
     enabled && Boolean(conversationId),
@@ -272,22 +372,54 @@ export function ChatPanel({
       setBusy(true);
       setError(null);
       stickToBottom.current = true;
+      const clientMessageId =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `c-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const replyToId = replyTo?.id;
       const optimistic: ChatMessage = {
         id: `local-${Date.now()}`,
         body,
         createdAt: new Date().toISOString(),
         senderName: "You",
         mine: true,
+        clientMessageId,
+        replyToId: replyToId ?? null,
+        replyTo: replyTo
+          ? {
+              id: replyTo.id,
+              body: replyTo.body,
+              senderAccountId: replyTo.senderAccountId ?? "",
+            }
+          : null,
       };
       setItems((list) => [...list, optimistic]);
+      setReplyTo(null);
       try {
-        const msg = await apiRequest<ChatMessage>(
-          `/v1/me/chat/conversations/${conversationId}/messages`,
-          { method: "POST", body: { body } },
-        );
-        setItems((list) =>
-          list.map((m) => (m.id === optimistic.id ? msg : m)),
-        );
+        if (editingId) {
+          const msg = await apiRequest<ChatMessage>(
+            `/v1/me/chat/conversations/${conversationId}/messages/${editingId}`,
+            { method: "PATCH", body: { body } },
+          );
+          setItems((list) =>
+            list
+              .filter((m) => m.id !== optimistic.id)
+              .map((m) => (m.id === editingId ? msg : m)),
+          );
+          setEditingId(null);
+        } else {
+          const msg = await apiRequest<ChatMessage>(
+            `/v1/me/chat/conversations/${conversationId}/messages`,
+            {
+              method: "POST",
+              body: { body, clientMessageId, replyToId },
+            },
+          );
+          setItems((list) =>
+            list.map((m) => (m.id === optimistic.id ? msg : m)),
+          );
+        }
+        if (conversationId) emitTyping(conversationId, false);
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Send failed.");
         setItems((list) => list.filter((m) => m.id !== optimistic.id));
@@ -296,8 +428,47 @@ export function ChatPanel({
         setBusy(false);
       }
     },
-    [conversationId],
+    [conversationId, replyTo, editingId],
   );
+
+  async function toggleReaction(messageId: string, emoji: string, me: boolean) {
+    if (!conversationId) return;
+    try {
+      if (me) {
+        await apiRequest(
+          `/v1/me/chat/conversations/${conversationId}/messages/${messageId}/reactions`,
+          { method: "DELETE", body: { emoji } },
+        );
+      } else {
+        await apiRequest(
+          `/v1/me/chat/conversations/${conversationId}/messages/${messageId}/reactions`,
+          { method: "POST", body: { emoji } },
+        );
+      }
+      await reloadMessages(conversationId);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Reaction failed.");
+    }
+  }
+
+  async function deleteMessage(messageId: string) {
+    if (!conversationId) return;
+    try {
+      await apiRequest(
+        `/v1/me/chat/conversations/${conversationId}/messages/${messageId}`,
+        { method: "DELETE", body: { scope: "everyone" } },
+      );
+      setItems((list) =>
+        list.map((m) =>
+          m.id === messageId
+            ? { ...m, body: "", deletedAt: new Date().toISOString() }
+            : m,
+        ),
+      );
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Delete failed.");
+    }
+  }
 
   async function send() {
     const body = sanitizeChatBody(text, CHAT_MAX_LEN);
@@ -332,20 +503,31 @@ export function ChatPanel({
   return (
     <div
       className={
-        compact
-          ? "flex min-h-0 flex-col bg-white p-3"
-          : "mt-6 flex flex-col rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4"
+        workspace
+          ? "flex h-full min-h-0 flex-col"
+          : compact
+            ? "flex min-h-0 flex-col bg-white p-3"
+            : "mt-6 flex flex-col rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4"
       }
     >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-semibold text-[var(--color-fg)]">
-          Chat with {peerName}
-        </p>
-        <p className="text-[11px] text-[var(--color-fg-muted)]">
-          {socketConnected ? "Live" : "Syncing…"} · {items.length} message
-          {items.length === 1 ? "" : "s"}
-        </p>
-      </div>
+      {!workspace ? (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[13px] font-semibold text-[var(--color-fg)]">
+            Chat with {peerName}
+          </p>
+          <p className="text-[11px] text-[var(--color-fg-muted)]">
+            {socketConnected ? "Live" : "Syncing…"} · {items.length} message
+            {items.length === 1 ? "" : "s"}
+          </p>
+        </div>
+      ) : (
+        <div className="mb-1 flex items-center justify-end">
+          <p className="text-[11px] text-[var(--color-fg-muted)]">
+            {socketConnected ? "Live" : "Syncing…"} · {items.length} message
+            {items.length === 1 ? "" : "s"}
+          </p>
+        </div>
+      )}
 
       {agreedPricePkr !== null ? (
         <div className="mt-3 flex items-center justify-between gap-2 rounded-[14px] bg-[color-mix(in_srgb,var(--color-success,#16a34a)_16%,transparent)] px-3.5 py-2.5">
@@ -395,8 +577,12 @@ export function ChatPanel({
           stickToBottom.current = isNearBottom(e.currentTarget);
         }}
         className={[
-          "mt-3 overflow-y-auto overscroll-contain rounded-[16px] bg-[color-mix(in_srgb,var(--color-bg)_70%,transparent)] px-3 py-3 [scrollbar-gutter:stable] [-webkit-overflow-scrolling:touch]",
-          compact ? "h-[240px] min-h-[180px]" : "h-[min(50vh,360px)] min-h-[200px]",
+          "overflow-y-auto overscroll-contain rounded-[16px] bg-[color-mix(in_srgb,var(--color-bg)_70%,transparent)] px-3 py-3 [scrollbar-gutter:stable] [-webkit-overflow-scrolling:touch]",
+          workspace
+            ? "mt-1 min-h-0 flex-1"
+            : compact
+              ? "mt-3 h-[240px] min-h-[180px]"
+              : "mt-3 h-[min(50vh,360px)] min-h-[200px]",
         ].join(" ")}
       >
         {!items.length ? (
@@ -447,18 +633,39 @@ export function ChatPanel({
                 </div>
               );
             }
+            if (m.deletedAt) {
+              return (
+                <div
+                  key={m.id}
+                  className={[
+                    "flex max-w-[88%] flex-col gap-0.5",
+                    m.mine ? "ml-auto items-end" : "mr-auto items-start",
+                  ].join(" ")}
+                >
+                  <span className="px-1 text-[11px] italic text-[var(--color-fg-muted)]">
+                    Message deleted
+                  </span>
+                </div>
+              );
+            }
             return (
               <div
                 key={m.id}
                 className={[
-                  "flex max-w-[88%] flex-col gap-0.5",
+                  "group flex max-w-[88%] flex-col gap-0.5",
                   m.mine ? "ml-auto items-end" : "mr-auto items-start",
                 ].join(" ")}
               >
                 <span className="px-1 text-[10px] font-medium text-[var(--color-fg-muted)]">
                   {m.mine ? "You" : m.senderName}
                   {m.createdAt ? ` · ${formatMsgTime(m.createdAt)}` : ""}
+                  {m.editedAt ? " · edited" : ""}
                 </span>
+                {m.replyTo ? (
+                  <div className="mb-0.5 max-w-full truncate rounded-[10px] border-l-2 border-[var(--color-brand)] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-2 py-1 text-[11px] text-[var(--color-fg-muted)]">
+                    {m.replyTo.deleted ? "Original message deleted" : m.replyTo.body}
+                  </div>
+                ) : null}
                 <div
                   className={[
                     "rounded-[14px] px-3 py-2 text-[13px] leading-relaxed break-words",
@@ -468,6 +675,66 @@ export function ChatPanel({
                   ].join(" ")}
                 >
                   {displayBody}
+                </div>
+                <div className="flex flex-wrap items-center gap-1 px-0.5">
+                  {Object.entries(m.reactions ?? {}).map(([emoji, meta]) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => void toggleReaction(m.id, emoji, meta.me)}
+                      className={[
+                        "rounded-full px-1.5 py-0.5 text-[11px]",
+                        meta.me
+                          ? "bg-[color-mix(in_srgb,var(--color-brand)_18%,transparent)]"
+                          : "bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]",
+                      ].join(" ")}
+                    >
+                      {emoji} {meta.count}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    title="React"
+                    onClick={() => void toggleReaction(m.id, "👍", Boolean(m.reactions?.["👍"]?.me))}
+                    className="rounded-full px-1.5 py-0.5 text-[11px] text-[var(--color-fg-muted)] opacity-0 group-hover:opacity-100"
+                  >
+                    👍
+                  </button>
+                  <button
+                    type="button"
+                    title="Reply"
+                    onClick={() => {
+                      setEditingId(null);
+                      setReplyTo(m);
+                    }}
+                    className="rounded-full px-1.5 py-0.5 text-[11px] text-[var(--color-fg-muted)] opacity-0 group-hover:opacity-100"
+                  >
+                    Reply
+                  </button>
+                  {m.mine ? (
+                    <>
+                      <button
+                        type="button"
+                        title="Edit"
+                        onClick={() => {
+                          setReplyTo(null);
+                          setEditingId(m.id);
+                          setText(m.body);
+                        }}
+                        className="rounded-full px-1.5 py-0.5 text-[11px] text-[var(--color-fg-muted)] opacity-0 group-hover:opacity-100"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        title="Delete"
+                        onClick={() => void deleteMessage(m.id)}
+                        className="rounded-full px-1.5 py-0.5 text-[11px] text-[var(--color-danger)] opacity-0 group-hover:opacity-100"
+                      >
+                        Delete
+                      </button>
+                    </>
+                  ) : null}
                 </div>
               </div>
             );
@@ -520,6 +787,100 @@ export function ChatPanel({
         </div>
       ) : null}
 
+      {peerTyping ? (
+        <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">Typing…</p>
+      ) : null}
+
+      {conversationId ? (
+        <div className="mt-2 flex gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            className="rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-3 py-1.5 text-[12px] font-semibold"
+            onClick={() => {
+              void apiRequest(
+                `/v1/me/connect/calls/conversations/${conversationId}`,
+                { method: "POST", body: { kind: "voice" } },
+              )
+                .then(() => setError(null))
+                .catch((err) =>
+                  setError(
+                    err instanceof ApiError ? err.message : "Call failed.",
+                  ),
+                );
+            }}
+          >
+            Voice call
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            className="rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-3 py-1.5 text-[12px] font-semibold"
+            onClick={() => {
+              void apiRequest(
+                `/v1/me/connect/calls/conversations/${conversationId}`,
+                { method: "POST", body: { kind: "video" } },
+              )
+                .then(() => setError(null))
+                .catch((err) =>
+                  setError(
+                    err instanceof ApiError ? err.message : "Call failed.",
+                  ),
+                );
+            }}
+          >
+            Video call
+          </button>
+          <label className="rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-3 py-1.5 text-[12px] font-semibold cursor-pointer">
+            Attach
+            <input
+              type="file"
+              className="hidden"
+              accept="image/*,video/mp4,audio/*,application/pdf"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file || !conversationId) return;
+                const fd = new FormData();
+                fd.append("file", file);
+                void apiRequest(
+                  `/v1/me/chat/conversations/${conversationId}/attachments`,
+                  { method: "POST", body: fd },
+                )
+                  .then(() => reloadMessages(conversationId))
+                  .catch((err) =>
+                    setError(
+                      err instanceof ApiError
+                        ? err.message
+                        : "Upload failed.",
+                    ),
+                  );
+              }}
+            />
+          </label>
+        </div>
+      ) : null}
+
+      {replyTo || editingId ? (
+        <div className="mt-2 flex items-center justify-between gap-2 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-2 text-[12px]">
+          <span className="truncate text-[var(--color-fg-muted)]">
+            {editingId
+              ? "Editing message"
+              : `Replying to: ${replyTo?.body?.slice(0, 80) ?? ""}`}
+          </span>
+          <button
+            type="button"
+            className="shrink-0 font-medium text-[var(--color-brand)]"
+            onClick={() => {
+              setReplyTo(null);
+              setEditingId(null);
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+      ) : null}
+
       <div className="mt-3 flex gap-2">
         <button
           type="button"
@@ -531,9 +892,16 @@ export function ChatPanel({
         </button>
         <input
           value={text}
-          onChange={(e) =>
-            setText(sanitizeChatInput(e.target.value, CHAT_MAX_LEN))
-          }
+          onChange={(e) => {
+            setText(sanitizeChatInput(e.target.value, CHAT_MAX_LEN));
+            if (conversationId) {
+              emitTyping(conversationId, true);
+              if (typingTimer.current) clearTimeout(typingTimer.current);
+              typingTimer.current = setTimeout(() => {
+                emitTyping(conversationId, false);
+              }, 1200);
+            }
+          }}
           maxLength={CHAT_MAX_LEN}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -541,7 +909,7 @@ export function ChatPanel({
               void send();
             }
           }}
-          placeholder="Message…"
+          placeholder={editingId ? "Edit message…" : "Message…"}
           className="h-11 min-w-0 flex-1 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
         />
         <Button
@@ -550,7 +918,7 @@ export function ChatPanel({
           disabled={busy || !text.trim()}
           onClick={() => void send()}
         >
-          Send
+          {editingId ? "Save" : "Send"}
         </Button>
       </div>
     </div>

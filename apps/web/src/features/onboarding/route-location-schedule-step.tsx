@@ -18,6 +18,7 @@ import {
 } from "@/features/location/location-utils";
 import { LocationSelector } from "@/features/location/location-selector";
 import type { SelectedLocation } from "@/features/location/types";
+import { nearestCity } from "@/features/onboarding/pakistan-geo";
 import {
   WEEK_DAY_IDS,
   WEEK_DAY_META,
@@ -138,6 +139,13 @@ export function RouteLocationScheduleStep({
     weeklySchedule.days.find((d) => d.day === "Mon")?.returnTime ??
     "18:00";
 
+  const cityId =
+    homeLocation &&
+    typeof homeLocation.lat === "number" &&
+    typeof homeLocation.lng === "number"
+      ? nearestCity(homeLocation.lat, homeLocation.lng)?.id ?? "karachi"
+      : "karachi";
+
   function addStop() {
     const value = stopDraft.trim();
     if (value.length < 2) return;
@@ -145,7 +153,7 @@ export function RouteLocationScheduleStep({
       setStopDraft("");
       return;
     }
-    const match = searchLocalPlaces(value, 1)[0];
+    const match = searchLocalPlaces(value, 1, { cityId })[0];
     const entry: OnboardingViaStop = match
       ? { label: match.label, lat: match.lat, lng: match.lng }
       : { label: value };
@@ -153,7 +161,7 @@ export function RouteLocationScheduleStep({
     setStopDraft("");
 
     if (!match) {
-      void searchRemotePlaces(value, 1).then((remote) => {
+      void searchRemotePlaces(value, 1, { cityId }).then((remote) => {
         const hit = remote?.[0];
         if (!hit) return;
         onStopsChange((prev) =>
@@ -316,6 +324,7 @@ export function RouteLocationScheduleStep({
           label="Start location"
           autoFocus
           hideMap
+          cityId={cityId}
           value={homeLocation}
           onChange={onHomeChange}
           placeholder="Search or pick on map, e.g. Malir Cantt Check Post 6"
@@ -338,6 +347,7 @@ export function RouteLocationScheduleStep({
           id="end"
           label="End location"
           hideMap
+          cityId={cityId}
           value={workLocation}
           onChange={onWorkChange}
           placeholder="Search or pick on map, e.g. Jail Chowrangi"

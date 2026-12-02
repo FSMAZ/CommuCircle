@@ -16,6 +16,30 @@ services:
     networks:
       - cc
 
+  # Malir Cantt / Askari geo dataset (separate from main Postgres — never merge).
+  # Internal network only; no host port. Dump loads on first volume init.
+  geo-postgis:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${GEO_POSTGRES_DB:-malir_cantt_askari}
+      POSTGRES_USER: ${GEO_POSTGRES_USER:-commucircle_geo}
+      POSTGRES_PASSWORD: ${GEO_POSTGRES_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
+    volumes:
+      - ../geo-data/initdb:/docker-entrypoint-initdb.d:ro
+      - ../geo-data/malir-cantt-askari/docker/initdb:/seed:ro
+      - ../geo-data/overlays:/overlays:ro
+      - cc_geo_postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    networks:
+      - cc
+
   api:
     build:
       context: ..
@@ -25,10 +49,14 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      geo-postgis:
+        condition: service_healthy
     environment:
       NODE_ENV: production
       API_PORT: 3001
       DATABASE_URL: postgresql://${POSTGRES_USER:-commucircle}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-commucircle}?schema=public
+      # Empty = Malir geo feature off (search still works via Nominatim/Photon).
+      GEO_DATABASE_URL: ${GEO_DATABASE_URL:-}
       JWT_SECRET: ${JWT_SECRET}
       JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
       CORS_ORIGINS: ${CORS_ORIGINS}
@@ -51,6 +79,13 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       # Road-following routes (OSRM). Falls back to public router if unset.
       OSRM_URL: ${OSRM_URL:-https://router.project-osrm.org}
+      # Connect messaging (optional AES-at-rest; omit = plaintext searchable)
+      CHAT_ENCRYPTION_KEY: ${CHAT_ENCRYPTION_KEY:-}
+      # Optional Redis adapter for multi-instance Socket.IO
+      REDIS_URL: ${REDIS_URL:-}
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
     volumes:
       - cc_uploads:/app/services/api/uploads
       - cc_private_cvs:/app/services/api/private/cvs
@@ -68,14 +103,18 @@ services:
       dockerfile: deploy/Dockerfile
       target: web
       args:
+        NEXT_PUBLIC_APP_ENV: production
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
         NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+        # Never bake server secrets into NEXT_PUBLIC_* — Maps key must be referrer-restricted.
     restart: unless-stopped
     depends_on:
       - api
     environment:
+      NODE_ENV: production
       API_PROXY_TARGET: http://api:3001
       NEXT_PUBLIC_API_BASE_URL: ""
+      NEXT_PUBLIC_APP_ENV: production
     ports:
       - "127.0.0.1:3030:3000"
     networks:
@@ -99,6 +138,7 @@ services:
 
 volumes:
   cc_pg_data:
+  cc_geo_postgis_data:
   cc_uploads:
   cc_private_cvs:
 

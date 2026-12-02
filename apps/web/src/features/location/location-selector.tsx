@@ -51,6 +51,8 @@ type LocationSelectorProps = {
   autoFocus?: boolean;
   /** Hide the per-field mini-map (use a shared route map instead). */
   hideMap?: boolean;
+  /** Lock suggestions to one city (e.g. karachi). Defaults to karachi. */
+  cityId?: string | null;
 };
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -70,6 +72,7 @@ export function LocationSelector({
   placeholder = "Search area, landmark, or city in Pakistan",
   autoFocus = false,
   hideMap = false,
+  cityId = "karachi",
 }: LocationSelectorProps) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -103,11 +106,13 @@ export function LocationSelector({
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
 
+  const lockedCityId = cityId?.trim() || "karachi";
+
   const localSuggestions = useMemo(() => {
     const q = debouncedQuery.trim();
     if (q.length < 1) return [];
-    return searchLocalPlaces(q, 8);
-  }, [debouncedQuery]);
+    return searchLocalPlaces(q, 8, { cityId: lockedCityId });
+  }, [debouncedQuery, lockedCityId]);
 
   useEffect(() => {
     const q = debouncedQuery.trim();
@@ -121,7 +126,7 @@ export function LocationSelector({
     let cancelled = false;
     setRemoteBusy(true);
     setRemoteError(null);
-    void searchRemotePlaces(q, 12)
+    void searchRemotePlaces(q, 12, { cityId: lockedCityId })
       .then((results) => {
         if (cancelled) return;
         setRemoteSuggestions(results ?? []);
@@ -129,7 +134,10 @@ export function LocationSelector({
           setRemoteError("No online matches. Try the local list or drop a pin on the map.");
         }
         if (!results || !shouldExpandArea(q)) return;
-        return searchRemotePlaces(q, 8, { parts: "numbered" }).then((extra) => {
+        return searchRemotePlaces(q, 8, {
+          parts: "numbered",
+          cityId: lockedCityId,
+        }).then((extra) => {
           if (!cancelled && extra?.length) {
             setRemoteSuggestions((current) =>
               mergePlaceSuggestions(extra, current, 16),
@@ -150,7 +158,7 @@ export function LocationSelector({
     return () => {
       cancelled = true;
     };
-  }, [debouncedQuery]);
+  }, [debouncedQuery, lockedCityId]);
 
   const suggestions = useMemo(() => {
     const q = debouncedQuery.trim();

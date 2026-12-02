@@ -42,6 +42,8 @@ export function buildCommutePrefsPatch(
     companyAsRider?: CommutePrefs["companyAsRider"];
     employerName?: string;
     designation?: string;
+    cityId?: string;
+    cityName?: string;
   },
 ): CommutePrefs {
   return {
@@ -58,6 +60,10 @@ export function buildCommutePrefsPatch(
     ...(input.designation?.trim()
       ? { designation: input.designation.trim() }
       : {}),
+    ...(input.cityId?.trim()
+      ? { cityId: input.cityId.trim().toLowerCase() }
+      : {}),
+    ...(input.cityName?.trim() ? { cityName: input.cityName.trim() } : {}),
   };
 }
 

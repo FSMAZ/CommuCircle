@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Contact",
   description:
-    "Talk to the CommuCircle team about opening a workplace or campus circle, real humans, no ticket theater.",
+    "Contact CommuCircle — ask about workplace or campus circles in Karachi and across Pakistan. Real humans, quick replies, no ticket theater.",
   path: "/contact",
 });
 

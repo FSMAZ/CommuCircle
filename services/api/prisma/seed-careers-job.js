@@ -54,7 +54,8 @@ async function main() {
       workMode: WorkMode.remote,
       location: "Pakistan",
       experienceLevel: "Freshers / 0–1 Year",
-      status: JobStatus.open,
+      // Keep closed unless hiring is intentionally re-opened.
+      status: JobStatus.closed,
       summary: SUMMARY,
       responsibilities: RESPONSIBILITIES,
       requirements: REQUIREMENTS,
@@ -68,7 +69,7 @@ async function main() {
       workMode: WorkMode.remote,
       location: "Pakistan",
       experienceLevel: "Freshers / 0–1 Year",
-      status: JobStatus.open,
+      status: JobStatus.closed,
       summary: SUMMARY,
       responsibilities: RESPONSIBILITIES,
       requirements: REQUIREMENTS,

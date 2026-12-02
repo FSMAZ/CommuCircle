@@ -22,7 +22,7 @@ Set-Location $Root
 $Stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $Archive = Join-Path $env:TEMP "commucircle-deploy-$Stamp.tgz"
 
-Write-Host "Packing source (no node_modules / .git / secrets)…"
+Write-Host "Packing source (no node_modules / .git / secrets / bulky geo rebuilds)…"
 # Prefer tar (Windows 10+); excludes keep the upload small.
 tar -czf $Archive `
   --exclude=node_modules `
@@ -35,6 +35,14 @@ tar -czf $Archive `
   --exclude="*.log" `
   --exclude=deploy/.env `
   --exclude=services/api/secrets `
+  --exclude=geo-data/malir-cantt-askari/data `
+  --exclude=geo-data/malir-cantt-askari/exports `
+  --exclude=geo-data/malir-cantt-askari/screenshots `
+  --exclude=geo-data/malir-cantt-askari/maps `
+  --exclude=.claude `
+  --exclude="Docs/platform SS" `
+  --exclude=Docs/communication-evidence `
+  --exclude=pricing_shots `
   -C $Root .
 
 Write-Host "Uploading to ${HostTarget}:${RemotePath} …"
@@ -48,7 +56,10 @@ $RemoteCmd = (
   "tar -xzf /tmp/commucircle-deploy.tgz",
   "rm -f /tmp/commucircle-deploy.tgz",
   "if [ ! -f deploy/.env ]; then echo 'Missing deploy/.env on server'; exit 1; fi",
+  "chmod +x geo-data/initdb/10_load_dataset.sh deploy/ensure-geo-env.sh || true",
+  "bash deploy/ensure-geo-env.sh '$RemotePath/deploy/.env'",
   "cd deploy",
+  "docker compose -f docker-compose.prod.yml --env-file .env up -d geo-postgis",
   "docker compose -f docker-compose.prod.yml --env-file .env up -d --build api web admin",
   "docker compose -f docker-compose.prod.yml --env-file .env ps",
   "curl -sS http://127.0.0.1:3011/v1/health || true"

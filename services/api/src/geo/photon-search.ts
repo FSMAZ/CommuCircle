@@ -14,6 +14,8 @@ type PhotonFeature = {
     osm_id?: number | string;
     osm_type?: string;
     osm_key?: string;
+    osm_value?: string;
+    type?: string;
     name?: string;
     street?: string;
     housenumber?: string;
@@ -49,9 +51,27 @@ function metersBetween(
   return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function cleanHouseNumber(value: string | undefined): string | undefined {
+  const raw = heardName(value);
+  if (!raw) return undefined;
+  // Photon sometimes returns filler like "street number 1".
+  if (/^(street|house|plot|building)\s*number\b/i.test(raw)) return undefined;
+  if (!/\d/.test(raw)) return undefined;
+  if (raw.length > 24) return undefined;
+  return raw;
+}
+
+function cleanStreetName(value: string | undefined): string | undefined {
+  const street = heardName(value);
+  if (!street) return undefined;
+  // Drop plus-code / sector blobs that Photon sometimes puts in "street".
+  if (/\+/.test(street)) return undefined;
+  if (/sector\s*\d/i.test(street) && street.length > 40) return undefined;
+  return street;
+}
+
 /**
- * Street name from Photon's nearest feature, only when that feature is
- * the gali itself (within 80m) and the name is a real street, not a plus code.
+ * Street / house+street from Photon's nearest feature (within 100m).
  */
 export function streetNameNearPin(
   feature: PhotonFeature | undefined,
@@ -62,19 +82,98 @@ export function streetNameNearPin(
   if (typeof featureLat !== "number" || typeof featureLng !== "number") {
     return undefined;
   }
-  if (metersBetween(lat, lng, featureLat, featureLng) > 80) return undefined;
+  if (metersBetween(lat, lng, featureLat, featureLng) > 100) return undefined;
   const props = feature?.properties ?? {};
-  const street = heardName(props.street);
-  if (street) return street;
-  if (props.osm_key === "highway") return heardName(props.name);
-  return undefined;
+  const street =
+    cleanStreetName(props.street) ||
+    (props.osm_key === "highway" ? heardName(props.name) : undefined);
+  const house = cleanHouseNumber(props.housenumber);
+  if (house && street) return `${house} ${street}`;
+  if (house) return `House ${house}`;
+  return street;
 }
 
-export function buildPhotonSearchUrl(query: string, limit: number): string {
+const PLACE_OSM_KEYS = new Set([
+  "amenity",
+  "shop",
+  "tourism",
+  "leisure",
+  "building",
+  "historic",
+  "office",
+  "craft",
+  "healthcare",
+]);
+
+/**
+ * House / plot number from Photon reverse (within ~60m).
+ * Used so a residential pin stays "B178…" instead of the mosque next door.
+ */
+export function houseNumberNearPin(
+  feature: PhotonFeature | undefined,
+  lat: number,
+  lng: number,
+): string | undefined {
+  const [featureLng, featureLat] = feature?.geometry?.coordinates ?? [];
+  if (typeof featureLat !== "number" || typeof featureLng !== "number") {
+    return undefined;
+  }
+  if (metersBetween(lat, lng, featureLat, featureLng) > 60) return undefined;
+  const props = feature?.properties ?? {};
+  const house = cleanHouseNumber(props.housenumber);
+  if (!house) return undefined;
+  const street = cleanStreetName(props.street);
+  if (street) return `${house} ${street}`;
+  return `House ${house}`;
+}
+
+/**
+ * Named place (mosque, shop, hall…) from Photon reverse.
+ * Houses return house+street; amenities only when the pin is on that place.
+ */
+export function placeNameNearPin(
+  feature: PhotonFeature | undefined,
+  lat: number,
+  lng: number,
+): string | undefined {
+  const [featureLng, featureLat] = feature?.geometry?.coordinates ?? [];
+  if (typeof featureLat !== "number" || typeof featureLng !== "number") {
+    return undefined;
+  }
+  const meters = metersBetween(lat, lng, featureLat, featureLng);
+  const props = feature?.properties ?? {};
+  const key = props.osm_key ?? "";
+  const house = cleanHouseNumber(props.housenumber);
+  const street = cleanStreetName(props.street);
+
+  // Residential pin: never promote a nearby office/school name over the house no.
+  if (props.type === "house" || house) {
+    if (meters > 60) return undefined;
+    if (house && street) return `${house} ${street}`;
+    if (house) return `House ${house}`;
+    return undefined;
+  }
+
+  if (!PLACE_OSM_KEYS.has(key)) return undefined;
+  // Amenity / shop must be on the pin, not "nearby in the sector".
+  if (meters > 50) return undefined;
+  const name = heardName(props.name);
+  if (!name) return undefined;
+  if (/^(mosque|masjid|shop|store|building|house|park)$/i.test(name)) {
+    return undefined;
+  }
+  return name;
+}
+
+export function buildPhotonSearchUrl(
+  query: string,
+  limit: number,
+  opts?: { bbox?: string | null },
+): string {
   const params = new URLSearchParams({
     q: query.trim(),
     limit: String(Math.min(Math.max(limit, 1), 12)),
-    bbox: PAKISTAN_BBOX,
+    bbox: opts?.bbox?.trim() || PAKISTAN_BBOX,
   });
   if (!/[\u0600-\u06FF]/.test(query)) params.set("lang", "en");
   return `${PHOTON_API}?${params.toString()}`;

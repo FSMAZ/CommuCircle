@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Monda } from "next/font/google";
-import Script from "next/script";
 
+import { CookieBanner } from "@/components/consent/cookie-banner";
 import { APP_NAME } from "@/constants/app";
 import { siteConfig } from "@/config/site";
 import { AppProviders } from "@/providers/app-providers";
@@ -32,18 +32,45 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: APP_NAME,
+    default: `${APP_NAME} | Move together across Pakistan`,
     template: `%s · ${APP_NAME}`,
   },
   description: siteConfig.description,
   applicationName: APP_NAME,
+  keywords: [...siteConfig.keywords],
+  authors: [{ name: APP_NAME }],
+  creator: APP_NAME,
   verification: {
     google: "google2a991efd49371a26",
   },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    title: `${APP_NAME} | Move together.`,
+    description: siteConfig.description,
+    images: [
+      {
+        url: "/images/landing/og-social.jpg",
+        width: 1200,
+        height: 630,
+        alt: "CommuCircle — Move together across Pakistan",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${APP_NAME} | Move together.`,
+    description: siteConfig.description,
+    images: ["/images/landing/og-social.jpg"],
+  },
+  robots: { index: true, follow: true },
   icons: {
     icon: [
       { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.png", type: "image/png" },
     ],
     shortcut: "/favicon.png",
     apple: "/apple-icon.png",
@@ -61,20 +88,11 @@ export default function RootLayout({
       data-theme="light"
       className={`${monda.variable} ${ibmPlexMono.variable} h-full`}
     >
-      <Script
-        src="https://www.googletagmanager.com/gtag/js?id=G-9R3WEK720N"
-        strategy="afterInteractive"
-      />
-      <Script id="google-analytics" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-9R3WEK720N');
-        `}
-      </Script>
       <body className="flex min-h-full flex-col font-sans antialiased">
-        <AppProviders>{children}</AppProviders>
+        <AppProviders>
+          {children}
+          <CookieBanner />
+        </AppProviders>
       </body>
     </html>
   );

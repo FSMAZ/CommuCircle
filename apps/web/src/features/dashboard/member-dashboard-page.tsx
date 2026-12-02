@@ -111,7 +111,13 @@ const TABS: DashboardTabDef[] = [
     mobilePrimary: true,
     mobileNavLabel: "Routes",
   },
-  { id: "chat", label: "Chat", icon: MessageCircle, mobilePrimary: true },
+  {
+    id: "chat",
+    label: "Connect",
+    icon: MessageCircle,
+    mobilePrimary: true,
+    mobileNavLabel: "Connect",
+  },
   { id: "driver", label: "Become a Captain", icon: Car },
   { id: "requests", label: "Requests", icon: Bell },
   { id: "schedule", label: "Schedule", icon: CalendarDays },
@@ -140,12 +146,12 @@ const CENTERED_TABS = new Set<MemberTabId>([
   "savings",
   "profile",
   "settings",
-  "chat",
   "history",
   "my-routes",
   "driver",
   "requests",
 ]);
+const CONNECT_TABS = new Set<MemberTabId>(["chat"]);
 const EXTRA_TABS = new Set<MemberTabId>(["route"]);
 
 function parseTab(raw: string | null): MemberTabId {
@@ -514,13 +520,18 @@ export function MemberDashboardFlow() {
           tabs={tabsWithBadges}
           activeTab={activeTab}
           onTabChange={changeTab}
-          showMap={MAP_TABS.has(activeTab) || SPLIT_MAP_TABS.has(activeTab)}
+          showMap={
+            !CONNECT_TABS.has(activeTab) &&
+            (MAP_TABS.has(activeTab) || SPLIT_MAP_TABS.has(activeTab))
+          }
           contentLayout={
-            CENTERED_TABS.has(activeTab)
-              ? "centered"
-              : SPLIT_MAP_TABS.has(activeTab)
-                ? "split"
-                : "rail"
+            CONNECT_TABS.has(activeTab)
+              ? "connect"
+              : CENTERED_TABS.has(activeTab)
+                ? "centered"
+                : SPLIT_MAP_TABS.has(activeTab)
+                  ? "split"
+                  : "rail"
           }
           hideContent={hideContent}
           mapOverlay={

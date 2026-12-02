@@ -45,6 +45,7 @@ import {
   STEP_META,
   type SharedOnboardingStep,
 } from "@/features/onboarding/onboarding-steps";
+import { nearestCity } from "@/features/onboarding/pakistan-geo";
 import type { OnboardingDraft, Persona } from "@/features/onboarding/types";
 import { useLaunchState } from "@/hooks/use-launch-state";
 import {
@@ -307,6 +308,16 @@ function OnboardingFlow() {
   }, []);
 
   function buildCommutePrefs() {
+    const fromPin =
+      homeLocation &&
+      typeof homeLocation.lat === "number" &&
+      typeof homeLocation.lng === "number"
+        ? nearestCity(homeLocation.lat, homeLocation.lng)
+        : null;
+    const cityId =
+      fromPin?.id ?? draft?.commutePrefs?.cityId ?? "karachi";
+    const cityName =
+      fromPin?.name ?? draft?.commutePrefs?.cityName ?? "Karachi";
     return buildCommutePrefsPatch(draft?.commutePrefs, {
       routeStops: stops.map((s) => s.label),
       weeklySchedule: {
@@ -321,6 +332,8 @@ function OnboardingFlow() {
       companyAsRider: companyAsRider ?? undefined,
       employerName: identity.employerName,
       designation: identity.designation,
+      cityId,
+      cityName,
     });
   }
 

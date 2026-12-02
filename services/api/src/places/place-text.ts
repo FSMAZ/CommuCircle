@@ -106,7 +106,26 @@ export const CITY_BOUNDS: Record<
 > = {
   // Karachi Division incl. Malir/Bin Qasim/Gadap (slightly padded).
   karachi: { south: 24.7, west: 66.6, north: 25.3, east: 67.6 },
+  // Lahore metro (padded).
+  lahore: { south: 31.25, west: 74.15, north: 31.7, east: 74.55 },
+  // Islamabad + Rawalpindi twin-city envelope.
+  islamabad: { south: 33.45, west: 72.85, north: 33.8, east: 73.3 },
+  rawalpindi: { south: 33.45, west: 72.85, north: 33.8, east: 73.3 },
 };
+
+/** Photon bbox: minLon,minLat,maxLon,maxLat */
+export function cityPhotonBbox(cityId: string): string | null {
+  const b = CITY_BOUNDS[cityId];
+  if (!b) return null;
+  return `${b.west},${b.south},${b.east},${b.north}`;
+}
+
+/** Nominatim viewbox: west,north,east,south */
+export function cityNominatimViewbox(cityId: string): string | null {
+  const b = CITY_BOUNDS[cityId];
+  if (!b) return null;
+  return `${b.west},${b.north},${b.east},${b.south}`;
+}
 
 export function isWithinCity(cityId: string, lat: number, lng: number): boolean {
   const b = CITY_BOUNDS[cityId];

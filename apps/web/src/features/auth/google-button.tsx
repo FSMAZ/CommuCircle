@@ -35,6 +35,10 @@ function getGoogleIdentity(): GoogleIdentity | undefined {
   return (window as unknown as { google?: GoogleIdentity }).google;
 }
 
+function buttonWidthFor(host: HTMLElement) {
+  return Math.min(400, Math.max(240, Math.floor(host.clientWidth || 320)));
+}
+
 export function GoogleAuthButton({
   onCredential,
   label = "Continue with Google",
@@ -42,6 +46,7 @@ export function GoogleAuthButton({
 }: GoogleButtonProps) {
   const clientId = getPublicEnv().NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
   const hostRef = useRef<HTMLDivElement>(null);
+  const paintedWidthRef = useRef(0);
   const [busy, setBusy] = useState(false);
   const [scriptReady, setScriptReady] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -77,6 +82,9 @@ export function GoogleAuthButton({
     const host = hostRef.current;
     if (!clientId || !scriptReady || !gsi || !host || disabled) return;
 
+    let cancelled = false;
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+
     try {
       gsi.accounts.id.initialize({
         client_id: clientId,
@@ -90,14 +98,22 @@ export function GoogleAuthButton({
         },
       });
 
-      const paint = () => {
-        if (!hostRef.current) return;
-        hostRef.current.innerHTML = "";
-        const width = Math.min(
-          400,
-          Math.max(240, Math.floor(hostRef.current.clientWidth || 320)),
-        );
-        gsi.accounts.id.renderButton(hostRef.current, {
+      const paint = (force = false) => {
+        const el = hostRef.current;
+        if (!el || cancelled) return;
+        const width = buttonWidthFor(el);
+        // Hover on Google's iframe often nudges layout by 1–2px. Re-painting
+        // on that flicker destroys the button and looks like a glitch.
+        if (
+          !force &&
+          paintedWidthRef.current > 0 &&
+          Math.abs(width - paintedWidthRef.current) < 8
+        ) {
+          return;
+        }
+        paintedWidthRef.current = width;
+        el.innerHTML = "";
+        gsi.accounts.id.renderButton(el, {
           type: "standard",
           theme: "outline",
           size: "large",
@@ -108,10 +124,17 @@ export function GoogleAuthButton({
         });
       };
 
-      paint();
-      const ro = new ResizeObserver(() => paint());
+      paint(true);
+      const ro = new ResizeObserver(() => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => paint(false), 120);
+      });
       ro.observe(host);
-      return () => ro.disconnect();
+      return () => {
+        cancelled = true;
+        clearTimeout(resizeTimer);
+        ro.disconnect();
+      };
     } catch {
       setInitError("Couldn’t start Google sign-in. Refresh and try again.");
     }
@@ -145,7 +168,7 @@ export function GoogleAuthButton({
       {/* Clickable Google Identity button (not One Tap prompt) */}
       <div
         className={[
-          "relative flex min-h-12 w-full items-center justify-center overflow-hidden rounded-[14px]",
+          "relative flex min-h-12 w-full items-center justify-center rounded-[14px]",
           disabled || busy ? "pointer-events-none opacity-60" : "",
         ].join(" ")}
       >

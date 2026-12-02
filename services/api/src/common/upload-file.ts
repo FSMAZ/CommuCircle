@@ -5,6 +5,8 @@ import { validateAccessToken } from "./session-auth";
 
 const SAFE_UPLOAD_NAME =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp|gif)$/i;
+const SAFE_CONNECT_MEDIA =
+  /^connect-media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]{1,8}$/i;
 
 export type ImageExt = "jpg" | "png" | "gif" | "webp";
 
@@ -17,16 +19,16 @@ export function uploadBasename(urlPath: string): string | null {
     return null;
   }
   const base = decoded.replace(/^\/+/, "");
-  if (
-    !base ||
-    base.includes("/") ||
-    base.includes("\\") ||
-    base.includes("\0") ||
-    !SAFE_UPLOAD_NAME.test(base)
-  ) {
+  if (!base || base.includes("\\") || base.includes("\0") || base.includes("..")) {
     return null;
   }
-  return base;
+  if (SAFE_UPLOAD_NAME.test(base)) {
+    return base;
+  }
+  if (SAFE_CONNECT_MEDIA.test(base)) {
+    return base;
+  }
+  return null;
 }
 
 /** Magic-byte check so a renamed script cannot be stored as an image. */

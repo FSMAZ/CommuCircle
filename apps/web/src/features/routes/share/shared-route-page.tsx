@@ -43,8 +43,11 @@ export function SharedRoutePage() {
   const [roadLine, setRoadLine] = useState<Array<[number, number]> | null>(null);
 
   useEffect(() => {
-    if (!route || route.polyline) return;
+    if (!route) return;
+    // Share links omit polyline on purpose (short URL). Always rebuild the
+    // road-following line so the map shows a clear route for anyone who opens it.
     let cancelled = false;
+    setRoadLine(null);
     fetchRoadLine(route)
       .then((line) => {
         if (!cancelled) setRoadLine(line);

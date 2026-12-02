@@ -169,11 +169,14 @@ export function RouteLocationField({
 
     let cancelled = false;
     setRemoteBusy(true);
-    void searchRemotePlaces(q, 12)
+    void searchRemotePlaces(q, 12, { cityId: sharedCityId ?? "karachi" })
       .then((results) => {
         if (!cancelled && results) setRemoteSuggestions(results);
         if (cancelled || !results || !shouldExpandArea(q)) return;
-        return searchRemotePlaces(q, 8, { parts: "numbered" }).then((extra) => {
+        return searchRemotePlaces(q, 8, {
+          parts: "numbered",
+          cityId: sharedCityId ?? "karachi",
+        }).then((extra) => {
           if (!cancelled && extra?.length) {
             setRemoteSuggestions((current) =>
               mergePlaceSuggestions(extra, current, 16),
@@ -188,7 +191,7 @@ export function RouteLocationField({
     return () => {
       cancelled = true;
     };
-  }, [debouncedQuery]);
+  }, [debouncedQuery, sharedCityId]);
 
   const suggestions = useMemo(() => {
     const remote = sharedCityId

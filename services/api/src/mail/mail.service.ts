@@ -164,6 +164,59 @@ export class MailService {
     await this.sendOtpEmail(to, otp, "password_reset");
   }
 
+  /** Marketing contact form → hello@ inbox (or console in non-SMTP envs). */
+  async sendContactInquiry(input: {
+    name: string;
+    email: string;
+    organization: string | null;
+    message: string;
+  }) {
+    const to =
+      process.env.CONTACT_INBOX?.trim() ||
+      process.env.SMTP_USER?.trim() ||
+      "hello@commucircle.com";
+    const subject = input.organization
+      ? `CommuCircle inquiry — ${input.organization}`
+      : `CommuCircle inquiry — ${input.name}`;
+    const text = [
+      `Name: ${input.name}`,
+      `Email: ${input.email}`,
+      `Organization: ${input.organization || "—"}`,
+      ``,
+      input.message,
+    ].join("\n");
+    const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#141210;line-height:1.5">
+      <p style="color:#025833;letter-spacing:0.12em;text-transform:uppercase;font-size:12px">CommuCircle Contact</p>
+      <h1 style="font-size:22px">New inquiry</h1>
+      <p><strong>Name:</strong> ${escapeHtml(input.name)}<br/>
+      <strong>Email:</strong> ${escapeHtml(input.email)}<br/>
+      <strong>Organization:</strong> ${escapeHtml(input.organization || "—")}</p>
+      <p>${escapeHtml(input.message).replace(/\n/g, "<br/>")}</p>
+    </body></html>`;
+
+    if (!this.isLive()) {
+      this.logger.log(`[contact] console mode to=${to}`);
+      this.logger.log(text);
+      return;
+    }
+
+    const transporter = this.getTransporter();
+    if (!transporter) {
+      this.logger.warn(`[contact] SMTP unavailable; logged inquiry from ${input.email}`);
+      this.logger.log(text);
+      return;
+    }
+
+    await transporter.sendMail({
+      from: this.fromAddress(),
+      to,
+      replyTo: input.email,
+      subject,
+      text,
+      html,
+    });
+  }
+
   /**
    * HR notification for a careers application.
    * Returns delivery outcome so callers can persist emailStatus without claiming success falsely.

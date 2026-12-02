@@ -114,8 +114,8 @@ export function CareersPage() {
         <RevealText>
           <SectionHeading
             eyebrow="Open positions"
-            title="Roles ready for the right people."
-            description="Browse openings below. Job details are public — you’ll only sign in when you’re ready to apply."
+            title="Current openings."
+            description="When roles are live they show up here. Job details stay public — you only sign in when you apply."
           />
         </RevealText>
 
@@ -131,12 +131,13 @@ export function CareersPage() {
               Loading open positions…
             </p>
           ) : jobs.length === 0 ? (
-            <div className="rounded-[20px] border border-dashed border-[color-mix(in_srgb,var(--color-fg)_16%,transparent)] px-6 py-10 text-center">
-              <p className="text-[16px] font-semibold text-[var(--color-fg)]">
-                No open roles right now
+            <div className="rounded-[20px] border border-dashed border-[color-mix(in_srgb,var(--color-fg)_16%,transparent)] px-6 py-12 text-center">
+              <p className="text-[18px] font-semibold text-[var(--color-fg)]">
+                No jobs
               </p>
-              <p className="mt-2 text-[14px] text-[var(--color-fg-secondary)]">
-                Check back soon, or follow CommuCircle for new openings.
+              <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-[var(--color-fg-secondary)]">
+                There are no open positions right now. New roles will appear
+                here when we start hiring again.
               </p>
             </div>
           ) : (

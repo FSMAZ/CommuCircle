@@ -69,4 +69,13 @@ services/api/secrets/**
 
 # Local QA secrets
 Docs/qa-platform-*/test-users.json
+Docs/communication-evidence/reports/connect-test-users.local.json
+Docs/communication-evidence/reports/*-tokens*.json
 Docs/qa-platform-*/api-results.json
+
+# Malir Cantt / Askari geo package: keep schemas, dump, docs, scripts; skip bulky regenerable files
+geo-data/malir-cantt-askari/data/
+geo-data/malir-cantt-askari/exports/
+geo-data/malir-cantt-askari/screenshots/
+geo-data/malir-cantt-askari/maps/
+MALIR_CANTT_ASKARI_RESEARCH_PACKAGE_v2.zip

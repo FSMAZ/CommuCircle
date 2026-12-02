@@ -5,7 +5,8 @@
 commucircle.com, www.commucircle.com {
 	encode gzip zstd
 
-	@api path /v1/* /realtime* /uploads/*
+	# /socket.io = Engine.IO path; /realtime* = legacy mistaken path match (harmless)
+	@api path /v1/* /socket.io* /realtime* /uploads/*
 	handle @api {
 		reverse_proxy api:3001
 	}
@@ -18,7 +19,7 @@ commucircle.com, www.commucircle.com {
 admin.commucircle.com {
 	encode gzip zstd
 
-	@api path /v1/* /realtime* /uploads/*
+	@api path /v1/* /socket.io* /realtime* /uploads/*
 	handle @api {
 		reverse_proxy api:3001
 	}

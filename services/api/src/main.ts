@@ -51,6 +51,19 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
+  const redisUrl = process.env.REDIS_URL?.trim();
+  if (redisUrl) {
+    const { RedisIoAdapter } = await import("./realtime/redis-io.adapter");
+    const redisAdapter = new RedisIoAdapter(app);
+    await redisAdapter.connectToRedis(redisUrl);
+    app.useWebSocketAdapter(redisAdapter);
+    // eslint-disable-next-line no-console
+    console.log("Realtime: Redis Socket.IO adapter enabled");
+  } else {
+    // eslint-disable-next-line no-console
+    console.log("Realtime: in-memory Socket.IO adapter (set REDIS_URL for multi-node)");
+  }
+
   const port = Number(process.env.API_PORT ?? 3001);
   const host = process.env.API_HOST ?? "0.0.0.0";
   await app.listen(port, host);

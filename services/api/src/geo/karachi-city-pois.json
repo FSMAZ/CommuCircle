@@ -1,0 +1,6800 @@
+[
+  {
+    "id": "khi:W:1278420825",
+    "name": "K.E.S.C. Mosque",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.788681,
+    "lng": 67.135545,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:995217742",
+    "name": "Nimra Mosque",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.78143,
+    "lng": 67.127202,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769800484",
+    "name": "IoBM Mosque",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.813005,
+    "lng": 67.118302,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769985104",
+    "name": "Gulzar Rehmat Mosque Gulzar Colony",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.855623,
+    "lng": 67.132559,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1144173768",
+    "name": "Indus Hospital Mosque",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.816157,
+    "lng": 67.110104,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12153555488",
+    "name": "Firdous Masjid Korangi near",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.830517,
+    "lng": 67.134878,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5137691714",
+    "name": "Masjid Faizan e Raza Korangi 3.5",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.825756,
+    "lng": 67.154292,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1275860082",
+    "name": "KCIP Jama Masjid",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.802543,
+    "lng": 67.107698,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769987631",
+    "name": "Masjid E Subhan",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.847386,
+    "lng": 67.144738,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144660061",
+    "name": "Jamia Tul Madina (Nasir Colony, Korangi)",
+    "category": "MOSQUE",
+    "area": "Korangi",
+    "lat": 24.821507,
+    "lng": 67.127795,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5153777051",
+    "name": "Cafe Karachi Restaurant",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.818637,
+    "lng": 67.103692,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12147554731",
+    "name": "VIP Restaurant BBQ &fast food",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.843591,
+    "lng": 67.132987,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12126666453",
+    "name": "Noman Restaurant Fast Food & B.B.Q",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.827226,
+    "lng": 67.123214,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12147787303",
+    "name": "Pakistan Jeddah Restaurant",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.841929,
+    "lng": 67.134223,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769987632",
+    "name": "Mushtaq Restaurant",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.847097,
+    "lng": 67.145097,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12142103519",
+    "name": "Dua Super Store and Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.824068,
+    "lng": 67.122735,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12151314129",
+    "name": "Al-Rehman bakery and general store",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.821006,
+    "lng": 67.130483,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12146254322",
+    "name": "Bismilah Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.830788,
+    "lng": 67.127651,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144738520",
+    "name": "Madina Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.823008,
+    "lng": 67.127614,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5153777063",
+    "name": "Super Star Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.816156,
+    "lng": 67.106658,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133028134",
+    "name": "Sindh Government Hospital Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.828972,
+    "lng": 67.163662,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128085123",
+    "name": "LRBT Eye Hospital - Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.821851,
+    "lng": 67.146678,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769518748",
+    "name": "East Side Hospital - Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.837999,
+    "lng": 67.118828,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128085154",
+    "name": "Chinot General Hospital - Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.823675,
+    "lng": 67.143332,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12140423128",
+    "name": "Fazale Illahi Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.823121,
+    "lng": 67.107398,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12143885670",
+    "name": "Karachi Dentist Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.82317,
+    "lng": 67.137161,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144259375",
+    "name": "Marium Zahoor Eye Care Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.822588,
+    "lng": 67.134362,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769985101",
+    "name": "Star Charitable Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.859777,
+    "lng": 67.132091,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12168099676",
+    "name": "ABBASI HOMOEO CLINIC",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.831929,
+    "lng": 67.126159,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12147799911",
+    "name": "Orionomni Car Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.839583,
+    "lng": 67.133727,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144239976",
+    "name": "Shahid Medical Center Korangi 1 Karachi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.822701,
+    "lng": 67.134229,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128042359",
+    "name": "Korangi Landhi Medical Center",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.828312,
+    "lng": 67.161001,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144285424",
+    "name": "Shahid Medical Center Korangi 1 Dr M.A.Gohar Ortho",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.822774,
+    "lng": 67.134288,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769937767",
+    "name": "Shahid Medical Center Korangi 1",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.822226,
+    "lng": 67.133263,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5144939670",
+    "name": "Karachi Medical",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.81639,
+    "lng": 67.108408,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12143910112",
+    "name": "Hassan Pharmacy & Mart",
+    "category": "PHARMACY",
+    "area": "Korangi",
+    "lat": 24.82299,
+    "lng": 67.136762,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144659994",
+    "name": "Hafiz Pharmacy",
+    "category": "PHARMACY",
+    "area": "Korangi",
+    "lat": 24.821037,
+    "lng": 67.126209,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135061550",
+    "name": "Pharmacy Whole Saler",
+    "category": "PHARMACY",
+    "area": "Korangi",
+    "lat": 24.833149,
+    "lng": 67.174688,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12131200588",
+    "name": "Meri Pharmacy",
+    "category": "PHARMACY",
+    "area": "Korangi",
+    "lat": 24.883549,
+    "lng": 67.152324,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:R:7634443",
+    "name": "Karachi Public School (Korangi Creek)",
+    "category": "SCHOOL",
+    "area": "Korangi",
+    "lat": 24.817689,
+    "lng": 67.103139,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5153585485",
+    "name": "Karachi Public School - Korangi",
+    "category": "SCHOOL",
+    "area": "Korangi",
+    "lat": 24.816972,
+    "lng": 67.101684,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1278938702",
+    "name": "Govt. Boys High Sec School PAF Base Korangi Creek Karachi",
+    "category": "SCHOOL",
+    "area": "Korangi",
+    "lat": 24.79773,
+    "lng": 67.134115,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128042391",
+    "name": "Govt Boys Secondary School - Korangi Area",
+    "category": "SCHOOL",
+    "area": "Korangi",
+    "lat": 24.840052,
+    "lng": 67.168972,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12142146996",
+    "name": "The Trainers School - Korangi Campus (Lucknow Society)",
+    "category": "SCHOOL",
+    "area": "Korangi",
+    "lat": 24.822836,
+    "lng": 67.121022,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5142915728",
+    "name": "Korangi Timber Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.829089,
+    "lng": 67.168753,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128010258",
+    "name": "Korangi Mobile Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.834274,
+    "lng": 67.10024,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5137716887",
+    "name": "Korangi Mobile Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.827674,
+    "lng": 67.159543,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128042352",
+    "name": "Korangi 4 Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.828,
+    "lng": 67.158104,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12155322042",
+    "name": "Bismillah Furniture Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.828049,
+    "lng": 67.083963,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:359663941",
+    "name": "Brook's Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.834492,
+    "lng": 67.099558,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:549310447",
+    "name": "Vita Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.841093,
+    "lng": 67.133537,
+    "aliases": [
+      "Vita Chowk"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:549310434",
+    "name": "Chumra Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.838798,
+    "lng": 67.120916,
+    "aliases": [
+      "Chamra Chowrangi",
+      "Leather Chowrangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:25959342",
+    "name": "Brooks Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.834515,
+    "lng": 67.099581,
+    "aliases": [
+      "Brookes Chowrangi",
+      "Godam Chowrangi",
+      "Brook's Chowrangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:195203350",
+    "name": "Coast Guard Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.81964,
+    "lng": 67.147587,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:2294016558",
+    "name": "Korangi Crossing",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.82032,
+    "lng": 67.103173,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:3418586768",
+    "name": "Korangi Crossing",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.817025,
+    "lng": 67.107953,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135309378",
+    "name": "Hanfia Akbari Mosque -Landhi",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.833249,
+    "lng": 67.179722,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135474753",
+    "name": "Iqra Hussan Atfal Islamic School And Mosque",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.83242,
+    "lng": 67.210855,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133048479",
+    "name": "Jama Mosque Machis Factory",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.851285,
+    "lng": 67.207837,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769824129",
+    "name": "Faizan-e-Bilal Mosque",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.829259,
+    "lng": 67.119451,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4785857321",
+    "name": "Tayyaba Mosque",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.835294,
+    "lng": 67.153608,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5142915733",
+    "name": "Madni Jamia Masjid - Landhi",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.839933,
+    "lng": 67.18064,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5230089965",
+    "name": "Makki Jamia Masjid",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.829826,
+    "lng": 67.225337,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5156529432",
+    "name": "Jamia Masjid Bagh e Korang",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.85759,
+    "lng": 67.151036,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130354323",
+    "name": "Noorani Masjid",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.839608,
+    "lng": 67.185387,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5230089970",
+    "name": "Rehmania Masjid",
+    "category": "MOSQUE",
+    "area": "Landhi",
+    "lat": 24.828345,
+    "lng": 67.222009,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:13545222397",
+    "name": "Shaheen Lucky Restaurant",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.837868,
+    "lng": 67.21815,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12140203161",
+    "name": "Chili Fast Food Restaurant",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.840629,
+    "lng": 67.165999,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133527599",
+    "name": "Noman Restaurant",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.832131,
+    "lng": 67.17345,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5446688063",
+    "name": "Yaari Inn Tea Time and Barbecue Restaurant",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.840109,
+    "lng": 67.17687,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12140578733",
+    "name": "Mehboob Haleem & Restaurant",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.8377,
+    "lng": 67.172939,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769937777",
+    "name": "New Abu Zar Bakery",
+    "category": "BAKERY",
+    "area": "Landhi",
+    "lat": 24.823207,
+    "lng": 67.138194,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12141838618",
+    "name": "Atif sweets and bakery",
+    "category": "BAKERY",
+    "area": "Landhi",
+    "lat": 24.838935,
+    "lng": 67.174221,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133363020",
+    "name": "Karachi Homoeopathic Medical College & Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.840925,
+    "lng": 67.194654,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135474730",
+    "name": "Razia Sultana Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.83967,
+    "lng": 67.199579,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130354327",
+    "name": "Awadh Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.840804,
+    "lng": 67.189821,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5228298785",
+    "name": "AL Syed Hospital & Meternity Home",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.832753,
+    "lng": 67.22729,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130354321",
+    "name": "Al Masiha Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.83993,
+    "lng": 67.186207,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133028124",
+    "name": "Shahid Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.856119,
+    "lng": 67.194179,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133191777",
+    "name": "Car Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.844728,
+    "lng": 67.203539,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133425771",
+    "name": "Fouzia Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.838713,
+    "lng": 67.182749,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135309365",
+    "name": "Rais Clinic Dr Toqeer Ahmed",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.825092,
+    "lng": 67.176198,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5156598714",
+    "name": "Landhi Medical Complex",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.842757,
+    "lng": 67.189714,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1424925338",
+    "name": "Zafar Khan Medical Complex",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.849774,
+    "lng": 67.207096,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12139952874",
+    "name": "yousma medical center phri(dr Atiq Ahmed Khan Advocate",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.838894,
+    "lng": 67.165013,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135474752",
+    "name": "Allama Iqbal School Sec F2 Landhi Town",
+    "category": "SCHOOL",
+    "area": "Landhi",
+    "lat": 24.833144,
+    "lng": 67.21212,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12141943123",
+    "name": "Baldia Govt School Landhi 6",
+    "category": "SCHOOL",
+    "area": "Landhi",
+    "lat": 24.834238,
+    "lng": 67.173868,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5134918930",
+    "name": "Govt Girls Sec School Landhi Town",
+    "category": "SCHOOL",
+    "area": "Landhi",
+    "lat": 24.835966,
+    "lng": 67.17842,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135309368",
+    "name": "Landhi Urdu Boys School",
+    "category": "SCHOOL",
+    "area": "Landhi",
+    "lat": 24.830483,
+    "lng": 67.176576,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1279248826",
+    "name": "Worker's Model/Primary School Landhi",
+    "category": "SCHOOL",
+    "area": "Landhi",
+    "lat": 24.83176,
+    "lng": 67.242296,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5142915746",
+    "name": "Stylo Landhi Babar Market",
+    "category": "MALL_MARKET",
+    "area": "Landhi",
+    "lat": 24.840726,
+    "lng": 67.190861,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133527585",
+    "name": "Gosht Market Landhi",
+    "category": "MALL_MARKET",
+    "area": "Landhi",
+    "lat": 24.834037,
+    "lng": 67.177032,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135309354",
+    "name": "Gulistan Market",
+    "category": "MALL_MARKET",
+    "area": "Landhi",
+    "lat": 24.824981,
+    "lng": 67.171397,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5230089983",
+    "name": "Thursday Market",
+    "category": "MALL_MARKET",
+    "area": "Landhi",
+    "lat": 24.847977,
+    "lng": 67.197346,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133048480",
+    "name": "Razi Market Dawood Chowrangi",
+    "category": "MALL_MARKET",
+    "area": "Landhi",
+    "lat": 24.850573,
+    "lng": 67.208358,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133509369",
+    "name": "Bismillah Chowrangi Landhi Town",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.830632,
+    "lng": 67.171401,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4772934129",
+    "name": "Gulzar Hotel, Singer Chowrangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.847085,
+    "lng": 67.15963,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133014965",
+    "name": "Ocs Express Center Dawood Chowrangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.851769,
+    "lng": 67.206041,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5156598922",
+    "name": "Herbion Chowrangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.85077,
+    "lng": 67.181313,
+    "aliases": [
+      "Murtaza Chowrangi",
+      "Murtuza Chowrangi",
+      "Murtaza Chowk"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:R:16350631",
+    "name": "Landhi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.835192,
+    "lng": 67.17741,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12252356669",
+    "name": "Shah g general store mansehra colony landhi Karachi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.927766,
+    "lng": 66.969404,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5156598924",
+    "name": "Jamal Goth Mansehra Colony Landhi Karachi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.856633,
+    "lng": 67.195008,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:R:7799433",
+    "name": "Landhi Town",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.840856,
+    "lng": 67.193849,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:470898071",
+    "name": "NLC workshop - Landhi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.858012,
+    "lng": 67.252336,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4785718494",
+    "name": "Surjani Town",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.025382,
+    "lng": 67.064914,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382233",
+    "name": "Surjani Town Sector 7 A",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.03373,
+    "lng": 67.064369,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382009",
+    "name": "Surjani Town Sector 5 A",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.02251,
+    "lng": 67.055443,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329124593",
+    "name": "Surjani Town Sector 2",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.010379,
+    "lng": 67.072763,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329124579",
+    "name": "Surjani Town Sector 7",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.032789,
+    "lng": 67.068968,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329124589",
+    "name": "Jamia Masjid Mujadid Alf Sani R.a And Al Nisar Intitute Of Islamic Studies",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.031211,
+    "lng": 67.057208,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329124586",
+    "name": "Abdullahbad Masjid",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.03331,
+    "lng": 67.058614,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5160354687",
+    "name": "Siddiq e Akbar Jama Masjid",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.017455,
+    "lng": 67.069513,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5160354688",
+    "name": "Hari Masjid",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.018263,
+    "lng": 67.06759,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5160354702",
+    "name": "Jamia Masjid Gulzar Muhammadi",
+    "category": "MOSQUE",
+    "area": "Surjani Town",
+    "lat": 25.024348,
+    "lng": 67.075013,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5160354700",
+    "name": "Firdous Bakery",
+    "category": "BAKERY",
+    "area": "Surjani Town",
+    "lat": 25.022624,
+    "lng": 67.069528,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5071495082",
+    "name": "Zain Bakery",
+    "category": "BAKERY",
+    "area": "Surjani Town",
+    "lat": 25.002965,
+    "lng": 67.053946,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329124584",
+    "name": "Abdullah Abad Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Surjani Town",
+    "lat": 25.033522,
+    "lng": 67.060786,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1490865179",
+    "name": "Burkhia Memorial Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Surjani Town",
+    "lat": 25.020632,
+    "lng": 67.075225,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382230",
+    "name": "Al-Mujeeb Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Surjani Town",
+    "lat": 25.02393,
+    "lng": 67.065133,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:14382956414",
+    "name": "The Modern Clinic Surjani Town",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Surjani Town",
+    "lat": 25.008562,
+    "lng": 67.082535,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382002",
+    "name": "Alshifa Medical Store",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Surjani Town",
+    "lat": 25.022007,
+    "lng": 67.069276,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329124578",
+    "name": "Surjani Town Sector 4",
+    "category": "SCHOOL",
+    "area": "Surjani Town",
+    "lat": 25.019098,
+    "lng": 67.069619,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5160354699",
+    "name": "Surjani Sector 4 D",
+    "category": "SCHOOL",
+    "area": "Surjani Town",
+    "lat": 25.022474,
+    "lng": 67.069542,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:676398105",
+    "name": "Azeemia Public School Road",
+    "category": "SCHOOL",
+    "area": "Surjani Town",
+    "lat": 25.020849,
+    "lng": 67.0751,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1490865177",
+    "name": "Azeemia Public School",
+    "category": "SCHOOL",
+    "area": "Surjani Town",
+    "lat": 25.020024,
+    "lng": 67.073712,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382225",
+    "name": "Bunyadi Govt Primary School",
+    "category": "SCHOOL",
+    "area": "Surjani Town",
+    "lat": 25.02842,
+    "lng": 67.06984,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5112958729",
+    "name": "KDA Chowrangi Surjani",
+    "category": "CHOWK",
+    "area": "Surjani Town",
+    "lat": 25.018094,
+    "lng": 67.063596,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4807860019",
+    "name": "Surjani Power House Chowrangi",
+    "category": "CHOWK",
+    "area": "Surjani Town",
+    "lat": 25.025391,
+    "lng": 67.063179,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:488499372",
+    "name": "4k Chowrangi",
+    "category": "CHOWK",
+    "area": "Surjani Town",
+    "lat": 25.00646,
+    "lng": 67.064436,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4807860008",
+    "name": "Karimi Chowrangi",
+    "category": "CHOWK",
+    "area": "Surjani Town",
+    "lat": 25.012037,
+    "lng": 67.064007,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5088733598",
+    "name": "Noor Ali Shah Bukhari Mosque",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.944992,
+    "lng": 67.006116,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:690862902",
+    "name": "Banaras Hospital Mosque",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.943571,
+    "lng": 67.008119,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5100872901",
+    "name": "Makka Masjid  Mosque",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.951817,
+    "lng": 66.97487,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5158776345",
+    "name": "Bilal Masjid",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.934263,
+    "lng": 67.01546,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5158974737",
+    "name": "Abu Huraira Jama Masjid",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.966223,
+    "lng": 66.996714,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1381822358",
+    "name": "Madina Masjid",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.952813,
+    "lng": 66.964723,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5101078860",
+    "name": "Jama masjid Farooqi",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.941241,
+    "lng": 66.985551,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1381822357",
+    "name": "Jamia Masjid Ayoubia",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.951468,
+    "lng": 66.960841,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12262947408",
+    "name": "masjid ul Muslameen",
+    "category": "MOSQUE",
+    "area": "Orangi Town",
+    "lat": 24.947445,
+    "lng": 67.012172,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12258193177",
+    "name": "Restaurant",
+    "category": "RESTAURANT",
+    "area": "Orangi Town",
+    "lat": 24.948616,
+    "lng": 67.007735,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12222619161",
+    "name": "Al Fazal Restaurant",
+    "category": "RESTAURANT",
+    "area": "Orangi Town",
+    "lat": 24.961547,
+    "lng": 66.994463,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12258162075",
+    "name": "Sharif Bakery",
+    "category": "BAKERY",
+    "area": "Orangi Town",
+    "lat": 24.948382,
+    "lng": 67.008132,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12207153719",
+    "name": "PRIME TALHA MILK SHOP AND BAKERY",
+    "category": "BAKERY",
+    "area": "Orangi Town",
+    "lat": 24.973273,
+    "lng": 66.991439,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5158915958",
+    "name": "Babar Bakery",
+    "category": "BAKERY",
+    "area": "Orangi Town",
+    "lat": 24.947736,
+    "lng": 67.001987,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5088733604",
+    "name": "Bismillah Bakery",
+    "category": "BAKERY",
+    "area": "Orangi Town",
+    "lat": 24.945898,
+    "lng": 67.005279,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12222516619",
+    "name": "Ammi Jan Hospital امّی جان ہسپتال",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.957571,
+    "lng": 66.995887,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5132720041",
+    "name": "Paracha Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.947778,
+    "lng": 67.029804,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5088577353",
+    "name": "Askari hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.946938,
+    "lng": 67.026031,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5158915950",
+    "name": "Imtiaz Memorial Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.943858,
+    "lng": 67.009057,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:689008536",
+    "name": "Qatar Hospital - Cardiology",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.943943,
+    "lng": 67.012676,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5147772667",
+    "name": "Sajid Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.941,
+    "lng": 67.012995,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12214352623",
+    "name": "AH medicos and consultant clinic Dr Huma khan",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.971075,
+    "lng": 66.992283,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12254439928",
+    "name": "mian ahsan dental clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.930253,
+    "lng": 66.984661,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12260975954",
+    "name": "Nazish Poly Clinic & Maternity Home",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.950752,
+    "lng": 67.003644,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:14382956416",
+    "name": "The Modern Clinic Qaim Khani",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.950343,
+    "lng": 66.952883,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5157326482",
+    "name": "Mehrun Nisa Medical Center",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.945585,
+    "lng": 66.993711,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12258163817",
+    "name": "ZAFAR MEDICAL STORE ظفر بھائی",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.949469,
+    "lng": 67.007218,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12258226804",
+    "name": "Medical store",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.950843,
+    "lng": 67.007041,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12190125454",
+    "name": "Shahzad Medical Store",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.950723,
+    "lng": 67.020008,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12218932412",
+    "name": "Mehran Medical Center",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Orangi Town",
+    "lat": 24.953979,
+    "lng": 66.996501,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4777267205",
+    "name": "Orangi Town",
+    "category": "PHARMACY",
+    "area": "Orangi Town",
+    "lat": 24.950245,
+    "lng": 66.993948,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5234606843",
+    "name": "Arif Pharmacy",
+    "category": "PHARMACY",
+    "area": "Orangi Town",
+    "lat": 24.932336,
+    "lng": 67.015835,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5333760863",
+    "name": "Madina Basti, Orangi Town",
+    "category": "PHARMACY",
+    "area": "Orangi Town",
+    "lat": 24.921941,
+    "lng": 66.992333,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5088820046",
+    "name": "Aptech Computer Institiute Orangi Town",
+    "category": "PHARMACY",
+    "area": "Orangi Town",
+    "lat": 24.940932,
+    "lng": 66.999692,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12261023494",
+    "name": "Orangi Town Grid Station | K Electric",
+    "category": "PHARMACY",
+    "area": "Orangi Town",
+    "lat": 24.951128,
+    "lng": 67.005337,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12174824829",
+    "name": "Orangi Grammer School",
+    "category": "SCHOOL",
+    "area": "Orangi Town",
+    "lat": 24.970551,
+    "lng": 66.993069,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5159216087",
+    "name": "Jinnah Public High School",
+    "category": "SCHOOL",
+    "area": "Orangi Town",
+    "lat": 24.957581,
+    "lng": 66.97769,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5159216098",
+    "name": "Govt.School",
+    "category": "SCHOOL",
+    "area": "Orangi Town",
+    "lat": 24.951141,
+    "lng": 66.957231,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12258170700",
+    "name": "Spring Dale Grammar School Secondary",
+    "category": "SCHOOL",
+    "area": "Orangi Town",
+    "lat": 24.948718,
+    "lng": 67.008113,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5158776337",
+    "name": "Fruit and Vegetable Market",
+    "category": "MALL_MARKET",
+    "area": "Orangi Town",
+    "lat": 24.936908,
+    "lng": 67.011074,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12261079609",
+    "name": "kalandari market",
+    "category": "MALL_MARKET",
+    "area": "Orangi Town",
+    "lat": 24.951408,
+    "lng": 67.006112,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5127942422",
+    "name": "Banarsi Cloth Market",
+    "category": "MALL_MARKET",
+    "area": "Orangi Town",
+    "lat": 24.94291,
+    "lng": 67.007502,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5158915947",
+    "name": "Ajib-Un-Nissa Market",
+    "category": "MALL_MARKET",
+    "area": "Orangi Town",
+    "lat": 24.944215,
+    "lng": 67.009532,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5098122932",
+    "name": "jaints clothes market",
+    "category": "MALL_MARKET",
+    "area": "Orangi Town",
+    "lat": 24.955848,
+    "lng": 66.99572,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5158915967",
+    "name": "UC 10 Office Orangi Town",
+    "category": "CHOWK",
+    "area": "Orangi Town",
+    "lat": 24.948978,
+    "lng": 67.002487,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788412672",
+    "name": "The New York Pizza, Defence",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.797233,
+    "lng": 67.045883,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4791846927",
+    "name": "Ibrahim Mosque",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.835276,
+    "lng": 67.080982,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4759570371",
+    "name": "Umar bin Abdul Aziz Mosque",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.826704,
+    "lng": 67.069609,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:486821000",
+    "name": "DHA Phase 5",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.80531,
+    "lng": 67.044012,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12167865531",
+    "name": "Masjid Abu Huraira",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.828008,
+    "lng": 67.05871,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769351063",
+    "name": "Mubarak Masjid",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.795396,
+    "lng": 67.043323,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1368028798",
+    "name": "Masjid Usman E Ghani",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.800206,
+    "lng": 67.033994,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5098139042",
+    "name": "Sultan Masjid",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.810912,
+    "lng": 67.058319,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4759233835",
+    "name": "Bilal Masjid- Tauheed Commercial",
+    "category": "MOSQUE",
+    "area": "Defence Phase 5",
+    "lat": 24.808533,
+    "lng": 67.037912,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5153142403",
+    "name": "New Chopstix Restaurant",
+    "category": "RESTAURANT",
+    "area": "Defence Phase 5",
+    "lat": 24.814229,
+    "lng": 67.050183,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788531192",
+    "name": "Ghazi's Restaurant",
+    "category": "RESTAURANT",
+    "area": "Defence Phase 5",
+    "lat": 24.797585,
+    "lng": 67.044662,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788568324",
+    "name": "Masala Restaurant",
+    "category": "RESTAURANT",
+    "area": "Defence Phase 5",
+    "lat": 24.801512,
+    "lng": 67.037134,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4805954530",
+    "name": "Thyme Restaurant",
+    "category": "RESTAURANT",
+    "area": "Defence Phase 5",
+    "lat": 24.816635,
+    "lng": 67.043042,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4790169086",
+    "name": "GBC Delivery Restaurant",
+    "category": "RESTAURANT",
+    "area": "Defence Phase 5",
+    "lat": 24.813595,
+    "lng": 67.048659,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4805954585",
+    "name": "Hobnob Bakery- Zamzama",
+    "category": "BAKERY",
+    "area": "Defence Phase 5",
+    "lat": 24.81597,
+    "lng": 67.040791,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4338113693",
+    "name": "Red Riding Hood Bakery Badar",
+    "category": "BAKERY",
+    "area": "Defence Phase 5",
+    "lat": 24.800801,
+    "lng": 67.046089,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4804188790",
+    "name": "The Bakery- Zamzama",
+    "category": "BAKERY",
+    "area": "Defence Phase 5",
+    "lat": 24.818974,
+    "lng": 67.04009,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5232624111",
+    "name": "Red Riding Hood Bakery",
+    "category": "BAKERY",
+    "area": "Defence Phase 5",
+    "lat": 24.815044,
+    "lng": 67.049703,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4805954523",
+    "name": "Pie In The Sky Bakery- Zamzama",
+    "category": "BAKERY",
+    "area": "Defence Phase 5",
+    "lat": 24.817362,
+    "lng": 67.042318,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4801771626",
+    "name": "Niazi Hospital- Tauheed Commercial",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.807636,
+    "lng": 67.038784,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:844084994",
+    "name": "KMC Gizri Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.815292,
+    "lng": 67.047314,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5163055392",
+    "name": "First Aid Animal Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.797273,
+    "lng": 67.046467,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4805954557",
+    "name": "The Skin Tronic Clinic- Zamzama",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.816076,
+    "lng": 67.042813,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130890317",
+    "name": "Dr. Rafiq Tareen Skin Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.817583,
+    "lng": 67.040259,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5142741144",
+    "name": "Mall Physiotherapy Clinic - Zamzama",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.816319,
+    "lng": 67.040271,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133026871",
+    "name": "M.S. Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.79716,
+    "lng": 67.045575,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4804189021",
+    "name": "The Psychiatric Clinic- Zamzama",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.817966,
+    "lng": 67.040675,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4774769860",
+    "name": "Medical Health Care Services- Zamzama",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.817956,
+    "lng": 67.03997,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12241449023",
+    "name": "Usman General & Khan Medical Store",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.887926,
+    "lng": 67.044086,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:364303445",
+    "name": "National Medical Centre",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.846661,
+    "lng": 67.055843,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4801932702",
+    "name": "Usman Medical Store",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.814473,
+    "lng": 67.036434,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4801771628",
+    "name": "Mazhar Medical Store- Tauheed Commercial",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Defence Phase 5",
+    "lat": 24.807686,
+    "lng": 67.038949,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788556568",
+    "name": "Farid Pharmacy",
+    "category": "PHARMACY",
+    "area": "Defence Phase 5",
+    "lat": 24.802026,
+    "lng": 67.030599,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4805954574",
+    "name": "Step In Pharmacy",
+    "category": "PHARMACY",
+    "area": "Defence Phase 5",
+    "lat": 24.816203,
+    "lng": 67.041525,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788412680",
+    "name": "Murshid Pharmacy",
+    "category": "PHARMACY",
+    "area": "Defence Phase 5",
+    "lat": 24.796208,
+    "lng": 67.045101,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788531533",
+    "name": "D A Public School O & A Level Seaview",
+    "category": "SCHOOL",
+    "area": "Defence Phase 5",
+    "lat": 24.798629,
+    "lng": 67.03942,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788531534",
+    "name": "Sea Breeze School",
+    "category": "SCHOOL",
+    "area": "Defence Phase 5",
+    "lat": 24.797776,
+    "lng": 67.039217,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788531532",
+    "name": "DA Public School Seaview",
+    "category": "SCHOOL",
+    "area": "Defence Phase 5",
+    "lat": 24.799251,
+    "lng": 67.0384,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788531535",
+    "name": "Dr Junior Model School Sea View",
+    "category": "SCHOOL",
+    "area": "Defence Phase 5",
+    "lat": 24.79973,
+    "lng": 67.038871,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12241430226",
+    "name": "The Quill School",
+    "category": "SCHOOL",
+    "area": "Defence Phase 5",
+    "lat": 24.887888,
+    "lng": 67.04394,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:2201917423",
+    "name": "Carefour Super Market",
+    "category": "MALL_MARKET",
+    "area": "Defence Phase 5",
+    "lat": 24.801907,
+    "lng": 67.03066,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4761197660",
+    "name": "Seaview Mini Market",
+    "category": "MALL_MARKET",
+    "area": "Defence Phase 5",
+    "lat": 24.796358,
+    "lng": 67.042345,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788531150",
+    "name": "Karachi Chapli House",
+    "category": "RESTAURANT",
+    "area": "Defence Phase 5",
+    "lat": 24.796873,
+    "lng": 67.044662,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12133648881",
+    "name": "KARACHI GUEST HOUSE p.e.c.h.s",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.858449,
+    "lng": 67.059687,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:531422178",
+    "name": "Climate Action Center (CAC) Karachi",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.863548,
+    "lng": 67.056599,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:782540048",
+    "name": "Karachi Cadet School",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.861351,
+    "lng": 67.058355,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12285116073",
+    "name": "Karachi Public School",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.879644,
+    "lng": 67.053971,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12264011239",
+    "name": "MUGHAL CATALYTIC CONVERTER AND SILENCER SHOP KARACHI",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.883686,
+    "lng": 67.054775,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:709141323",
+    "name": "Muhammadi Masjid Road",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.852727,
+    "lng": 67.06111,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12126034216",
+    "name": "Madina Masjid Tariq Road",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.873364,
+    "lng": 67.061284,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12127518546",
+    "name": "Mamoor Masjid",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.871832,
+    "lng": 67.059049,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12161537513",
+    "name": "Auliya Masjid",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.873322,
+    "lng": 67.059279,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12285161426",
+    "name": "Jama Masjid Zaitoon Ashraf, Hali Road",
+    "category": "MOSQUE",
+    "area": "PECHS",
+    "lat": 24.878133,
+    "lng": 67.05637,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12127387759",
+    "name": "Bismillah Restaurant (بسم الله ریسٹورنٹ)",
+    "category": "RESTAURANT",
+    "area": "PECHS",
+    "lat": 24.871309,
+    "lng": 67.058748,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12278755973",
+    "name": "Fish Online Seafood Restaurant",
+    "category": "RESTAURANT",
+    "area": "PECHS",
+    "lat": 24.878682,
+    "lng": 67.064384,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12289857316",
+    "name": "The Valley Restaurant",
+    "category": "RESTAURANT",
+    "area": "PECHS",
+    "lat": 24.875552,
+    "lng": 67.058114,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5137950741",
+    "name": "Fareed Bakery",
+    "category": "BAKERY",
+    "area": "PECHS",
+    "lat": 24.884238,
+    "lng": 67.06443,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5146859638",
+    "name": "Delizia Bakery",
+    "category": "BAKERY",
+    "area": "PECHS",
+    "lat": 24.883608,
+    "lng": 67.068122,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4773326165",
+    "name": "La Farine Bakery",
+    "category": "BAKERY",
+    "area": "PECHS",
+    "lat": 24.883861,
+    "lng": 67.06425,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4775013573",
+    "name": "Asco Bakery",
+    "category": "BAKERY",
+    "area": "PECHS",
+    "lat": 24.877923,
+    "lng": 67.063801,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4773326150",
+    "name": "Red Riding Hood Bakery",
+    "category": "BAKERY",
+    "area": "PECHS",
+    "lat": 24.884119,
+    "lng": 67.064153,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12285052319",
+    "name": "Afsar Memorial Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.878747,
+    "lng": 67.05964,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:479737407",
+    "name": "Alvi Dental Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.856397,
+    "lng": 67.054413,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4773268349",
+    "name": "Fatima Dental Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.88048,
+    "lng": 67.061993,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130921750",
+    "name": "Fatima Eye Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.883296,
+    "lng": 67.183033,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5149689895",
+    "name": "The Aga Khan University Hospital Laboratory",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.877653,
+    "lng": 67.063616,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12288447783",
+    "name": "Saleem Yazdani Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.87766,
+    "lng": 67.054332,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12127686093",
+    "name": "MATIN CLINIC",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.872362,
+    "lng": 67.059965,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5147321969",
+    "name": "Total Eye Wear & Eye Clinics",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.88367,
+    "lng": 67.064919,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4773268348",
+    "name": "Panawala General and Medical Store",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.880406,
+    "lng": 67.06166,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12161562067",
+    "name": "Elite Medical",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.873049,
+    "lng": 67.059127,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12127460470",
+    "name": "Chishti Medical Store",
+    "category": "HOSPITAL_CLINIC",
+    "area": "PECHS",
+    "lat": 24.871537,
+    "lng": 67.058804,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12260980617",
+    "name": "Clifton Center, Karachi - DVAGO Pharmacy & Wellness Experts",
+    "category": "PHARMACY",
+    "area": "PECHS",
+    "lat": 24.827228,
+    "lng": 67.033941,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12288571805",
+    "name": "The City School Pechs Junior boys",
+    "category": "SCHOOL",
+    "area": "PECHS",
+    "lat": 24.875803,
+    "lng": 67.054189,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12197395762",
+    "name": "PECHS girls school",
+    "category": "SCHOOL",
+    "area": "PECHS",
+    "lat": 24.924218,
+    "lng": 67.101484,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12285139340",
+    "name": "The City School Prep Girls PECHS",
+    "category": "SCHOOL",
+    "area": "PECHS",
+    "lat": 24.878662,
+    "lng": 67.054657,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4773397453",
+    "name": "The City School PECHS Boys Campus",
+    "category": "SCHOOL",
+    "area": "PECHS",
+    "lat": 24.873565,
+    "lng": 67.073864,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12285163307",
+    "name": "The City School TCN-III PECHS",
+    "category": "SCHOOL",
+    "area": "PECHS",
+    "lat": 24.877441,
+    "lng": 67.057089,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128445385",
+    "name": "Naheed Super Market",
+    "category": "MALL_MARKET",
+    "area": "PECHS",
+    "lat": 24.877831,
+    "lng": 67.068584,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5146816250",
+    "name": "Biya's Baby Store;Qurtaba Market",
+    "category": "MALL_MARKET",
+    "area": "PECHS",
+    "lat": 24.881867,
+    "lng": 67.067385,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12288300277",
+    "name": "Sasti Market",
+    "category": "MALL_MARKET",
+    "area": "PECHS",
+    "lat": 24.875001,
+    "lng": 67.057123,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12133673281",
+    "name": "Skylink Marketing LLC",
+    "category": "MALL_MARKET",
+    "area": "PECHS",
+    "lat": 24.859235,
+    "lng": 67.059992,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4734370152",
+    "name": "Chase Up Jail Chowrangi Branch",
+    "category": "MALL_MARKET",
+    "area": "PECHS",
+    "lat": 24.88436,
+    "lng": 67.056903,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:359660663",
+    "name": "Ayesha Masjid DHA",
+    "category": "MOSQUE",
+    "area": "DHA Karachi",
+    "lat": 24.802179,
+    "lng": 67.077886,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5327511654",
+    "name": "Noor Masjid DHA Phase 1 Pahari Wali",
+    "category": "MOSQUE",
+    "area": "DHA Karachi",
+    "lat": 24.841294,
+    "lng": 67.072379,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4338129192",
+    "name": "DHA Masjid",
+    "category": "MOSQUE",
+    "area": "DHA Karachi",
+    "lat": 24.785729,
+    "lng": 67.066769,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4786500658",
+    "name": "Masjid-e-Bilal - Itehad",
+    "category": "MOSQUE",
+    "area": "DHA Karachi",
+    "lat": 24.819909,
+    "lng": 67.074686,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4786500634",
+    "name": "Cafeela Restaurant",
+    "category": "RESTAURANT",
+    "area": "DHA Karachi",
+    "lat": 24.808591,
+    "lng": 67.06226,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4786285949",
+    "name": "Shashka RESTAURANT",
+    "category": "RESTAURANT",
+    "area": "DHA Karachi",
+    "lat": 24.792149,
+    "lng": 67.065161,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4786500307",
+    "name": "The Afghan Restaurant",
+    "category": "RESTAURANT",
+    "area": "DHA Karachi",
+    "lat": 24.793446,
+    "lng": 67.048888,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4770056049",
+    "name": "Master Restaurant",
+    "category": "RESTAURANT",
+    "area": "DHA Karachi",
+    "lat": 24.808092,
+    "lng": 67.062014,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4786286013",
+    "name": "French Bakery",
+    "category": "BAKERY",
+    "area": "DHA Karachi",
+    "lat": 24.810366,
+    "lng": 67.070111,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4790207758",
+    "name": "New French Bakery",
+    "category": "BAKERY",
+    "area": "DHA Karachi",
+    "lat": 24.82277,
+    "lng": 67.062896,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4760100092",
+    "name": "La Farine Oven Fresh Bakery",
+    "category": "BAKERY",
+    "area": "DHA Karachi",
+    "lat": 24.830064,
+    "lng": 67.06967,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4803710056",
+    "name": "Kamal Bakery",
+    "category": "BAKERY",
+    "area": "DHA Karachi",
+    "lat": 24.820446,
+    "lng": 67.047001,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12165894376",
+    "name": "Indus Hospital Donation Collection Center DHA",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.829588,
+    "lng": 67.071015,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130498597",
+    "name": "Alvi Dental Hospital DHA",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.806906,
+    "lng": 67.060602,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4774619852",
+    "name": "Boulevard Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.837097,
+    "lng": 67.06988,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130374118",
+    "name": "AL NOOR EYE HOSPITAL",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.837571,
+    "lng": 67.067549,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4791846692",
+    "name": "Agha Khan University Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.829309,
+    "lng": 67.065532,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1137904722",
+    "name": "Cooper Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.791162,
+    "lng": 67.075196,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12146266819",
+    "name": "Shams Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.810174,
+    "lng": 67.036928,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130890301",
+    "name": "Cosmo Derme Skin Treatment Clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.794235,
+    "lng": 67.048251,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4786285990",
+    "name": "DHA Medical Centre",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.804381,
+    "lng": 67.063292,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130498594",
+    "name": "DSRA Medical Centre",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.843529,
+    "lng": 67.050238,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4790228480",
+    "name": "Dr Taj Medical & Diagnostic Centre",
+    "category": "HOSPITAL_CLINIC",
+    "area": "DHA Karachi",
+    "lat": 24.828742,
+    "lng": 67.050678,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4791846661",
+    "name": "Pharmacy And Mart",
+    "category": "PHARMACY",
+    "area": "DHA Karachi",
+    "lat": 24.831632,
+    "lng": 67.072675,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4760100094",
+    "name": "Pharmacy Point 2",
+    "category": "PHARMACY",
+    "area": "DHA Karachi",
+    "lat": 24.830025,
+    "lng": 67.069555,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12161619328",
+    "name": "Doctors & Doctor Pharmacy",
+    "category": "PHARMACY",
+    "area": "DHA Karachi",
+    "lat": 24.833985,
+    "lng": 67.051936,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5132772733",
+    "name": "The City School A Level - DHA Phase 8",
+    "category": "SCHOOL",
+    "area": "DHA Karachi",
+    "lat": 24.790173,
+    "lng": 67.074453,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4786568422",
+    "name": "DHA Model School",
+    "category": "SCHOOL",
+    "area": "DHA Karachi",
+    "lat": 24.820314,
+    "lng": 67.07145,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4785947213",
+    "name": "DHA School",
+    "category": "SCHOOL",
+    "area": "DHA Karachi",
+    "lat": 24.780195,
+    "lng": 67.090019,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:R:7790182",
+    "name": "DHA Early Learning School",
+    "category": "SCHOOL",
+    "area": "DHA Karachi",
+    "lat": 24.780312,
+    "lng": 67.090427,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4724141171",
+    "name": "Lahore Grammar School",
+    "category": "SCHOOL",
+    "area": "DHA Karachi",
+    "lat": 24.778132,
+    "lng": 67.065334,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:484559930",
+    "name": "A Market DHA Phase 2",
+    "category": "MALL_MARKET",
+    "area": "DHA Karachi",
+    "lat": 24.841976,
+    "lng": 67.05713,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329128327",
+    "name": "Stadium Commercial Area DHA",
+    "category": "MALL_MARKET",
+    "area": "DHA Karachi",
+    "lat": 24.812942,
+    "lng": 67.049737,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4770029804",
+    "name": "Hashmi Super Market",
+    "category": "MALL_MARKET",
+    "area": "DHA Karachi",
+    "lat": 24.795118,
+    "lng": 67.050235,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12204779079",
+    "name": "Healthy Pets Clinic Fb Area Block 5 near landi kotal chowrangi birds shops Karachi",
+    "category": "CHOWK",
+    "area": "DHA Karachi",
+    "lat": 24.935734,
+    "lng": 67.05667,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12235177453",
+    "name": "Ghani Chowrangi, Sindh Industrial Trading Estate, Karachi, Karachi City, Sindh",
+    "category": "CHOWK",
+    "area": "DHA Karachi",
+    "lat": 24.893988,
+    "lng": 66.989871,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:253626696",
+    "name": "NIPA Chowrangi",
+    "category": "CHOWK",
+    "area": "DHA Karachi",
+    "lat": 24.917822,
+    "lng": 67.097137,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:253623506",
+    "name": "Gulshan Chowrangi",
+    "category": "CHOWK",
+    "area": "DHA Karachi",
+    "lat": 24.924388,
+    "lng": 67.091563,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1268581372",
+    "name": "Pattoki Nursery Karachi DHA Phase 8",
+    "category": "CHOWK",
+    "area": "DHA Karachi",
+    "lat": 24.779414,
+    "lng": 67.086426,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12146607803",
+    "name": "HR Consultants Karachi DHA",
+    "category": "CHOWK",
+    "area": "DHA Karachi",
+    "lat": 24.793816,
+    "lng": 67.04844,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4786100672",
+    "name": "Broadway Pizza DHA Karachi",
+    "category": "RESTAURANT",
+    "area": "DHA Karachi",
+    "lat": 24.786279,
+    "lng": 67.057564,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12160243755",
+    "name": "inDrive Drivers Facilitation Centre - Official - DHA Karachi",
+    "category": "CHOWK",
+    "area": "DHA Karachi",
+    "lat": 24.833119,
+    "lng": 67.074377,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:359660662",
+    "name": "DHA Suffa University",
+    "category": "SCHOOL",
+    "area": "DHA Karachi",
+    "lat": 24.814634,
+    "lng": 67.080003,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767647561",
+    "name": "AlKhair Mosque",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.929004,
+    "lng": 67.208566,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12290232589",
+    "name": "Charging bull mosque",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.946602,
+    "lng": 67.212662,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4773340303",
+    "name": "Tipu Sultan Mosque",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.929081,
+    "lng": 67.177638,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1423797260",
+    "name": "Sector J Mosque",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.961271,
+    "lng": 67.20041,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767611243",
+    "name": "Malir Cantt Masjid",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.92577,
+    "lng": 67.203956,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1466980243",
+    "name": "Masjid Ayesha",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.925311,
+    "lng": 67.179842,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12185986707",
+    "name": "Jamia Masjid Muhammadiya And Noorani Islamic Center",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.926859,
+    "lng": 67.155004,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1423807157",
+    "name": "Makki Masjid",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.98032,
+    "lng": 67.215191,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4773340310",
+    "name": "Jame' Masjid Ta'aha",
+    "category": "MOSQUE",
+    "area": "Malir Cantt",
+    "lat": 24.934509,
+    "lng": 67.149114,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4773340313",
+    "name": "Evergreen Restaurant B.B.Q. & Fish point",
+    "category": "RESTAURANT",
+    "area": "Malir Cantt",
+    "lat": 24.929302,
+    "lng": 67.152943,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:691576242",
+    "name": "CHISHTI RESTAURANT GADAP",
+    "category": "RESTAURANT",
+    "area": "Malir Cantt",
+    "lat": 24.9858,
+    "lng": 67.211995,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12185925535",
+    "name": "Al Ibrahimi restaurant",
+    "category": "RESTAURANT",
+    "area": "Malir Cantt",
+    "lat": 24.928601,
+    "lng": 67.153706,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767689984",
+    "name": "Al Madina Restaurant",
+    "category": "RESTAURANT",
+    "area": "Malir Cantt",
+    "lat": 24.9307,
+    "lng": 67.20249,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767689990",
+    "name": "1N4 Bakery",
+    "category": "BAKERY",
+    "area": "Malir Cantt",
+    "lat": 24.938558,
+    "lng": 67.20641,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767647556",
+    "name": "Hafiz Bakery",
+    "category": "BAKERY",
+    "area": "Malir Cantt",
+    "lat": 24.927272,
+    "lng": 67.205666,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767689988",
+    "name": "La Farine Bakery",
+    "category": "BAKERY",
+    "area": "Malir Cantt",
+    "lat": 24.931766,
+    "lng": 67.201377,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12186034319",
+    "name": "The modern hospital work shop",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir Cantt",
+    "lat": 24.925806,
+    "lng": 67.15377,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12290225742",
+    "name": "Physiotherapy clinic",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir Cantt",
+    "lat": 24.94343,
+    "lng": 67.215868,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5144850313",
+    "name": "Karachi Institute Of Medical Sciences, CMH Malir",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir Cantt",
+    "lat": 24.948166,
+    "lng": 67.213036,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130968259",
+    "name": "Hajra Medical Centre",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir Cantt",
+    "lat": 24.927246,
+    "lng": 67.204032,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4761797723",
+    "name": "Medical Store",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir Cantt",
+    "lat": 24.949178,
+    "lng": 67.213761,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12186041541",
+    "name": "Al MADINA MEDICAL & SUPER GENERAL STORE",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir Cantt",
+    "lat": 24.925245,
+    "lng": 67.154435,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12186026127",
+    "name": "Al Tahir Medical Center",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir Cantt",
+    "lat": 24.925578,
+    "lng": 67.154711,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12214394639",
+    "name": "MACCA PHARMACY",
+    "category": "PHARMACY",
+    "area": "Malir Cantt",
+    "lat": 24.926962,
+    "lng": 67.155189,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12186021426",
+    "name": "Poineer Medical Center And Pharmacy",
+    "category": "PHARMACY",
+    "area": "Malir Cantt",
+    "lat": 24.92557,
+    "lng": 67.154475,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12214442511",
+    "name": "Pioneer City School",
+    "category": "SCHOOL",
+    "area": "Malir Cantt",
+    "lat": 24.926416,
+    "lng": 67.15734,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12290186906",
+    "name": "PAFWA Education System School",
+    "category": "SCHOOL",
+    "area": "Malir Cantt",
+    "lat": 24.947997,
+    "lng": 67.222015,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767764640",
+    "name": "Fazaia Inter College School Section",
+    "category": "SCHOOL",
+    "area": "Malir Cantt",
+    "lat": 24.954143,
+    "lng": 67.216755,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5223039142",
+    "name": "School of AD",
+    "category": "SCHOOL",
+    "area": "Malir Cantt",
+    "lat": 24.933726,
+    "lng": 67.192057,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12218904716",
+    "name": "Shehnaz School",
+    "category": "SCHOOL",
+    "area": "Malir Cantt",
+    "lat": 24.923123,
+    "lng": 67.155376,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767647552",
+    "name": "Cantt Market",
+    "category": "MALL_MARKET",
+    "area": "Malir Cantt",
+    "lat": 24.927556,
+    "lng": 67.204743,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5820031259",
+    "name": "Imtiaz Super Market",
+    "category": "MALL_MARKET",
+    "area": "Malir Cantt",
+    "lat": 24.929725,
+    "lng": 67.204444,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5223039139",
+    "name": "Air Defence Market",
+    "category": "MALL_MARKET",
+    "area": "Malir Cantt",
+    "lat": 24.93317,
+    "lng": 67.181197,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767764650",
+    "name": "Asif Market",
+    "category": "MALL_MARKET",
+    "area": "Malir Cantt",
+    "lat": 24.957348,
+    "lng": 67.202991,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:272537852",
+    "name": "Askari-V Market",
+    "category": "MALL_MARKET",
+    "area": "Malir Cantt",
+    "lat": 24.944236,
+    "lng": 67.181847,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:59263683",
+    "name": "Malir Cantt",
+    "category": "CHOWK",
+    "area": "Malir Cantt",
+    "lat": 24.951936,
+    "lng": 67.226231,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:522071317",
+    "name": "Saudabad Chowrangi",
+    "category": "CHOWK",
+    "area": "Malir Cantt",
+    "lat": 24.900827,
+    "lng": 67.201309,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:288879979",
+    "name": "Allah Wali Chowrangi",
+    "category": "CHOWK",
+    "area": "Malir Cantt",
+    "lat": 24.864346,
+    "lng": 67.349908,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767647538",
+    "name": "Government Degree College Malir Cantt. Karachi",
+    "category": "SCHOOL",
+    "area": "Malir Cantt",
+    "lat": 24.923869,
+    "lng": 67.202258,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:521848188",
+    "name": "Malir Cantonment",
+    "category": "CHOWK",
+    "area": "Malir Cantt",
+    "lat": 24.941923,
+    "lng": 67.211434,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5131123195",
+    "name": "Karachi Race Club",
+    "category": "CHOWK",
+    "area": "Malir Cantt",
+    "lat": 24.933076,
+    "lng": 67.164398,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:156174321",
+    "name": "Malir Cantt Road",
+    "category": "CHOWK",
+    "area": "Malir Cantt",
+    "lat": 24.923602,
+    "lng": 67.201986,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:aman-tower",
+    "name": "Aman Tower",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.817406,
+    "lng": 67.108232,
+    "aliases": [
+      "Aman Orchid Tower",
+      "Aman Tower Korangi Crossing"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:korangi-crossing",
+    "name": "Korangi Crossing",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.8175,
+    "lng": 67.108,
+    "aliases": [
+      "Korangi Crossing Road"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:indus-hospital",
+    "name": "Indus Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.8162,
+    "lng": 67.1101,
+    "aliases": [
+      "Indus Hospital Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:surjani-town",
+    "name": "Surjani Town",
+    "category": "LANDMARK",
+    "area": "Surjani Town",
+    "lat": 25.0205,
+    "lng": 67.075,
+    "aliases": [
+      "Surjani"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:orangi-town",
+    "name": "Orangi Town",
+    "category": "LANDMARK",
+    "area": "Orangi Town",
+    "lat": 24.95,
+    "lng": 66.99,
+    "aliases": [
+      "Orangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:pechs",
+    "name": "PECHS",
+    "category": "LANDMARK",
+    "area": "PECHS",
+    "lat": 24.872,
+    "lng": 67.055,
+    "aliases": [
+      "Pakistan Employees Cooperative Housing Society"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:landhi",
+    "name": "Landhi",
+    "category": "LANDMARK",
+    "area": "Landhi",
+    "lat": 24.843,
+    "lng": 67.2,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:dha-phase-5",
+    "name": "DHA Phase 5",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.8055,
+    "lng": 67.0682,
+    "aliases": [
+      "Defence Phase 5"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:dha-phase-6",
+    "name": "DHA Phase 6",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.793,
+    "lng": 67.062,
+    "aliases": [
+      "Defence Phase 6"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:cantt-bazar",
+    "name": "Cantt Bazar",
+    "category": "MALL_MARKET",
+    "area": "Malir Cantt",
+    "lat": 24.9317,
+    "lng": 67.2015,
+    "aliases": [
+      "Cantt Bazaar",
+      "4 Dots",
+      "Four Dots",
+      "Cantt Bazar Malir",
+      "Malir Cantt Bazar"
+    ],
+    "source": "malir-directory"
+  },
+  {
+    "id": "khi:N:4769800427",
+    "name": "Aman Orchid Tower",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.817489,
+    "lng": 67.107625,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1144173764",
+    "name": "Indus Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.816588,
+    "lng": 67.111386,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12140462550",
+    "name": "Dawa Healthcare | Dow Lab Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.824134,
+    "lng": 67.107235,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1451042925",
+    "name": "Landhi Railway Station",
+    "category": "LANDMARK",
+    "area": "Bin Qasim",
+    "lat": 24.850178,
+    "lng": 67.212483,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5156526996",
+    "name": "Landhi Sector 19",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.845652,
+    "lng": 67.152394,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:792435373",
+    "name": "Govt. Girls College Orangi Town",
+    "category": "LANDMARK",
+    "area": "Mominabad",
+    "lat": 24.940009,
+    "lng": 66.997756,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12133671987",
+    "name": "Twistles By Ghania PECHS",
+    "category": "LANDMARK",
+    "area": "Pakistan Employee Co-operative Housing Society",
+    "lat": 24.859141,
+    "lng": 67.059857,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5327511672",
+    "name": "PECHS Block 7/8 Jamshed Town",
+    "category": "LANDMARK",
+    "area": "Jamshed",
+    "lat": 24.869419,
+    "lng": 67.076237,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:488336628",
+    "name": "DHA Phase 1",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.841487,
+    "lng": 67.065666,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4774619854",
+    "name": "Faysal Bank",
+    "category": "MALL_MARKET",
+    "area": "Defence",
+    "lat": 24.836183,
+    "lng": 67.070312,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4774619853",
+    "name": "MCB",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.83596,
+    "lng": 67.07062,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:484582379",
+    "name": "DHA Phase 2",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.835505,
+    "lng": 67.058872,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:486823788",
+    "name": "DHA Phase 4",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.823234,
+    "lng": 67.056534,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5327511639",
+    "name": "DHA Phase 4",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.822827,
+    "lng": 67.058787,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5132461030",
+    "name": "Al Madina Islamic Research Center",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.828117,
+    "lng": 67.059702,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:487063875",
+    "name": "Clifton",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.819055,
+    "lng": 67.02624,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12201291956",
+    "name": "Clifton Beach, Karachi",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.810532,
+    "lng": 67.010386,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:485715028",
+    "name": "Clifton Block 2",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.814244,
+    "lng": 67.013502,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128042353",
+    "name": "Silani Welfare - Korangi 4",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.827801,
+    "lng": 67.158697,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4785855519",
+    "name": "Awami Colony Police Station Korangi No 4",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.826817,
+    "lng": 67.159403,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12143869674",
+    "name": "Shahid general store korangi no 1,1/2",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.823919,
+    "lng": 67.136275,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12148153187",
+    "name": "R4JR+J4Q, Sector 34-1 Sector 33 D Korangi, Karachi, Karachi City, Sindh 74200, Pakistan",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.831568,
+    "lng": 67.140324,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:680974124",
+    "name": "Korangi No.2.5 Road",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.811594,
+    "lng": 67.149611,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:1517265652",
+    "name": "Korangi No.2.5 Road",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.822055,
+    "lng": 67.146849,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:543493256",
+    "name": "Korangi Industrial Area",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.845816,
+    "lng": 67.135501,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:530761637",
+    "name": "Korangi Industrial Area Link Road",
+    "category": "LANDMARK",
+    "area": "Allahwala Town",
+    "lat": 24.828582,
+    "lng": 67.11183,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769800513",
+    "name": "MCB Bank Korangi Industrial area Branch",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.83809,
+    "lng": 67.121384,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12183859197",
+    "name": "MAKTAB TALIMUL QURAN - MADERSA SHAH FAISAL COLONY NO. 1 (BANAAT) - Karachi",
+    "category": "LANDMARK",
+    "area": "Shah Faisal",
+    "lat": 24.882584,
+    "lng": 67.140355,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4775195419",
+    "name": "Shah Faisal Colony 3 Number",
+    "category": "LANDMARK",
+    "area": "Shah Faisal",
+    "lat": 24.881341,
+    "lng": 67.155042,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5156794549",
+    "name": "Sadat Colony Shah Faisal",
+    "category": "LANDMARK",
+    "area": "Shah Faisal",
+    "lat": 24.880798,
+    "lng": 67.134094,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12278516404",
+    "name": "Veterinary Hospital Malir Karachi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir",
+    "lat": 24.88235,
+    "lng": 67.191263,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5339035927",
+    "name": "Millat Garden, Malir",
+    "category": "LANDMARK",
+    "area": "Malir",
+    "lat": 24.884506,
+    "lng": 67.189463,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:220253742",
+    "name": "Khulfa-e-Rashideen Chowk Road",
+    "category": "CHOWK",
+    "area": "Malir",
+    "lat": 24.884501,
+    "lng": 67.188676,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767647543",
+    "name": "Cantt Bazar",
+    "category": "LANDMARK",
+    "area": "Malir Cantonment",
+    "lat": 24.926366,
+    "lng": 67.203676,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4767647547",
+    "name": "Cantt Bazar Taxi Stand",
+    "category": "LANDMARK",
+    "area": "Malir Cantonment",
+    "lat": 24.926815,
+    "lng": 67.203574,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5269655705",
+    "name": "Malir Cantt Check Post No 1",
+    "category": "LANDMARK",
+    "area": "Gadap",
+    "lat": 24.91266,
+    "lng": 67.191746,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12180381851",
+    "name": "Karachi Farm House",
+    "category": "LANDMARK",
+    "area": "Gadap",
+    "lat": 24.912098,
+    "lng": 67.198022,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:2794866089",
+    "name": "Checkpost 6 Parking",
+    "category": "LANDMARK",
+    "area": "Malir Cantonment",
+    "lat": 24.934555,
+    "lng": 67.177252,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:3655863352",
+    "name": "Nagan Chowrangi",
+    "category": "CHOWK",
+    "area": "New Karachi",
+    "lat": 24.965042,
+    "lng": 67.066866,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:8474862599",
+    "name": "Nagan Chowrangi BRT Station",
+    "category": "CHOWK",
+    "area": "New Karachi",
+    "lat": 24.966412,
+    "lng": 67.066994,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382234",
+    "name": "Surjani Town Sector 4 A",
+    "category": "LANDMARK",
+    "area": "Manghopir",
+    "lat": 25.021911,
+    "lng": 67.066182,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382235",
+    "name": "Surjani Town Sector 4 B",
+    "category": "LANDMARK",
+    "area": "Manghopir",
+    "lat": 25.014756,
+    "lng": 67.06833,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382019",
+    "name": "Surjani Town Sector 11 A",
+    "category": "LANDMARK",
+    "area": "Manghopir",
+    "lat": 25.043665,
+    "lng": 67.058945,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329124590",
+    "name": "Surjani Town Sector 11",
+    "category": "LANDMARK",
+    "area": "Manghopir",
+    "lat": 25.045602,
+    "lng": 67.056889,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5329382020",
+    "name": "Surjani Town Sector 11 D",
+    "category": "LANDMARK",
+    "area": "Manghopir",
+    "lat": 25.042343,
+    "lng": 67.053935,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:26633640",
+    "name": "Tariq Road Cemetery",
+    "category": "LANDMARK",
+    "area": "Pakistan Employee Co-operative Housing Society",
+    "lat": 24.866686,
+    "lng": 67.054871,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:433775213",
+    "name": "Umrao Tariq Road",
+    "category": "LANDMARK",
+    "area": "Gulshan-e-Iqbal",
+    "lat": 24.911085,
+    "lng": 67.081406,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:270359236",
+    "name": "Tariq Bin Ziyad Road",
+    "category": "LANDMARK",
+    "area": "Gulshan-e-Iqbal",
+    "lat": 24.892963,
+    "lng": 67.176161,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:6773410421",
+    "name": "Bahadurabad",
+    "category": "LANDMARK",
+    "area": "Gulshan-e-Iqbal",
+    "lat": 24.88234,
+    "lng": 67.067401,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:8321014314",
+    "name": "Bahadurabad",
+    "category": "LANDMARK",
+    "area": "Gulshan-e-Iqbal",
+    "lat": 24.881982,
+    "lng": 67.068279,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12128040255",
+    "name": "Al-Kabab Restaurant Bahadurabad Karachi (We have no branches)",
+    "category": "LANDMARK",
+    "area": "Gulshan-e-Iqbal",
+    "lat": 24.882747,
+    "lng": 67.069327,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5085538221",
+    "name": "Millennium Mall",
+    "category": "MALL_MARKET",
+    "area": "Gulshan-e-Iqbal",
+    "lat": 24.901154,
+    "lng": 67.115815,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:522052430",
+    "name": "Millennium Mall",
+    "category": "MALL_MARKET",
+    "area": "Gulshan-e-Iqbal",
+    "lat": 24.901517,
+    "lng": 67.115215,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788556573",
+    "name": "Bombay Chowpaty - Dolmen Mall Clifton",
+    "category": "MALL_MARKET",
+    "area": "Defence",
+    "lat": 24.802162,
+    "lng": 67.030859,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4788556566",
+    "name": "Habitt - Dolmen Mall Clifton",
+    "category": "MALL_MARKET",
+    "area": "Defence",
+    "lat": 24.80235,
+    "lng": 67.030534,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128225583",
+    "name": "Lifestye - Dolmen Mall Clifton",
+    "category": "MALL_MARKET",
+    "area": "Defence",
+    "lat": 24.802227,
+    "lng": 67.029162,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5156594587",
+    "name": "Ice Cubes - Ocean Mall",
+    "category": "MALL_MARKET",
+    "area": "Clifton",
+    "lat": 24.823848,
+    "lng": 67.035536,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5156586843",
+    "name": "Nakoosh - Ocean Mall",
+    "category": "MALL_MARKET",
+    "area": "Clifton",
+    "lat": 24.823672,
+    "lng": 67.035327,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5085538233",
+    "name": "Cinepax - Ocean Mall",
+    "category": "MALL_MARKET",
+    "area": "Clifton",
+    "lat": 24.823732,
+    "lng": 67.035342,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5226556649",
+    "name": "Malir Halt",
+    "category": "LANDMARK",
+    "area": "Malir",
+    "lat": 24.884427,
+    "lng": 67.174553,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:156595206",
+    "name": "Malir Halt Flyover",
+    "category": "LANDMARK",
+    "area": "Malir",
+    "lat": 24.884446,
+    "lng": 67.176036,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5287119648",
+    "name": "Usmania Masjid Al Falah Society Malir Halt",
+    "category": "MOSQUE",
+    "area": "Shah Faisal",
+    "lat": 24.878282,
+    "lng": 67.177646,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-khan-medical-maternity",
+    "name": "Khan Medical Center and Maternity Home",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.832747,
+    "lng": 67.157512,
+    "aliases": [
+      "Khan Medical",
+      "Khan Medical Centre Korangi",
+      "Khan Medical Center"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-abuzar-bakery",
+    "name": "New Abu Zar Bakers",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.823197,
+    "lng": 67.138219,
+    "aliases": [
+      "Abuzar Bakery",
+      "Abu Zar Bakery",
+      "New Abuzar Bakery",
+      "Abuzar Bakery Landhi Road"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-tea-point",
+    "name": "Tea Point",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.83452,
+    "lng": 67.15597,
+    "aliases": [
+      "Tea Point Hotel",
+      "Tea Point Zaman Town",
+      "Tea Point Korangi 4",
+      "Abuzar Tea Point area"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-ziyafat",
+    "name": "Cafe Ziyafat Hotel",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.83404,
+    "lng": 67.15662,
+    "aliases": [
+      "Ziyafat Hotel",
+      "Cafe Ziyafat"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-breakfast-tea",
+    "name": "Breakfast & Tea Point",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.830718,
+    "lng": 67.16348,
+    "aliases": [
+      "Breakfast Tea Point Korangi 5"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-shandar",
+    "name": "Cafe Shandar",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.840069,
+    "lng": 67.17687,
+    "aliases": [
+      "Shandar Hotel Landhi",
+      "Cafe Shandar Landhi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-chacha",
+    "name": "Chacha Pakistani Hotel",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.82314,
+    "lng": 67.13777,
+    "aliases": [
+      "Chacha Hotel Landhi Road"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-chiragh",
+    "name": "Cafe Landhi Chiragh Hotel",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.83601,
+    "lng": 67.17927,
+    "aliases": [
+      "Chiragh Hotel Landhi",
+      "Chirage Hotel"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-rabbani",
+    "name": "Rabbani Quetta Chaman Hotel",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.83349,
+    "lng": 67.17523,
+    "aliases": [
+      "Rabbani Hotel Landhi 6"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-al-harmain",
+    "name": "Al Harmain Biryani & Quorma Center",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.82353,
+    "lng": 67.13774,
+    "aliases": [
+      "Al Harmain Biryani",
+      "Al Harmain Korangi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-jahanzaib",
+    "name": "Jahanzaib Haleem Main Korangi Branch",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.82342,
+    "lng": 67.13895,
+    "aliases": [
+      "Jahanzaib Haleem",
+      "Jehanzaib Haleem"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-ah-fish",
+    "name": "A.H Fish Corner (Papular Meedu Machli)",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.83104,
+    "lng": 67.15888,
+    "aliases": [
+      "AH Fish Corner",
+      "Meedu Machli",
+      "A.H Fish Corner"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-noman-bakers",
+    "name": "Noman Bakers & Nimco",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.82062,
+    "lng": 67.14349,
+    "aliases": [
+      "Noman Bakery Korangi 2.5",
+      "Noman Nimco"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-shah-noorani",
+    "name": "Shah Noorani Bakery & General Store",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.83586,
+    "lng": 67.13854,
+    "aliases": [
+      "Shah Noorani Bakery"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-ar-bakers",
+    "name": "AR Bakers",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.82518,
+    "lng": 67.16862,
+    "aliases": [
+      "AR Bakery Korangi 6"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-rayyan",
+    "name": "Rayyan Bakery & General Store",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.82044,
+    "lng": 67.14281,
+    "aliases": [
+      "Rayyan Bakery"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-shahi-shireen",
+    "name": "Shahi Shireen",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.82926,
+    "lng": 67.15733,
+    "aliases": [
+      "SHAHI SHIREEN",
+      "Shahi Shireen Bakery"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-noorani-pan",
+    "name": "Noorani Pan Shop",
+    "category": "SHOP",
+    "area": "Korangi",
+    "lat": 24.82431,
+    "lng": 67.17159,
+    "aliases": [
+      "Noorani Pan Korangi 6 Market"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-sgh-15",
+    "name": "Sindh Government 25 Bedded Hospital Korangi 1.5",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.82307,
+    "lng": 67.13873,
+    "aliases": [
+      "Sindh Government Hospital Korangi 1.5",
+      "Matke Wali Puliya Hospital"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-aku-korangi",
+    "name": "Aga Khan University Hospital Medical Centre Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.82589,
+    "lng": 67.15315,
+    "aliases": [
+      "AKUH Korangi",
+      "Aga Khan Korangi 3.5"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-lrbt",
+    "name": "LRBT Eye Hospital - Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.821851,
+    "lng": 67.146678,
+    "aliases": [
+      "LRBT Korangi",
+      "LRBT Eye Hospital"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-chinot",
+    "name": "Chinot General Hospital - Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.823675,
+    "lng": 67.143332,
+    "aliases": [
+      "Chiniot Hospital Korangi",
+      "Chiniot General Hospital"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-east-side",
+    "name": "East Side Hospital - Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.837999,
+    "lng": 67.118828,
+    "aliases": [
+      "East Side Hospital"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-sgh-korangi",
+    "name": "Sindh Government Hospital Korangi",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.828972,
+    "lng": 67.163662,
+    "aliases": [
+      "Govt Hospital Korangi 5"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-indus",
+    "name": "Indus Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.816588,
+    "lng": 67.111386,
+    "aliases": [
+      "Indus Hospital Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-shahid-med",
+    "name": "Shahid Medical Center Korangi 1",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.822226,
+    "lng": 67.133263,
+    "aliases": [
+      "Shahid Medical Centre"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-kl-med",
+    "name": "Korangi Landhi Medical Center",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.828312,
+    "lng": 67.161001,
+    "aliases": [
+      "Korangi Landhi Medical Centre"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-landhi-med",
+    "name": "Landhi Medical Complex",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.842757,
+    "lng": 67.189714,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-razia",
+    "name": "Razia Sultana Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.83967,
+    "lng": 67.199579,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-awadh",
+    "name": "Awadh Hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Landhi",
+    "lat": 24.840804,
+    "lng": 67.189821,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-aman",
+    "name": "Aman Tower",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.817406,
+    "lng": 67.108232,
+    "aliases": [
+      "Aman Orchid Tower",
+      "Aman Tower Korangi Crossing"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-crossing",
+    "name": "Korangi Crossing",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.817025,
+    "lng": 67.107953,
+    "aliases": [
+      "Korangi Cross"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-vita",
+    "name": "Vita Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.841093,
+    "lng": 67.133537,
+    "aliases": [
+      "Vita Chowk"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-brooks",
+    "name": "Brooks Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.834515,
+    "lng": 67.099581,
+    "aliases": [
+      "Brook's Chowrangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-chumra",
+    "name": "Chumra Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.838798,
+    "lng": 67.120916,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-coast",
+    "name": "Coast Guard Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.81964,
+    "lng": 67.147587,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-dawood",
+    "name": "Dawood Chowrangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.851769,
+    "lng": 67.206041,
+    "aliases": [
+      "Ocs Express Center Dawood Chowrangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-bismillah-chowk",
+    "name": "Bismillah Chowrangi Landhi Town",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.830632,
+    "lng": 67.171401,
+    "aliases": [
+      "Bismillah Chowrangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-herbion",
+    "name": "Herbion Chowrangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.85077,
+    "lng": 67.181313,
+    "aliases": [
+      "Murtaza Chowrangi",
+      "Murtuza Chowrangi",
+      "Murtaza Chowk"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-korangi4",
+    "name": "Korangi No. 4",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.82731,
+    "lng": 67.158,
+    "aliases": [
+      "Korangi 4",
+      "Korangi Number 4"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-korangi4-market",
+    "name": "Korangi 4 Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.828,
+    "lng": 67.158104,
+    "aliases": [
+      "Korangi Number 4 Market"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-korangi6-market",
+    "name": "Korangi 6 Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.82431,
+    "lng": 67.17159,
+    "aliases": [
+      "Korangi Number 6 Market"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-timber",
+    "name": "Korangi Timber Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.829089,
+    "lng": 67.168753,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-mobile",
+    "name": "Korangi Mobile Market",
+    "category": "MALL_MARKET",
+    "area": "Korangi",
+    "lat": 24.827674,
+    "lng": 67.159543,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-babar",
+    "name": "Stylo Landhi Babar Market",
+    "category": "MALL_MARKET",
+    "area": "Landhi",
+    "lat": 24.840726,
+    "lng": 67.190861,
+    "aliases": [
+      "Babar Market Landhi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-gosht",
+    "name": "Gosht Market Landhi",
+    "category": "MALL_MARKET",
+    "area": "Landhi",
+    "lat": 24.834037,
+    "lng": 67.177032,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-thursday",
+    "name": "Thursday Market",
+    "category": "MALL_MARKET",
+    "area": "Landhi",
+    "lat": 24.847977,
+    "lng": 67.197346,
+    "aliases": [
+      "Landhi Thursday Market"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-silani",
+    "name": "Silani Welfare - Korangi 4",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.827801,
+    "lng": 67.158697,
+    "aliases": [
+      "Silani Welfare"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-new-abu-zar-photon",
+    "name": "New Abu Zar Bakery",
+    "category": "BAKERY",
+    "area": "Landhi",
+    "lat": 24.823207,
+    "lng": 67.138194,
+    "aliases": [
+      "Abu Zar Bakery Landhi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-super-star",
+    "name": "Super Star Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.816156,
+    "lng": 67.106658,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-madina-bakery",
+    "name": "Madina Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.823008,
+    "lng": 67.127614,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-bismilah-bakery",
+    "name": "Bismilah Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.830788,
+    "lng": 67.127651,
+    "aliases": [
+      "Bismillah Bakery Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-dua-bakery",
+    "name": "Dua Super Store and Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.824068,
+    "lng": 67.122735,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-atif",
+    "name": "Atif sweets and bakery",
+    "category": "BAKERY",
+    "area": "Landhi",
+    "lat": 24.838935,
+    "lng": 67.174221,
+    "aliases": [
+      "Atif Bakery Landhi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-vip",
+    "name": "VIP Restaurant BBQ & fast food",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.843591,
+    "lng": 67.132987,
+    "aliases": [
+      "VIP Restaurant Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-cafe-khi",
+    "name": "Cafe Karachi Restaurant",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.818637,
+    "lng": 67.103692,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-jeddah",
+    "name": "Pakistan Jeddah Restaurant",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.841929,
+    "lng": 67.134223,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-mushtaq",
+    "name": "Mushtaq Restaurant",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.847097,
+    "lng": 67.145097,
+    "aliases": [],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-noman-rest",
+    "name": "Noman Restaurant Fast Food & B.B.Q",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.827226,
+    "lng": 67.123214,
+    "aliases": [
+      "Noman Restaurant Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-korangi25",
+    "name": "Korangi No. 2.5",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.822055,
+    "lng": 67.146849,
+    "aliases": [
+      "Korangi 2.5",
+      "Korangi Two Point Five"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-iobm",
+    "name": "IoBM",
+    "category": "SCHOOL",
+    "area": "Korangi",
+    "lat": 24.813005,
+    "lng": 67.118302,
+    "aliases": [
+      "Institute of Business Management",
+      "IoBM Mosque area"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:kl-rana-abuzar",
+    "name": "Rana Abuzar Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.80587,
+    "lng": 67.1542,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-bismillah-tea",
+    "name": "Bismillah Tea Point",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.84582,
+    "lng": 67.19323,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-tea-time",
+    "name": "Tea Time Hotel",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.82918,
+    "lng": 67.16543,
+    "aliases": [
+      "Tea time hotel Landhi Road"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-korangi6-landmark",
+    "name": "Korangi No. 6",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.82431,
+    "lng": 67.17159,
+    "aliases": [
+      "Korangi 6",
+      "Korangi Number 6"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:kl-landhi6",
+    "name": "Landhi 6 Chorangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.83349,
+    "lng": 67.17523,
+    "aliases": [
+      "Landhi 6",
+      "Landhi Number 6"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:N:12141823780",
+    "name": "AISHA ABEDIN CLINIC & MATERNITY HOME",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.835713,
+    "lng": 67.175257,
+    "aliases": [
+      "Khan Clinic Maternity Home Sector 32-A Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144241510",
+    "name": "New mahfoz seetmak hose",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.82259,
+    "lng": 67.134885,
+    "aliases": [
+      "New Abu Zar Bakers Landhi Road Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769518810",
+    "name": "Cafe Quetta Subhanallah Hotel",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.836192,
+    "lng": 67.099322,
+    "aliases": [
+      "Cafe Ziyafat Hotel Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769987626",
+    "name": "Cafe Al Farooqi Hotel",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.844878,
+    "lng": 67.133086,
+    "aliases": [
+      "Cafe Ziyafat Hotel Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5128042392",
+    "name": "Super Piyala Cafe - Korangi Area",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.838924,
+    "lng": 67.169504,
+    "aliases": [
+      "Cafe Shandar Landhi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135309358",
+    "name": "Cafe Yameen Babu Batti",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.824432,
+    "lng": 67.172395,
+    "aliases": [
+      "Cafe Shandar Landhi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4772934147",
+    "name": "Cafe Jamia Daruloom",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.844376,
+    "lng": 67.167142,
+    "aliases": [
+      "Cafe Shandar Landhi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5135474757",
+    "name": "Centrino Internet Cafe",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.834204,
+    "lng": 67.211144,
+    "aliases": [
+      "Cafe Shandar Landhi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:4769937776",
+    "name": "Chacha Pakistani Hotel",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.823158,
+    "lng": 67.137811,
+    "aliases": [
+      "Chacha Pakistani Hotel Landhi Road"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133527575",
+    "name": "Chiragh Hotel Bus Stop Landhi Town",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.837,
+    "lng": 67.180174,
+    "aliases": [
+      "Cafe Landhi Chiragh Hotel"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5153777079",
+    "name": "New Quetta Sitara Cafe",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.813952,
+    "lng": 67.112909,
+    "aliases": [
+      "New Quetta Cafe Saadi Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5144939671",
+    "name": "New Quetta Super Piyala Cafe",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.816791,
+    "lng": 67.107806,
+    "aliases": [
+      "New Quetta Cafe Saadi Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12147702758",
+    "name": "New Quetta Lucky Star Hotel",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.846621,
+    "lng": 67.136475,
+    "aliases": [
+      "New Quetta Cafe Saadi Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12146244093",
+    "name": "Khokhar hospital",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Korangi",
+    "lat": 24.829627,
+    "lng": 67.127592,
+    "aliases": [
+      "Indus Hospital Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133380689",
+    "name": "Brooks Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.8346,
+    "lng": 67.099271,
+    "aliases": [
+      "Brooks Chowrangi Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5130815897",
+    "name": "Brooks Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.834504,
+    "lng": 67.099561,
+    "aliases": [
+      "Brooks Chowrangi Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5127768206",
+    "name": "Bank Al Habib - Dawood Chowrangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.850002,
+    "lng": 67.207305,
+    "aliases": [
+      "Dawood Chowrangi Landhi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144722877",
+    "name": "Community Center Nasir Colony",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.82245,
+    "lng": 67.12755,
+    "aliases": [
+      "Nasir Colony Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144741857",
+    "name": "Union Council Nasir Colony",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.822517,
+    "lng": 67.127691,
+    "aliases": [
+      "Nasir Colony Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12144722782",
+    "name": "Govt Boys Primary School Nasir Colony",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.822266,
+    "lng": 67.127191,
+    "aliases": [
+      "Nasir Colony Korangi"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12146236988",
+    "name": "No dot mens saloon",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.829454,
+    "lng": 67.127305,
+    "aliases": [
+      "Korangi No 4"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12142161966",
+    "name": "Sindhi Hotel, Landhi no.6,Area 4D",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.832076,
+    "lng": 67.168681,
+    "aliases": [
+      "Korangi No 4"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12170147036",
+    "name": "Govt Girls Secondary School No 6",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.827521,
+    "lng": 67.130187,
+    "aliases": [
+      "Korangi No 6"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12141962766",
+    "name": "Meezan Bank - Landhi No. 6 Branch",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.832665,
+    "lng": 67.174286,
+    "aliases": [
+      "Korangi No 6"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12168511021",
+    "name": "Dotifyer",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.824348,
+    "lng": 67.118704,
+    "aliases": [
+      "Korangi No 6"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:W:291677154",
+    "name": "Road No 6",
+    "category": "LANDMARK",
+    "area": "Landhi",
+    "lat": 24.830001,
+    "lng": 67.226692,
+    "aliases": [
+      "Landhi 6"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:5133527603",
+    "name": "allied bank landhi 6 brach",
+    "category": "LANDMARK",
+    "area": "Landhi",
+    "lat": 24.83135,
+    "lng": 67.173291,
+    "aliases": [
+      "Landhi 6"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:N:12141958789",
+    "name": "UC OFFICE landhi 6",
+    "category": "LANDMARK",
+    "area": "Landhi",
+    "lat": 24.834221,
+    "lng": 67.174519,
+    "aliases": [
+      "Landhi 6"
+    ],
+    "source": "photon"
+  },
+  {
+    "id": "khi:cr-indus-chowrangi",
+    "name": "Indus Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.846524,
+    "lng": 67.160094,
+    "aliases": [
+      "Indus Chowk",
+      "Indus Crossing"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-quaidabad",
+    "name": "Quaidabad",
+    "category": "LANDMARK",
+    "area": "Quaidabad",
+    "lat": 24.855128,
+    "lng": 67.211744,
+    "aliases": [
+      "Quaid Abad"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-qayyumabad",
+    "name": "Qayyumabad",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.829419,
+    "lng": 67.080768,
+    "aliases": [
+      "Qayumabad",
+      "Qayyum Abad"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-imtiaz-qayyumabad",
+    "name": "Imtiaz Mega Qayyumabad",
+    "category": "MALL_MARKET",
+    "area": "Defence",
+    "lat": 24.831254,
+    "lng": 67.080481,
+    "aliases": [
+      "Imtiaz Qayyumabad",
+      "Imtiaz DHA Qayyumabad",
+      "Imtiaz Mega DHA"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-kababjees-defence-view",
+    "name": "Kababjees Defence View",
+    "category": "RESTAURANT",
+    "area": "Defence",
+    "lat": 24.83153,
+    "lng": 67.079106,
+    "aliases": [
+      "Kababjees Bakers & Mart Defence View",
+      "Kababjees opposite Imtiaz"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-kababjees-express-dv",
+    "name": "Kababjees Express Defence View",
+    "category": "RESTAURANT",
+    "area": "Defence",
+    "lat": 24.831657,
+    "lng": 67.079508,
+    "aliases": [
+      "Kababjees Express Qayyumabad"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-kababjees-sem",
+    "name": "Kababjees Shaheed-e-Millat",
+    "category": "RESTAURANT",
+    "area": "Bahadurabad",
+    "lat": 24.883502,
+    "lng": 67.060199,
+    "aliases": [
+      "Kababjees",
+      "Kababjees SEM Road"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-aone-dha4",
+    "name": "A-One Super Store",
+    "category": "MALL_MARKET",
+    "area": "Defence",
+    "lat": 24.820537,
+    "lng": 67.065869,
+    "aliases": [
+      "A One Super Store",
+      "A-One DHA Phase 4",
+      "A One Defence"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-dha6",
+    "name": "DHA Phase 6",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.80044,
+    "lng": 67.065649,
+    "aliases": [
+      "Defence Phase 6"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-dha8",
+    "name": "DHA Phase 8",
+    "category": "LANDMARK",
+    "area": "Defence",
+    "lat": 24.773254,
+    "lng": 67.080847,
+    "aliases": [
+      "Defence Phase 8"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-governor-house",
+    "name": "Sindh Governor House",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.850863,
+    "lng": 67.025975,
+    "aliases": [
+      "Governor House",
+      "Governor House Karachi",
+      "Aiwan-e-Sadar"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-scout-auditorium",
+    "name": "Scout Auditorium",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.852854,
+    "lng": 67.023152,
+    "aliases": [
+      "Scouts Auditorium",
+      "Muhammad Siddique Memon Scout Auditorium",
+      "Sindh Scouts Auditorium"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-empress",
+    "name": "Empress Market",
+    "category": "MALL_MARKET",
+    "area": "Saddar",
+    "lat": 24.862484,
+    "lng": 67.029532,
+    "aliases": [
+      "Empress Market Saddar"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-frere-hall",
+    "name": "Frere Hall",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.8475,
+    "lng": 67.0328,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-burns-road",
+    "name": "Burns Road",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.858078,
+    "lng": 67.015028,
+    "aliases": [
+      "Burns Road Food Street"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-bohri",
+    "name": "Bohri Bazaar",
+    "category": "MALL_MARKET",
+    "area": "Saddar",
+    "lat": 24.860527,
+    "lng": 67.028701,
+    "aliases": [
+      "Bohri Bazar"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-zainab",
+    "name": "Zainab Market",
+    "category": "MALL_MARKET",
+    "area": "Saddar",
+    "lat": 24.855565,
+    "lng": 67.028496,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-regal",
+    "name": "Regal Chowk",
+    "category": "CHOWK",
+    "area": "Saddar",
+    "lat": 24.860463,
+    "lng": 67.024432,
+    "aliases": [
+      "Regal Chowrangi"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-arts-council",
+    "name": "Arts Council of Pakistan Karachi",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.852507,
+    "lng": 67.020207,
+    "aliases": [
+      "Arts Council Karachi"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-saddar",
+    "name": "Saddar",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.860571,
+    "lng": 67.031741,
+    "aliases": [
+      "Saddar Town",
+      "Saddar Karachi"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-civil-lines",
+    "name": "Civil Lines",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.84793,
+    "lng": 67.026687,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-ii-chundrigar",
+    "name": "I.I. Chundrigar Road",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.850079,
+    "lng": 67.010446,
+    "aliases": [
+      "II Chundrigar",
+      "Chundrigar Road"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-mazar",
+    "name": "Mazar-e-Quaid",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.874697,
+    "lng": 67.039322,
+    "aliases": [
+      "Quaid Mazar",
+      "Mazar e Quaid"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-manzoor",
+    "name": "Manzoor Colony",
+    "category": "LANDMARK",
+    "area": "Manzoor Colony",
+    "lat": 24.845729,
+    "lng": 67.087737,
+    "aliases": [
+      "Manzur Colony"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-iqra",
+    "name": "Iqra University Main Campus",
+    "category": "SCHOOL",
+    "area": "Defence View",
+    "lat": 24.839575,
+    "lng": 67.082314,
+    "aliases": [
+      "Iqra University",
+      "Iqra Uni Defence View",
+      "IU Main Campus"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-baloch-pul",
+    "name": "Baloch Colony / Baloch Pul",
+    "category": "CHOWK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.87176,
+    "lng": 67.079797,
+    "aliases": [
+      "Baloch Pul",
+      "Baloch Colony Flyover",
+      "Baloch Colony Tipu Sultan"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-ftc",
+    "name": "Finance & Trade Centre (FTC)",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.85845,
+    "lng": 67.05225,
+    "aliases": [
+      "FTC",
+      "FTC Building",
+      "Finance and Trade Center"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-awami-markaz",
+    "name": "Awami Markaz",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.870469,
+    "lng": 67.090414,
+    "aliases": [
+      "Awami Markaz SEF"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-paf-museum",
+    "name": "PAF Museum",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.87036,
+    "lng": 67.095891,
+    "aliases": [
+      "Pakistan Air Force Museum",
+      "PAF Museum Karachi"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-karsaz",
+    "name": "Karsaz",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.87782,
+    "lng": 67.098971,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-karsaz-flyover",
+    "name": "Karsaz Flyover",
+    "category": "CHOWK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.874683,
+    "lng": 67.09607,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-sef",
+    "name": "Shahrah-e-Faisal",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.861448,
+    "lng": 67.067752,
+    "aliases": [
+      "Shahrah e Faisal",
+      "Main Shahrah-e-Faisal",
+      "Drigh Road"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-tipu",
+    "name": "Tipu Sultan Road",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.871519,
+    "lng": 67.079598,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-sem",
+    "name": "Shaheed-e-Millat Road",
+    "category": "LANDMARK",
+    "area": "Bahadurabad",
+    "lat": 24.870329,
+    "lng": 67.080547,
+    "aliases": [
+      "SEM Road",
+      "Shaheed e Millat"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-imtiaz-bahadurabad",
+    "name": "Imtiaz Bahadurabad",
+    "category": "MALL_MARKET",
+    "area": "Bahadurabad",
+    "lat": 24.883094,
+    "lng": 67.070381,
+    "aliases": [
+      "Imtiaz Supermarket Bahadurabad",
+      "Imtiaz SEM"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-tariq-road",
+    "name": "Tariq Road",
+    "category": "LANDMARK",
+    "area": "PECHS",
+    "lat": 24.876,
+    "lng": 67.063,
+    "aliases": [
+      "Tariq Road Market",
+      "Tariq Rd"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-dolmen-tariq",
+    "name": "Dolmen Mall Tariq Road",
+    "category": "MALL_MARKET",
+    "area": "PECHS",
+    "lat": 24.876934,
+    "lng": 67.062718,
+    "aliases": [
+      "Dolmen Tariq Road",
+      "Dolmen Centre Tariq Road"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-rabi",
+    "name": "Rabi Centre",
+    "category": "MALL_MARKET",
+    "area": "PECHS",
+    "lat": 24.875899,
+    "lng": 67.062193,
+    "aliases": [
+      "Rabi Center Tariq Road"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-jheel",
+    "name": "Jheel Park",
+    "category": "LANDMARK",
+    "area": "PECHS",
+    "lat": 24.870941,
+    "lng": 67.062903,
+    "aliases": [
+      "Society Jheel Park"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-bahria-icon",
+    "name": "Bahria Icon Tower",
+    "category": "LANDMARK",
+    "area": "Clifton",
+    "lat": 24.8118,
+    "lng": 67.0286806,
+    "aliases": [
+      "Bahria Icon",
+      "Icon Tower Clifton",
+      "Icon Tower"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-bahria-tower-tariq",
+    "name": "Bahria Town Tower Tariq Road",
+    "category": "LANDMARK",
+    "area": "PECHS",
+    "lat": 24.865389,
+    "lng": 67.056145,
+    "aliases": [
+      "Bahria Tower Tariq Road",
+      "Bahria Town Tower Tariq Road"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:cr-hussainabad",
+    "name": "Hussainabad Food Street",
+    "category": "LANDMARK",
+    "area": "F.B. Area",
+    "lat": 24.915876,
+    "lng": 67.059588,
+    "aliases": [
+      "Hussainabad",
+      "Hussainabad FB Area"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-numaish",
+    "name": "Numaish Chowrangi",
+    "category": "CHOWK",
+    "area": "Saddar",
+    "lat": 24.873063,
+    "lng": 67.036426,
+    "aliases": [
+      "Numaish"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-jail",
+    "name": "Jail Chowrangi",
+    "category": "CHOWK",
+    "area": "Bahadurabad",
+    "lat": 24.884856,
+    "lng": 67.056578,
+    "aliases": [
+      "Jail Chowk"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-star-gate",
+    "name": "Star Gate",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.887013,
+    "lng": 67.15577,
+    "aliases": [
+      "Stargate"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-lucky-one",
+    "name": "Lucky One Mall",
+    "category": "MALL_MARKET",
+    "area": "Gulshan-e-Iqbal",
+    "lat": 24.932293,
+    "lng": 67.087091,
+    "aliases": [
+      "LuckyOne"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-ocean",
+    "name": "Ocean Mall",
+    "category": "MALL_MARKET",
+    "area": "Clifton",
+    "lat": 24.8238,
+    "lng": 67.035524,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-dolmen-clifton",
+    "name": "Dolmen Mall Clifton",
+    "category": "MALL_MARKET",
+    "area": "Clifton",
+    "lat": 24.802162,
+    "lng": 67.030859,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:cr-defence-view",
+    "name": "Defence View",
+    "category": "LANDMARK",
+    "area": "Defence View",
+    "lat": 24.839575,
+    "lng": 67.082314,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:bilal-chowrangi",
+    "name": "Bilal Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.842955,
+    "lng": 67.142042,
+    "aliases": [
+      "Bilal Chowk",
+      "Bilal Chorangi"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:murtaza-chowrangi",
+    "name": "Murtaza Chowrangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.850556,
+    "lng": 67.181111,
+    "aliases": [
+      "Murtuza Chowrangi",
+      "Murtaza Chowk",
+      "Herbion Roundabout",
+      "Herbion Chowrangi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:singer-chowrangi",
+    "name": "Singer Chowrangi",
+    "category": "CHOWK",
+    "area": "Landhi",
+    "lat": 24.850421,
+    "lng": 67.181078,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:labour-square",
+    "name": "Labour Square",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.838444,
+    "lng": 67.148502,
+    "aliases": [
+      "Labor Square Korangi"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:business-arcade",
+    "name": "Business Arcade (Ibex / Pak-Qatar)",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.862485,
+    "lng": 67.072616,
+    "aliases": [
+      "Business Arcade",
+      "Pak Qatar",
+      "Pak-Qatar",
+      "Pak Qatar Family Takaful",
+      "Ibex Building Business Arcade"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:ibex-tower",
+    "name": "Ibex Tower",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.859316,
+    "lng": 67.054017,
+    "aliases": [
+      "ibex Tower",
+      "Ibex FTC",
+      "ibex Pakistan"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:anum-estate",
+    "name": "Anum Estate Building",
+    "category": "LANDMARK",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.86583,
+    "lng": 67.08113,
+    "aliases": [
+      "Anum Estate",
+      "Anum Building",
+      "Anum"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:shaheen-complex",
+    "name": "Shaheen Complex",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.850815,
+    "lng": 67.01951,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:state-life",
+    "name": "State Life Building",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.854637,
+    "lng": 67.028209,
+    "aliases": [
+      "State Life"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:lakson-square",
+    "name": "Lakson Square",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.854733,
+    "lng": 67.025849,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:st-patrick",
+    "name": "St. Patrick's Cathedral",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.861872,
+    "lng": 67.035011,
+    "aliases": [
+      "St Patricks Cathedral",
+      "Saint Patrick Cathedral"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:st-joseph",
+    "name": "St. Joseph College for Women",
+    "category": "SCHOOL",
+    "area": "Saddar",
+    "lat": 24.86044,
+    "lng": 67.034148,
+    "aliases": [
+      "St Joseph College",
+      "Saint Joseph College"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:student-biryani-saddar",
+    "name": "Student Biryani Saddar",
+    "category": "RESTAURANT",
+    "area": "Saddar",
+    "lat": 24.864879,
+    "lng": 67.031481,
+    "aliases": [
+      "Student Biryani"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:jehangir-park",
+    "name": "Jehangir Park",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.862259,
+    "lng": 67.027893,
+    "aliases": [
+      "Jahangir Park",
+      "Mackenzie Pavilion"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:rainbow-centre",
+    "name": "Rainbow Centre",
+    "category": "MALL_MARKET",
+    "area": "Saddar",
+    "lat": 24.863296,
+    "lng": 67.030579,
+    "aliases": [
+      "Rainbow Center"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:zaibunnisa",
+    "name": "Zaibunnisa Street",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.862121,
+    "lng": 67.026593,
+    "aliases": [
+      "Elphinstone Street",
+      "Zaibunissa Street"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:baloch-icecream",
+    "name": "Baloch Ice Cream",
+    "category": "RESTAURANT",
+    "area": "Saddar",
+    "lat": 24.859385,
+    "lng": 67.028941,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:edulji",
+    "name": "Edulji Dinshaw Dispensary",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.861289,
+    "lng": 67.028107,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:dj-college",
+    "name": "DJ Sindh Science College",
+    "category": "SCHOOL",
+    "area": "Saddar",
+    "lat": 24.853283,
+    "lng": 67.014378,
+    "aliases": [
+      "DJ College",
+      "DJ Science College"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:smlc",
+    "name": "Sindh Muslim Law College",
+    "category": "SCHOOL",
+    "area": "Saddar",
+    "lat": 24.852775,
+    "lng": 67.015892,
+    "aliases": [
+      "SM Law College"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:khyber-hotel",
+    "name": "Khyber Hotel",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.860957,
+    "lng": 67.027466,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:parsi-fire",
+    "name": "Parsi Fire Temple (Dar-e-Meher)",
+    "category": "LANDMARK",
+    "area": "Saddar",
+    "lat": 24.860652,
+    "lng": 67.029916,
+    "aliases": [
+      "Dar-e-Meher",
+      "Parsi Dar-e-Meher"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:kgs-middle",
+    "name": "Karachi Grammar School",
+    "category": "SCHOOL",
+    "area": "Saddar",
+    "lat": 24.865303,
+    "lng": 67.02868,
+    "aliases": [
+      "KGS"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:model-colony",
+    "name": "Model Colony",
+    "category": "LANDMARK",
+    "area": "Malir",
+    "lat": 24.903603,
+    "lng": 67.188982,
+    "aliases": [
+      "Model Colony Malir",
+      "Mode Colony"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:security-press",
+    "name": "Security Press",
+    "category": "LANDMARK",
+    "area": "Malir",
+    "lat": 24.89055,
+    "lng": 67.180773,
+    "aliases": [
+      "Pakistan Security Printing Press",
+      "Mint Karachi"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:shiraz-model",
+    "name": "Shiraz Medical Center Model Colony",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Malir",
+    "lat": 24.901863,
+    "lng": 67.191595,
+    "aliases": [
+      "Shiraz Hospital Model Colony"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:forum-clifton",
+    "name": "The Forum",
+    "category": "MALL_MARKET",
+    "area": "Clifton",
+    "lat": 24.827254,
+    "lng": 67.037787,
+    "aliases": [
+      "Forum Clifton",
+      "The Forum Shopping Mall"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:park-towers",
+    "name": "Park Towers",
+    "category": "MALL_MARKET",
+    "area": "Clifton",
+    "lat": 24.814215,
+    "lng": 67.027291,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:allah-raazi-zaman",
+    "name": "Allah Raazi Nalli Biryani (Zaman Town Korangi)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.832122,
+    "lng": 67.156683,
+    "aliases": [
+      "Allah Razi",
+      "Allah Raazi",
+      "Allah Raazi Biryani",
+      "Allah Raazi Korangi",
+      "Allah Razi Korangi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:allah-raazi-vita",
+    "name": "Allah Raazi Nalli Biryani (Vita Chowrangi)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.83487,
+    "lng": 67.135241,
+    "aliases": [
+      "Allah Raazi Vita",
+      "Allah Razi Vita Chowrangi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:allah-raazi-landhi",
+    "name": "Allah Raazi Nalli Biryani (Landhi 5)",
+    "category": "RESTAURANT",
+    "area": "Landhi",
+    "lat": 24.836482,
+    "lng": 67.179621,
+    "aliases": [
+      "Allah Raazi Landhi",
+      "Allah Razi Landhi",
+      "Allah Raazi Chiragh Hotel"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:tea-point-zaman",
+    "name": "Tea Point (Zaman Town Korangi 4)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.83452,
+    "lng": 67.15597,
+    "aliases": [
+      "Tea Point",
+      "Tea Point Hotel",
+      "Tea Point Korangi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:ziyafat-korangi",
+    "name": "Cafe Ziyafat Hotel (Korangi)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.83404,
+    "lng": 67.15662,
+    "aliases": [
+      "Ziyafat Hotel",
+      "Cafe Ziyafat"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:breakfast-tea-k5",
+    "name": "Breakfast & Tea Point (Korangi 5)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.830718,
+    "lng": 67.16348,
+    "aliases": [
+      "Breakfast Tea Point"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:zamzam-bhittai",
+    "name": "Quetta Zam Zam Hotel (Bhittai Colony)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.816406,
+    "lng": 67.108513,
+    "aliases": [
+      "Zam Zam Hotel",
+      "Zamzam Hotel Korangi",
+      "Quetta Zam Zam"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:zamzam-crossing",
+    "name": "Quetta Zam Zam Peyala (Korangi Crossing)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.81208,
+    "lng": 67.117,
+    "aliases": [
+      "Zam Zam Crossing",
+      "Zamzam Peyala Korangi Crossing"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:zamzam-sector8",
+    "name": "New Quetta Zam Zam Hotel (Sector 8-C)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.851167,
+    "lng": 67.138019,
+    "aliases": [
+      "Zam Zam Sector 8",
+      "New Quetta Zam Zam"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:zamzam-landhi-peyala",
+    "name": "Zam Zam Peyala Cafe (Landhi / Korangi)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.83651,
+    "lng": 67.16215,
+    "aliases": [
+      "Zam Zam Peyala Landhi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:party-no1",
+    "name": "Party Fast Food (Korangi No. 1)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.822149,
+    "lng": 67.132714,
+    "aliases": [
+      "Party Restaurant",
+      "Party Fast Food",
+      "Party Korangi 1",
+      "Party Gulzar Colony"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:party-gulzar-rd",
+    "name": "Party Fast Food BBQ (Gulzar Colony Road)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.822705,
+    "lng": 67.135377,
+    "aliases": [
+      "Party BBQ Chinese Pizza"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:party-35c",
+    "name": "Party Fast Food (Korangi 3.5 / Total Pump)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.825713,
+    "lng": 67.150712,
+    "aliases": [
+      "Partyfastfood korangi 3.5",
+      "Party Korangi 3.5"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:party-kallu",
+    "name": "Party Fast Food (Kallu Chowk)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.82867,
+    "lng": 67.15788,
+    "aliases": [
+      "Party Kallu Chowk",
+      "Party Noorani Road"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:foodstreet-25",
+    "name": "Korangi 2.5 Food Street",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.82387,
+    "lng": 67.147,
+    "aliases": [
+      "Korangi Food Street",
+      "Food Street Korangi 2.5"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:foodstreet-4",
+    "name": "Korangi 4 Food Street",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.828,
+    "lng": 67.158,
+    "aliases": [
+      "Food Street Korangi 4"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:abuzar-landhi-rd",
+    "name": "New Abu Zar Bakery (Landhi Road Korangi)",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.823197,
+    "lng": 67.138219,
+    "aliases": [
+      "Abuzar Bakery",
+      "Abu Zar Bakery",
+      "New Abuzar Bakery"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:abuzar-shehzad",
+    "name": "Shehzad Abuzar Bakery (Korangi)",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.826593,
+    "lng": 67.127606,
+    "aliases": [
+      "Shehzad Abuzar"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:abuzar-rana",
+    "name": "Rana Abuzar Bakery",
+    "category": "BAKERY",
+    "area": "Korangi",
+    "lat": 24.80587,
+    "lng": 67.1542,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:jahanzaib-korangi-main",
+    "name": "Jahanzaib Haleem (Main Korangi / Landhi Road)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.82342,
+    "lng": 67.13895,
+    "aliases": [
+      "Jahanzaib Haleem",
+      "Jehanzaib Haleem Korangi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:alharmain-korangi",
+    "name": "Al Harmain Biryani (Landhi Road Korangi)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.82353,
+    "lng": 67.13774,
+    "aliases": [
+      "Al Harmain",
+      "Al Harmain Biryani"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:student-saddar",
+    "name": "Student Biryani (Saddar)",
+    "category": "RESTAURANT",
+    "area": "Saddar",
+    "lat": 24.864879,
+    "lng": 67.031481,
+    "aliases": [
+      "Student Biryani"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:student-brooks",
+    "name": "Student Biryani (near Brooks / Korangi)",
+    "category": "RESTAURANT",
+    "area": "Korangi",
+    "lat": 24.835322,
+    "lng": 67.099561,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:student-bahadurabad",
+    "name": "Student Biryani (Bahadurabad side)",
+    "category": "RESTAURANT",
+    "area": "Bahadurabad",
+    "lat": 24.88149,
+    "lng": 67.066128,
+    "aliases": [],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:coast-guard-chowrangi",
+    "name": "Coast Guard Chowrangi",
+    "category": "CHOWK",
+    "area": "Korangi",
+    "lat": 24.81964,
+    "lng": 67.147587,
+    "aliases": [
+      "Coastguard Chowrangi",
+      "Postgrad side Coast Guard",
+      "CG Chowrangi"
+    ],
+    "source": "nominatim"
+  },
+  {
+    "id": "khi:jpmc",
+    "name": "Jinnah Postgraduate Medical Centre (JPMC)",
+    "category": "HOSPITAL_CLINIC",
+    "area": "Shahrah-e-Faisal",
+    "lat": 24.85,
+    "lng": 67.05,
+    "aliases": [
+      "Postgraduate Chowrangi",
+      "Post Grad Chowrangi",
+      "JPMC",
+      "Jinnah Hospital Karachi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-karachi-banquet",
+    "name": "Karachi Banquet (Coast Guard Korangi 2.5)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.809338,
+    "lng": 67.151685,
+    "aliases": [
+      "Karachi Banquet Korangi"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-clock-tower",
+    "name": "Clock Tower Banquet (Coast Guard)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.80905,
+    "lng": 67.15094,
+    "aliases": [
+      "Clock Towers Banquet"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-rani-mahal",
+    "name": "Rani Mahal Banquet (Coast Guard Chowrangi)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.81055,
+    "lng": 67.15161,
+    "aliases": [
+      "Rani Mahal"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-pari",
+    "name": "Pari Banquet (Coast Guard)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.8104,
+    "lng": 67.15095,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-al-qasr",
+    "name": "Al Qasr Banquet (Sector 48-E)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.81033,
+    "lng": 67.15014,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-maryam",
+    "name": "Maryam Banquet (Coast Guard)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.81253,
+    "lng": 67.14952,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-noor-mahal",
+    "name": "Noor Mahal Banquet (Coast Guard)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.81945,
+    "lng": 67.14871,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-forever",
+    "name": "Forever Banquet (Coast Guard Chowrangi)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.8198,
+    "lng": 67.1497,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-wania",
+    "name": "Wania Banquet (Coast Guard)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.81057,
+    "lng": 67.15147,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-ayesha",
+    "name": "Ayesha Marriage Hall (Korangi)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.82919,
+    "lng": 67.15286,
+    "aliases": [
+      "Ayesha Marrige Hall"
+    ],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-quaid-shadi",
+    "name": "Quaid Shadi Hall (Korangi)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.82915,
+    "lng": 67.13852,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:hall-city-palace",
+    "name": "City Palace Lawn (Korangi 6)",
+    "category": "LANDMARK",
+    "area": "Korangi",
+    "lat": 24.822565,
+    "lng": 67.180884,
+    "aliases": [],
+    "source": "web"
+  },
+  {
+    "id": "khi:hanif-rajput-cp6",
+    "name": "Ahmed Hanif Rajput Pakwan and Restaurant",
+    "category": "RESTAURANT",
+    "area": "Malir Cantt",
+    "lat": 24.9329237,
+    "lng": 67.1815591,
+    "aliases": [
+      "Hanif Rajput",
+      "Ahmed Hanif Rajput",
+      "Hanif Rajput Restaurant",
+      "Hanif Rajput Pakwan",
+      "CP6 restaurant",
+      "Check Post 6 restaurant",
+      "Hanif Rajput Check Post 6"
+    ],
+    "source": "malir-directory"
+  },
+  {
+    "id": "khi:malir-cp6",
+    "name": "Malir Cantt Check Post 6",
+    "category": "LANDMARK",
+    "area": "Malir Cantt",
+    "lat": 24.9342727,
+    "lng": 67.1773624,
+    "aliases": [
+      "Check Post 6",
+      "Checkpost 6",
+      "CP6",
+      "CP 6",
+      "Check Post No 6",
+      "Gate 6 Malir Cantt"
+    ],
+    "source": "malir-directory"
+  },
+  {
+    "id": "khi:mustufa-masjid-35a",
+    "name": "Mustufa Masjid",
+    "category": "MOSQUE",
+    "area": "Korangi Sector 35/A",
+    "lat": 24.83348,
+    "lng": 67.154027,
+    "aliases": [
+      "Mustafa Masjid",
+      "Jama Masjid Al Mustafa",
+      "Jamia Masjid Al Mustafa",
+      "Al Mustafa Masjid",
+      "Mustufa Masjid Sector 35",
+      "Mustafa Masjid Zaman Town",
+      "جامع مسجد المصطفی"
+    ],
+    "source": "place-directory"
+  },
+  {
+    "id": "khi:mustafa-masjid-bilal",
+    "name": "Mustafa Masjid",
+    "category": "MOSQUE",
+    "area": "Hazrat Bilal Colony, Korangi",
+    "lat": 24.846156,
+    "lng": 67.136451,
+    "aliases": [
+      "Mustufa Masjid Bilal Colony",
+      "MUSTAFA MASJID Korangi Industrial"
+    ],
+    "source": "place-directory"
+  },
+  {
+    "id": "khi:khadija-masjid-35a",
+    "name": "Masjid Hazrat Khadijatul Kubra",
+    "category": "MOSQUE",
+    "area": "Labor Square, Sector 35/A Korangi",
+    "lat": 24.838625,
+    "lng": 67.149303,
+    "aliases": [
+      "Khadijatul Kubra Masjid",
+      "Khadija Masjid Sector 35"
+    ],
+    "source": "place-directory"
+  }
+]

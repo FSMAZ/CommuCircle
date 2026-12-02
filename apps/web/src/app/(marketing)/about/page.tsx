@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "About",
   description:
-    "The story behind CommuCircle, a trusted circle for people who already share a workplace, campus, and daily road.",
+    "About CommuCircle — Pakistan’s trusted daily commute sharing circle for workplaces and campuses. Why we built calmer, verified shared journeys.",
   path: "/about",
   image: "/images/landing/morning-street.jpg",
 });

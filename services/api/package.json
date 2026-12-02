@@ -20,7 +20,7 @@
     "seed:korangi-landhi": "node prisma/seed-korangi-landhi-corridor.js",
     "db:wipe-users": "npx ts-node --transpile-only prisma/wipe-users.ts",
     "corridor-promotion:dry-run": "npx ts-node --transpile-only prisma/corridor-promotion-cli.ts",
-    "test": "node --require ts-node/register/transpile-only --test src/common/phone.util.spec.ts src/common/json-merge.spec.ts src/common/onboarding.spec.ts src/common/profile.spec.ts src/common/profile-patch.spec.ts src/common/location-patch.spec.ts src/common/captain-setup.spec.ts src/common/launch-routing.spec.ts src/common/production-safety.spec.ts src/common/production-security.spec.ts src/common/text-sanitize.spec.ts src/common/cors-origin.spec.ts src/common/upload-file.spec.ts src/common/crypto.util.spec.ts src/careers/cv-file.spec.ts src/geo/nominatim.spec.ts src/geo/photon-search.spec.ts src/routing/osrm.spec.ts src/daily-routes/corridor-fingerprint.spec.ts src/daily-routes/corridor-route-bridge.spec.ts src/daily-routes/corridor-promotion.spec.ts src/discovery/phase9-discovery.spec.ts src/tracking/partner-visibility.spec.ts src/phase10-chat-trips-realtime.spec.ts src/phase11-regression.spec.ts src/me/onboarding.spec.ts ../../packages/domain/src/launch.spec.ts ../../apps/web/src/features/onboarding/onboarding-payload.spec.ts ../../apps/web/src/features/location/location.spec.ts ../../apps/web/src/features/routes/routing.spec.ts src/pricing/fare-formula.spec.ts"
+    "test": "node --require ts-node/register/transpile-only --test src/common/phone.util.spec.ts src/common/json-merge.spec.ts src/common/onboarding.spec.ts src/common/profile.spec.ts src/common/profile-patch.spec.ts src/common/location-patch.spec.ts src/common/captain-setup.spec.ts src/common/launch-routing.spec.ts src/common/production-safety.spec.ts src/common/production-security.spec.ts src/common/text-sanitize.spec.ts src/common/cors-origin.spec.ts src/common/upload-file.spec.ts src/common/crypto.util.spec.ts src/careers/cv-file.spec.ts src/geo/nominatim.spec.ts src/geo/photon-search.spec.ts src/geo/karachi-city-search.spec.ts src/routing/osrm.spec.ts src/daily-routes/corridor-fingerprint.spec.ts src/daily-routes/corridor-route-bridge.spec.ts src/daily-routes/corridor-promotion.spec.ts src/discovery/phase9-discovery.spec.ts src/tracking/partner-visibility.spec.ts src/phase10-chat-trips-realtime.spec.ts src/phase11-regression.spec.ts src/chat/connect-messaging.spec.ts src/me/onboarding.spec.ts ../../packages/domain/src/launch.spec.ts ../../apps/web/src/features/onboarding/onboarding-payload.spec.ts ../../apps/web/src/features/location/location.spec.ts ../../apps/web/src/features/routes/routing.spec.ts src/pricing/fare-formula.spec.ts src/malir-geo/malir-geo.spec.ts"
   },
   "prisma": {
     "seed": "node prisma/ensure-admin.js"
@@ -34,14 +34,17 @@
     "@nestjs/platform-socket.io": "^11.1.6",
     "@nestjs/websockets": "^11.1.6",
     "@prisma/client": "^6.14.0",
+    "@socket.io/redis-adapter": "^8.3.0",
     "argon2": "^0.43.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
     "cookie-parser": "^1.4.7",
     "firebase-admin": "^14.2.0",
     "google-auth-library": "^10.3.0",
+    "ioredis": "^6.1.0",
     "multer": "^2.0.2",
     "nodemailer": "^10.0.13",
+    "pg": "^8",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "socket.io": "^4.8.1",
@@ -55,6 +58,7 @@
     "@types/multer": "^2.0.0",
     "@types/node": "^22.17.2",
     "@types/nodemailer": "^7.0.12",
+    "@types/pg": "^8.23.1",
     "prisma": "^6.14.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"

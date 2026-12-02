@@ -14,7 +14,9 @@ export type SharedRoute = {
 };
 
 const MAX_STOPS = 20;
-const MAX_LABEL = 80;
+const MAX_LABEL = 48;
+/** Keep share links short for WhatsApp / SMS; road geometry is fetched on open. */
+const MAX_SHARE_URL = 1800;
 const MAX_POLYLINE = 12000;
 
 function roundCoord(value: number): number {
@@ -123,12 +125,44 @@ export function decodeSharedRoute(token: string): SharedRoute | null {
   return { start, end, stops, polyline };
 }
 
-/** CommuCircle page. Drops the road line if the link would be too long for chat apps. */
+/**
+ * CommuCircle share page URL.
+ * Never embeds the road polyline — chat apps truncate long links and break the
+ * token. The share page rebuilds the road line from start/stops/end on open.
+ */
 export function buildCommuCircleShareUrl(origin: string, route: SharedRoute): string {
   const base = origin.replace(/\/$/, "");
-  let href = `${base}/share/route?d=${encodeSharedRoute(route)}`;
-  if (href.length > 7000 && route.polyline) {
-    href = `${base}/share/route?d=${encodeSharedRoute({ ...route, polyline: null })}`;
+  const compact: SharedRoute = {
+    start: {
+      label: cleanLabel(route.start.label, "Start"),
+      lat: route.start.lat,
+      lng: route.start.lng,
+    },
+    end: {
+      label: cleanLabel(route.end.label, "Destination"),
+      lat: route.end.lat,
+      lng: route.end.lng,
+    },
+    stops: route.stops.slice(0, MAX_STOPS).map((stop, i) => ({
+      label: cleanLabel(stop.label, `Stop ${i + 1}`),
+      lat: stop.lat,
+      lng: stop.lng,
+    })),
+    polyline: null,
+  };
+  let href = `${base}/share/route?d=${encodeSharedRoute(compact)}`;
+  // If labels are still too long for chat apps, keep coords and shorten labels further.
+  if (href.length > MAX_SHARE_URL) {
+    const tighter: SharedRoute = {
+      start: { ...compact.start, label: compact.start.label.slice(0, 24) || "Start" },
+      end: { ...compact.end, label: compact.end.label.slice(0, 24) || "Destination" },
+      stops: compact.stops.map((s, i) => ({
+        ...s,
+        label: s.label.slice(0, 20) || `Stop ${i + 1}`,
+      })),
+      polyline: null,
+    };
+    href = `${base}/share/route?d=${encodeSharedRoute(tighter)}`;
   }
   return href;
 }
