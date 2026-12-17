@@ -1,11 +1,16 @@
 "use client";
 
-import { Button } from "@commucircle/ui";
+import { ArrowRight, Check, MailOpen, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { AuthInput, AuthLabel } from "@/components/auth/auth-field";
+import {
+  AuthIconHero,
+  OtpBoxes,
+  authPill,
+  useCountdown,
+} from "@/components/auth/auth-art";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthGate } from "@/features/auth/auth-gate";
 import {
@@ -23,6 +28,7 @@ function VerifyEmailForm() {
   const [devCode, setDevCode] = useState<string | null>(null);
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const timer = useCountdown(45);
 
   useEffect(() => {
     void requestEmailVerification()
@@ -73,65 +79,92 @@ function VerifyEmailForm() {
 
   return (
     <AuthShell
-      premium
-      title="Verify your email"
-      subtitle="A short code keeps your circle yours."
+      title="Check your inbox"
+      subtitle="We've sent a 6-digit code to your email. Pop it in below and you're through."
+      hero={<AuthIconHero icon={MailOpen} corner={Check} />}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
         {hint ? (
-          <p className="text-center text-[13px] text-[var(--color-fg-muted)]">
+          <p className="-mt-2 text-center text-[13px] font-medium text-[var(--cc-color-3)]">
             {hint}
           </p>
         ) : null}
 
         {devCode ? (
-          <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-4 py-3 text-center">
-            <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-[var(--color-brand)]">
+          <div className="rounded-[18px] border border-dashed border-[color-mix(in_srgb,var(--cc-color-3)_45%,transparent)] bg-[color-mix(in_srgb,var(--cc-color-2)_12%,transparent)] px-4 py-3 text-center">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--cc-color-3)] uppercase">
               Local test code
             </p>
-            <p className="mt-1 font-[family-name:var(--font-display)] text-[1.75rem] font-semibold tracking-[0.2em] text-[var(--color-fg)]">
-              {devCode}
-            </p>
-            <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
-              Email isn’t connected yet. This code is already filled in.
+            <p className="mt-1 text-[12.5px] text-[var(--color-fg-muted)]">
+              Email isn&apos;t connected yet, so we&apos;ve filled it in for
+              you.
             </p>
           </div>
         ) : null}
 
         <div>
-          <AuthLabel htmlFor="otp">Verification code</AuthLabel>
-          <AuthInput
+          <label
+            htmlFor="otp"
+            className="mb-2 block text-center text-[12px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase"
+          >
+            Verification code
+          </label>
+          <OtpBoxes
             id="otp"
             name="otp"
             value={otp}
-            onChange={(e) =>
-              setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
-            }
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            placeholder="6-digit code"
-            maxLength={6}
-            required
+            onChange={setOtp}
             disabled={status === "loading"}
+            invalid={status === "error"}
           />
         </div>
+
         {error ? (
-          <p className="text-[13px] text-[var(--color-danger)]" role="alert">
+          <p
+            className="text-center text-[13px] text-[var(--color-danger)]"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
-        <Button type="submit" size="lg" className="w-full" disabled={status === "loading"}>
-          {status === "loading" ? "Checking…" : "Continue"}
-        </Button>
+
         <button
-          type="button"
-          onClick={() => void resend()}
-          className="text-center text-[13px] text-[var(--color-fg-muted)] transition-opacity hover:opacity-70"
+          type="submit"
+          className={authPill}
+          disabled={status === "loading"}
         >
-          Resend code
+          {status === "loading" ? "Checking…" : "Verify and continue"}
+          {status === "loading" ? null : (
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          )}
         </button>
-        <p className="text-center text-[13px] text-[var(--color-fg-muted)]">
-          <Link href={routes.signIn} className="text-[var(--color-fg)]">
+
+        <p className="text-center text-[13.5px] text-[var(--color-fg-muted)]">
+          Didn&apos;t get it?{" "}
+          {timer.left > 0 ? (
+            <span className="font-medium text-[var(--color-fg-secondary)] tabular-nums">
+              Resend in {timer.label}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                timer.restart();
+                void resend();
+              }}
+              className="inline-flex items-center gap-1 font-semibold text-[var(--cc-color-3)] transition-colors hover:text-[var(--cc-color-1)]"
+            >
+              <RotateCw className="size-3.5" />
+              Send a new code
+            </button>
+          )}
+        </p>
+        <p className="-mt-2 text-center text-[12.5px] text-[var(--color-fg-muted)]">
+          Check spam too, it sometimes lands there.{" "}
+          <Link
+            href={routes.signIn}
+            className="font-medium text-[var(--cc-color-1)] underline-offset-4 hover:underline"
+          >
             Use a different account
           </Link>
         </p>

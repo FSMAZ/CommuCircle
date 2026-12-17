@@ -1,6 +1,12 @@
 "use client";
 
-import { Camera, CheckCircle2 } from "lucide-react";
+import {
+  BadgeCheck,
+  Briefcase,
+  Camera,
+  CheckCircle2,
+  IdCard,
+} from "lucide-react";
 import { useRef, useState } from "react";
 
 import { AuthInput, AuthLabel } from "@/components/auth/auth-field";
@@ -121,6 +127,7 @@ export function ProfileSetupWizard({
       <OnboardingShell
         progress={1}
         title="Profile complete"
+        icon={BadgeCheck}
         subtitle="You're ready to find seats and connect with your circle."
         stepLabel="Done"
       >
@@ -142,6 +149,7 @@ export function ProfileSetupWizard({
     <OnboardingShell
       progress={progress}
       title={step === 1 ? "Where you work" : "Verify identity"}
+      icon={step === 1 ? Briefcase : IdCard}
       subtitle={
         step === 1
           ? "Company, role, and a photo so Captains recognize you."

@@ -1,5 +1,6 @@
 "use client";
 
+import { CarFront } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -169,6 +170,7 @@ function DriverSetupFlow() {
       progress={progress}
       title={meta.title}
       subtitle={meta.subtitle}
+      icon={CarFront}
       canBack={canBack}
       onBack={goBack}
       saving={saving}

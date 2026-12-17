@@ -36,6 +36,7 @@ import { PremiumAtmosphere } from "@/components/app/premium-atmosphere";
 import { ScreenIntro, useScreenIntro } from "@/components/app/screen-intro";
 import { BrandLogo } from "@/components/brand-logo";
 import { APP_NAME } from "@/constants/app";
+import { signInReturningHere } from "@/features/auth/session";
 import { routes } from "@/constants/routes";
 import { estimateSeatFarePkr } from "@/lib/commute-pricing";
 import { AuthGate } from "@/features/auth/auth-gate";
@@ -170,7 +171,7 @@ function DriverGate({ children }: { children: ReactNode }) {
         }
         setOk(true);
       })
-      .catch(() => router.replace(routes.signIn));
+      .catch(() => router.replace(signInReturningHere()));
   }, [router]);
 
   if (!ok) {

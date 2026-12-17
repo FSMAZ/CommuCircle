@@ -1,5 +1,6 @@
 "use client";
 
+import { Armchair } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -219,6 +220,7 @@ function RiderSetupFlow() {
       progress={progress}
       title={meta.title}
       subtitle={meta.subtitle}
+      icon={Armchair}
       canBack={canBack}
       onBack={goBack}
       saving={saving}

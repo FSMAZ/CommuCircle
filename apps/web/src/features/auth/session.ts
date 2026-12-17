@@ -129,3 +129,16 @@ function guessDeviceLabel() {
   if (/Windows/i.test(ua)) return "Windows PC";
   return "This device";
 }
+
+/**
+ * Sign-in URL that brings the person back to the page they were on, so a
+ * link from the website into the dashboard still lands in the right place.
+ */
+export function signInReturningHere(): string {
+  if (typeof window === "undefined") return routes.signIn;
+  const here = `${window.location.pathname}${window.location.search}`;
+  const path = safeReturnPath(here);
+  return path && path !== "/"
+    ? `${routes.signIn}?next=${encodeURIComponent(path)}`
+    : routes.signIn;
+}

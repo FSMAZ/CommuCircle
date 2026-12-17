@@ -5,7 +5,7 @@ import { ArrowRight, Leaf, ShieldCheck, Users, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { routes } from "@/constants/routes";
+import { appTab, routes } from "@/constants/routes";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -130,14 +130,14 @@ export function HomeHero() {
               className="short:mt-5 mt-8 flex flex-wrap items-center gap-3"
             >
               <Link
-                href={routes.signUp}
+                href={appTab("find")}
                 className="group inline-flex h-12 items-center gap-2 rounded-full bg-[var(--cc-color-3)] px-6 text-[15px] font-semibold text-white shadow-[0_10px_30px_-10px_rgba(0,158,70,0.8)] transition hover:bg-[var(--cc-color-2)]"
               >
                 Find a ride
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
-                href={routes.signUp}
+                href={appTab("driver")}
                 className="inline-flex h-12 items-center rounded-full border border-white/70 bg-white px-6 text-[15px] font-semibold text-[var(--cc-color-1)] transition hover:bg-white/90"
               >
                 Share a ride

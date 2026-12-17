@@ -4,9 +4,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { getMe, refreshSession } from "@/features/auth/api";
-import { pathAfterAuth, pathForNextStep } from "@/features/auth/session";
+import {
+  pathAfterAuth,
+  pathForNextStep,
+  signInReturningHere,
+} from "@/features/auth/session";
 import { pathAfterOnboardingComplete } from "@/features/launch/launch-routing";
-import { isProductLaunched, isProductPreLaunch } from "@/hooks/use-launch-state";
+import {
+  isProductLaunched,
+  isProductPreLaunch,
+} from "@/hooks/use-launch-state";
 import { routes } from "@/constants/routes";
 import type { MeResponse, NextStep } from "@/types/api";
 import { ApiError } from "@/services/api/client";
@@ -77,7 +84,8 @@ export function AuthGate({ children, expectStep }: AuthGateProps) {
         setMe(profile);
         setReady(true);
       } catch {
-        if (!cancelled) router.replace(routes.signIn);
+        // Remember where they were heading, so signing in lands them back here.
+        if (!cancelled) router.replace(signInReturningHere());
       }
     })();
 
@@ -89,7 +97,9 @@ export function AuthGate({ children, expectStep }: AuthGateProps) {
   if (!ready || !me) {
     return (
       <div className="flex min-h-svh items-center justify-center bg-[var(--color-bg)]">
-        <p className="text-[15px] text-[var(--color-fg-muted)]">Just a moment…</p>
+        <p className="text-[15px] text-[var(--color-fg-muted)]">
+          Just a moment…
+        </p>
       </div>
     );
   }

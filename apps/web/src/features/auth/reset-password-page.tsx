@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@commucircle/ui";
+import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
@@ -10,6 +10,7 @@ import {
   AuthLabel,
   AuthPasswordInput,
 } from "@/components/auth/auth-field";
+import { AuthIconHero, OtpBoxes, authPill } from "@/components/auth/auth-art";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { resetPassword } from "@/features/auth/api";
 import { routes } from "@/constants/routes";
@@ -21,6 +22,7 @@ function ResetForm() {
   const presetEmail = params.get("email") ?? "";
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,13 +64,11 @@ function ResetForm() {
       </div>
       <div>
         <AuthLabel htmlFor="otp">Reset code</AuthLabel>
-        <AuthInput
+        <OtpBoxes
           id="otp"
           name="otp"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          placeholder="6-digit code"
-          required
+          value={code}
+          onChange={setCode}
           disabled={status === "loading"}
         />
       </div>
@@ -88,18 +88,20 @@ function ResetForm() {
           {error}
         </p>
       ) : null}
-      <Button
+      <button
         type="submit"
-        size="lg"
-        className="w-full"
+        className={authPill}
         disabled={status === "loading"}
       >
-        {status === "loading" ? "Updating…" : "Update password"}
-      </Button>
+        {status === "loading" ? "Saving…" : "Save new password"}
+        {status === "loading" ? null : (
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+        )}
+      </button>
       <p className="text-center text-[13px] text-[var(--color-fg-muted)]">
         <Link
           href={routes.signIn}
-          className="inline-flex min-h-11 items-center text-[var(--color-fg)]"
+          className="inline-flex min-h-11 items-center font-semibold text-[var(--cc-color-1)] underline-offset-4 hover:underline"
         >
           Back to sign in
         </Link>
@@ -111,8 +113,9 @@ function ResetForm() {
 export function ResetPasswordPage() {
   return (
     <AuthShell
-      title="Choose a new password"
-      subtitle="Enter the code from your email, then set something you’ll remember."
+      title="Set a new password"
+      subtitle="Type the code from your email, then pick a password you'll remember."
+      hero={<AuthIconHero icon={KeyRound} corner={ShieldCheck} />}
     >
       <Suspense
         fallback={

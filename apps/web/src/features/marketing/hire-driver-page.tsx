@@ -33,7 +33,7 @@ import {
 } from "@/components/marketing/screen";
 import { SectionScroller } from "@/components/marketing/section-scroller";
 import { SiteShell } from "@/components/marketing/site-shell";
-import { routes } from "@/constants/routes";
+import { appTab, routes } from "@/constants/routes";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const DRAFT_KEY = "cc-hire-driver-draft";
@@ -364,7 +364,7 @@ export function HireDriverPage() {
           eyebrow="Start with your shift"
           title="Tell us your route and your hours. We'll do the looking."
           body="It's free to post a request. You only commit once you've met the driver and agreed the terms."
-          primary={{ href: routes.signUp, label: "Post a request" }}
+          primary={{ href: appTab("need-driver"), label: "Post a request" }}
           secondary={{
             href: routes.shareRide,
             label: "I'd rather share my car",

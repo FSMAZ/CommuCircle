@@ -32,6 +32,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { signInReturningHere } from "@/features/auth/session";
 import { routes } from "@/constants/routes";
 import { getMe, refreshSession } from "@/features/auth/api";
 import {
@@ -56,6 +57,11 @@ import {
   pillSecondary,
 } from "@/components/app/app-ui";
 import { MemberProfileTab } from "@/features/dashboard/member-profile-tab";
+import {
+  FEATURE_ENTERED_EVENT,
+  hasEnteredFeature,
+} from "@/components/app/feature-landing";
+import { memberFeatureLandings } from "@/features/dashboard/feature-landings";
 import { memberScreenIntros } from "@/features/dashboard/screen-intros";
 import { MemberSettingsPanel } from "@/features/dashboard/member-settings-panel";
 import { HireDriverPanel } from "@/features/dashboard/hire-driver-panel";
@@ -289,11 +295,24 @@ export function MemberDashboardFlow() {
     if (
       activeTab === "find" &&
       profile &&
-      !isExtendedProfileComplete(profile)
+      !isExtendedProfileComplete(profile) &&
+      // First visit shows the Find landing; the profile prompt follows it.
+      hasEnteredFeature("find")
     ) {
       setProfileSetupOpen(true);
     }
   }, [activeTab, profile]);
+
+  useEffect(() => {
+    function onEntered(e: Event) {
+      const id = (e as CustomEvent<string>).detail;
+      if (id === "find" && profile && !isExtendedProfileComplete(profile)) {
+        setProfileSetupOpen(true);
+      }
+    }
+    window.addEventListener(FEATURE_ENTERED_EVENT, onEntered);
+    return () => window.removeEventListener(FEATURE_ENTERED_EVENT, onEntered);
+  }, [profile]);
 
   if (loading || !dash || !profile) {
     return (
@@ -544,6 +563,7 @@ export function MemberDashboardFlow() {
           }
           hideContent={hideContent}
           intros={memberScreenIntros}
+          landings={memberFeatureLandings}
           mapOverlay={
             hideContent ? (
               <MemberRouteBuilderOverlay
@@ -1131,7 +1151,8 @@ function MemberGate({ children }: { children: ReactNode }) {
         }
         setOk(true);
       } catch {
-        router.replace(routes.signIn);
+        // Not signed in: send them to sign in, then straight back to this tab.
+        router.replace(signInReturningHere());
       }
     })();
   }, [router]);

@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import type { LucideIcon } from "lucide-react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -16,9 +17,12 @@ type OnboardingShellProps = {
   children: ReactNode;
   footer?: ReactNode;
   saving?: boolean;
+  /** Animated icon shown beside the step title. */
+  icon?: LucideIcon;
 };
 
 export function OnboardingShell({
+  icon: StepIcon,
   progress,
   title,
   subtitle,
@@ -94,6 +98,31 @@ export function OnboardingShell({
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="mb-6 sm:mb-8"
         >
+          {StepIcon ? (
+            <div className="relative mb-4 grid size-14 place-items-center">
+              {!reduce ? (
+                <motion.span
+                  aria-hidden
+                  className="absolute inset-0 rounded-[20px] bg-[color-mix(in_srgb,var(--cc-color-2)_30%,transparent)]"
+                  initial={{ scale: 0.8, opacity: 0.8 }}
+                  animate={{ scale: 1.35, opacity: 0 }}
+                  transition={{
+                    duration: 2.2,
+                    repeat: Infinity,
+                    ease: "easeOut",
+                  }}
+                />
+              ) : null}
+              <motion.span
+                initial={reduce ? false : { scale: 0.5, rotate: -12 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 280, damping: 15 }}
+                className="relative grid size-14 place-items-center rounded-[20px] bg-[linear-gradient(145deg,var(--cc-color-3),var(--cc-color-1))] text-white shadow-[0_14px_28px_-12px_rgba(2,88,51,0.8)]"
+              >
+                <StepIcon className="size-6" strokeWidth={1.9} />
+              </motion.span>
+            </div>
+          ) : null}
           <h1 className="font-[family-name:var(--font-display)] text-[1.7rem] leading-[1.1] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)] sm:text-[2rem]">
             {title}
           </h1>

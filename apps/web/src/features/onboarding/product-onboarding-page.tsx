@@ -1,5 +1,12 @@
 "use client";
 
+import {
+  BadgeCheck,
+  Check,
+  HeartHandshake,
+  MapPinned,
+  UserRound,
+} from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -74,6 +81,13 @@ const COMPANY_OPTIONS = [
 type GenderId = (typeof GENDER_OPTIONS)[number]["id"];
 type CompanyPrefId = (typeof COMPANY_OPTIONS)[number]["id"];
 
+const STEP_ICONS = {
+  identity: UserRound,
+  location: MapPinned,
+  preferences: HeartHandshake,
+  confirm: BadgeCheck,
+} as const;
+
 function ChoicePill({
   label,
   selected,
@@ -88,13 +102,14 @@ function ChoicePill({
       type="button"
       onClick={onClick}
       className={[
-        "min-h-11 rounded-full px-4 text-[13px] font-medium transition",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition-all active:scale-95",
         selected
-          ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-          : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
+          ? "bg-[var(--cc-color-1)] text-white shadow-[0_10px_20px_-12px_rgba(2,88,51,0.9)]"
+          : "bg-[var(--color-bg-elevated)] text-[var(--cc-color-1)] ring-1 ring-[var(--color-border-strong)] hover:ring-[var(--cc-color-3)]",
       ].join(" ")}
       aria-pressed={selected}
     >
+      {selected ? <Check className="size-3.5" strokeWidth={3} /> : null}
       {label}
     </button>
   );
@@ -434,6 +449,7 @@ function OnboardingFlow() {
       progress={progress}
       title={meta.title}
       subtitle={meta.subtitle}
+      icon={STEP_ICONS[step]}
       stepLabel={`Step ${stepIndex + 1} of ${sequence.length}`}
       canBack={canBack}
       onBack={goBack}

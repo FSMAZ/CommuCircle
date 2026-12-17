@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarDays } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -292,6 +293,7 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
 
   return (
     <OnboardingShell
+      icon={CalendarDays}
       progress={mode === "onboarding" ? 0.85 : 1}
       stepLabel={mode === "onboarding" ? "Route & schedule" : undefined}
       title={

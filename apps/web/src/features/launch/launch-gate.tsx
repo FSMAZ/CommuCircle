@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { signInReturningHere } from "@/features/auth/session";
 import { routes } from "@/constants/routes";
 import { getMe } from "@/features/auth/api";
 import { isProductPreLaunch } from "@/hooks/use-launch-state";
@@ -37,7 +38,7 @@ export function LaunchGate({ children }: LaunchGateProps) {
         }
         setAllowed(true);
       } catch {
-        if (!cancelled) router.replace(routes.signIn);
+        if (!cancelled) router.replace(signInReturningHere());
       }
     })();
     return () => {

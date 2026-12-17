@@ -12,21 +12,23 @@ export const STEP_META: Record<
   { title: string; subtitle: string }
 > = {
   identity: {
-    title: "Let’s start with you",
+    title: "First, a little about you",
     subtitle:
-      "Your name, contact, CNIC, and work details. Same foundation for every member.",
+      "Your name, number and where you work. It's what people see before they share a car with you.",
   },
   location: {
-    title: "Your daily journey",
-    subtitle: "Set start, end, stops, and when you travel each week.",
+    title: "Where does your day go?",
+    subtitle:
+      "Where you start, where you end up, and the days you make the trip. We match you on this.",
   },
   preferences: {
-    title: "Who you ride with",
-    subtitle: "Your gender and who you prefer to share the journey with.",
+    title: "Who you're comfortable with",
+    subtitle:
+      "Tell us who you'd rather share the ride with. You can change this whenever you like.",
   },
   confirm: {
-    title: "You’re almost in",
-    subtitle: "Review once, then join the circle.",
+    title: "That's everything",
+    subtitle: "Have a quick look over it. If it's right, you're in.",
   },
 };
 
@@ -77,10 +79,7 @@ export function normalizeOnboardingStep(
   ) {
     return "location";
   }
-  if (
-    step === "preferences" ||
-    step === "notifications"
-  ) {
+  if (step === "preferences" || step === "notifications") {
     return "preferences";
   }
   if (step === "confirm" || step === "finish") {

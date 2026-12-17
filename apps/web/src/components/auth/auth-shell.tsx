@@ -39,6 +39,8 @@ type AuthShellProps = {
   /** Stronger stage for sign-in / sign-up: adds the photo panel on desktop. */
   premium?: boolean;
   aside?: AuthAside;
+  /** Animated badge above the title; centres the step in a card. */
+  hero?: ReactNode;
 };
 
 export function AuthShell({
@@ -47,6 +49,7 @@ export function AuthShell({
   children,
   premium = false,
   aside = defaultAside,
+  hero,
 }: AuthShellProps) {
   const reduce = useReducedMotion();
 
@@ -79,21 +82,26 @@ export function AuthShell({
 
         <main
           id="main-content"
-          className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-10"
+          className="short:py-3 relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-10"
         >
           <motion.div
             className={[
               "flex w-full max-w-[22.5rem] flex-col sm:max-w-[25rem] md:max-w-[27rem]",
-              premium
-                ? "rounded-[28px] bg-[var(--color-bg-elevated)] px-5 py-7 shadow-[0_30px_70px_-40px_rgba(2,88,51,0.45)] ring-1 ring-[var(--color-border)] sm:px-8 sm:py-9 lg:bg-transparent lg:px-2 lg:shadow-none lg:ring-0"
-                : "",
+              hero && !premium
+                ? "short:py-5 rounded-[30px] bg-[var(--color-bg-elevated)] px-5 py-8 text-center shadow-[0_30px_70px_-40px_rgba(2,88,51,0.5)] ring-1 ring-[var(--color-border)] sm:px-9 sm:py-10"
+                : premium
+                  ? "rounded-[28px] bg-[var(--color-bg-elevated)] px-5 py-7 shadow-[0_30px_70px_-40px_rgba(2,88,51,0.45)] ring-1 ring-[var(--color-border)] sm:px-8 sm:py-9 lg:bg-transparent lg:px-2 lg:shadow-none lg:ring-0"
+                  : "",
             ].join(" ")}
             initial={reduce ? false : { opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease }}
           >
+            {hero ? (
+              <div className="short:-my-3 short:scale-[0.8] mb-5">{hero}</div>
+            ) : null}
             <motion.h1
-              className="font-[family-name:var(--font-display)] text-[1.9rem] leading-[1.1] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)] sm:text-[2.4rem]"
+              className={`${hero ? "short:text-[1.7rem] text-[1.7rem] sm:text-[2rem]" : "text-[1.9rem] sm:text-[2.4rem]"} font-[family-name:var(--font-display)] leading-[1.1] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]`}
               initial={reduce ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: reduce ? 0 : 0.12, ease }}
@@ -102,7 +110,7 @@ export function AuthShell({
             </motion.h1>
 
             <motion.p
-              className="mt-3 max-w-[24rem] text-[15px] leading-relaxed text-[var(--color-fg-secondary)] sm:text-[16px]"
+              className={`${hero ? "mx-auto" : ""} mt-3 max-w-[24rem] text-[15px] leading-relaxed text-[var(--color-fg-secondary)] sm:text-[16px]`}
               initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: reduce ? 0 : 0.2, ease }}
@@ -111,7 +119,7 @@ export function AuthShell({
             </motion.p>
 
             <motion.div
-              className="mt-8 w-full"
+              className={`${hero ? "short:mt-5 mt-7 text-left" : "mt-8"} w-full`}
               initial={reduce ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: reduce ? 0 : 0.28, ease }}

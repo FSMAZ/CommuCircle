@@ -199,3 +199,15 @@ export const footerColumns = [
     links: [sitePages.companies, sitePages.universities],
   },
 ] as const;
+
+/** Dashboard tabs the public site can send people straight into. */
+export type AppTab =
+  "home" | "find" | "driver" | "walking" | "need-driver" | "my-routes";
+
+/**
+ * Link into a member dashboard tab. Signed-in members land on it directly;
+ * everyone else is sent to sign in (or sign up) and brought back afterwards.
+ */
+export function appTab(tab: AppTab): string {
+  return `${routes.riderDashboard}?tab=${tab}`;
+}

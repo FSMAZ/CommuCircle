@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera } from "lucide-react";
+import { Camera, Check } from "lucide-react";
 import { useRef } from "react";
 
 import { AuthInput, AuthLabel } from "@/components/auth/auth-field";
@@ -35,13 +35,14 @@ function ChoicePill({
       type="button"
       onClick={onClick}
       className={[
-        "min-h-11 rounded-full px-4 text-[13px] font-medium transition",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition-all active:scale-95",
         selected
-          ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-          : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg)]",
+          ? "bg-[var(--cc-color-1)] text-white shadow-[0_10px_20px_-12px_rgba(2,88,51,0.9)]"
+          : "bg-[var(--color-bg-elevated)] text-[var(--cc-color-1)] ring-1 ring-[var(--color-border-strong)] hover:ring-[var(--cc-color-3)]",
       ].join(" ")}
       aria-pressed={selected}
     >
+      {selected ? <Check className="size-3.5" strokeWidth={3} /> : null}
       {label}
     </button>
   );
@@ -94,7 +95,9 @@ export function IdentityStep({
       const { url } = await uploadSetupImage(file);
       onAvatarUploaded(url);
     } catch (err) {
-      onUploadError(err instanceof Error ? err.message : "Photo upload failed.");
+      onUploadError(
+        err instanceof Error ? err.message : "Photo upload failed.",
+      );
     }
   }
 
@@ -106,7 +109,7 @@ export function IdentityStep({
   return (
     <>
       <aside className="rounded-[18px] border border-[color-mix(in_srgb,var(--color-brand)_22%,transparent)] bg-[color-mix(in_srgb,var(--color-brand)_8%,var(--color-bg))] px-4 py-3.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
           One profile. One circle.
         </p>
         <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-fg-secondary)]">
@@ -117,40 +120,40 @@ export function IdentityStep({
       </aside>
 
       {!minimal ? (
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => fileRef.current?.click()}
-          className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]"
-        >
-          {form.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={mediaUrl(form.avatarUrl) ?? form.avatarUrl}
-              alt=""
-              className="size-full object-cover"
-            />
-          ) : (
-            <Camera className="size-5 text-[var(--color-fg-muted)]" />
-          )}
-        </button>
-        <div>
-          <p className="text-[14px] font-medium text-[var(--color-fg)]">
-            Profile photo
-          </p>
-          <p className="text-[12px] text-[var(--color-fg-muted)]">
-            Optional now. Helps your circle recognize you.
-          </p>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => fileRef.current?.click()}
+            className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]"
+          >
+            {form.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={mediaUrl(form.avatarUrl) ?? form.avatarUrl}
+                alt=""
+                className="size-full object-cover"
+              />
+            ) : (
+              <Camera className="size-5 text-[var(--color-fg-muted)]" />
+            )}
+          </button>
+          <div>
+            <p className="text-[14px] font-medium text-[var(--color-fg)]">
+              Profile photo
+            </p>
+            <p className="text-[12px] text-[var(--color-fg-muted)]">
+              Optional now. Helps your circle recognize you.
+            </p>
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => void onPickAvatar(e.target.files?.[0])}
+          />
         </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => void onPickAvatar(e.target.files?.[0])}
-        />
-      </div>
       ) : null}
 
       <div>
@@ -198,72 +201,75 @@ export function IdentityStep({
       </div>
 
       {!minimal ? (
-      <>
-      <div>
-        <AuthLabel htmlFor="nic">CNIC / NIC number</AuthLabel>
-        <AuthInput
-          id="nic"
-          value={form.nic}
-          placeholder="3520212345671"
-          inputMode="numeric"
-          onChange={(e) => onChange({ nic: e.target.value })}
-        />
-        {form.nic.length > 0 && form.nic.trim().length < 5 ? (
-          <p className="mt-2 text-[12px] text-[var(--color-danger)]">
-            Enter your full CNIC number (at least 5 characters) if adding it now.
-          </p>
-        ) : (
-          <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">
-            Optional during onboarding — add now or complete later from your
-            profile.
-          </p>
-        )}
-      </div>
-
-      <div>
-        <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
-          I am a…
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {PERSONA_OPTIONS.map((opt) => (
-            <ChoicePill
-              key={opt.id}
-              label={opt.label}
-              selected={form.persona === opt.id}
-              onClick={() => onChange({ persona: opt.id })}
+        <>
+          <div>
+            <AuthLabel htmlFor="nic">CNIC / NIC number</AuthLabel>
+            <AuthInput
+              id="nic"
+              value={form.nic}
+              placeholder="3520212345671"
+              inputMode="numeric"
+              onChange={(e) => onChange({ nic: e.target.value })}
             />
-          ))}
-        </div>
-      </div>
+            {form.nic.length > 0 && form.nic.trim().length < 5 ? (
+              <p className="mt-2 text-[12px] text-[var(--color-danger)]">
+                Enter your full CNIC number (at least 5 characters) if adding it
+                now.
+              </p>
+            ) : (
+              <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">
+                Optional during onboarding — add now or complete later from your
+                profile.
+              </p>
+            )}
+          </div>
 
-      <div>
-        <AuthLabel htmlFor="employer">Office / company / university</AuthLabel>
-        <AuthInput
-          id="employer"
-          value={form.employerName}
-          placeholder="e.g. Chase Up, IBA Karachi, Systems Ltd"
-          onChange={(e) => onChange({ employerName: e.target.value })}
-        />
-      </div>
+          <div>
+            <p className="mb-2 text-[12px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
+              I am a…
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {PERSONA_OPTIONS.map((opt) => (
+                <ChoicePill
+                  key={opt.id}
+                  label={opt.label}
+                  selected={form.persona === opt.id}
+                  onClick={() => onChange({ persona: opt.id })}
+                />
+              ))}
+            </div>
+          </div>
 
-      <div>
-        <AuthLabel htmlFor="designation">Designation / role</AuthLabel>
-        <AuthInput
-          id="designation"
-          value={form.designation}
-          placeholder="e.g. Software engineer, BBA student"
-          onChange={(e) => onChange({ designation: e.target.value })}
-        />
-        <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">
-          Optional but helps your circle know you.
-        </p>
-      </div>
-      </>
+          <div>
+            <AuthLabel htmlFor="employer">
+              Office / company / university
+            </AuthLabel>
+            <AuthInput
+              id="employer"
+              value={form.employerName}
+              placeholder="e.g. Chase Up, IBA Karachi, Systems Ltd"
+              onChange={(e) => onChange({ employerName: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <AuthLabel htmlFor="designation">Designation / role</AuthLabel>
+            <AuthInput
+              id="designation"
+              value={form.designation}
+              placeholder="e.g. Software engineer, BBA student"
+              onChange={(e) => onChange({ designation: e.target.value })}
+            />
+            <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">
+              Optional but helps your circle know you.
+            </p>
+          </div>
+        </>
       ) : null}
 
       {!minimal && isCaptain ? (
         <div className="border-t border-[color-mix(in_srgb,var(--color-border)_70%,transparent)] pt-4">
-          <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-brand)]">
+          <p className="text-[12px] font-semibold tracking-wider text-[var(--color-brand)] uppercase">
             Captain · your car
           </p>
           <p className="mt-1 mb-3 text-[13px] text-[var(--color-fg-muted)]">
@@ -299,7 +305,9 @@ export function IdentityStep({
               />
             </div>
             <div>
-              <AuthLabel htmlFor="veh-plate">License / registration no.</AuthLabel>
+              <AuthLabel htmlFor="veh-plate">
+                License / registration no.
+              </AuthLabel>
               <AuthInput
                 id="veh-plate"
                 value={vehicle.registrationNumber}

@@ -7,6 +7,11 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
 import {
+  FeatureLanding,
+  useFeatureLanding,
+  type FeatureLandingContent,
+} from "@/components/app/feature-landing";
+import {
   ScreenIntro,
   useScreenIntro,
   type ScreenIntroContent,
@@ -53,6 +58,8 @@ type DashboardShellProps = {
   contentLayout?: "rail" | "centered" | "split" | "connect";
   /** First-visit explainers, keyed by tab id. */
   intros?: Record<string, ScreenIntroContent>;
+  /** Tools that open on a full landing page the first time. */
+  landings?: Record<string, FeatureLandingContent>;
 };
 
 /**
@@ -72,6 +79,7 @@ export function DashboardShell({
   mapOverlay,
   contentLayout = "rail",
   intros,
+  landings,
 }: DashboardShellProps) {
   const isCentered = contentLayout === "centered";
   const isSplit = contentLayout === "split";
@@ -79,8 +87,12 @@ export function DashboardShell({
   const mobileTabs = tabs.filter((t) => t.mobilePrimary);
   const activeMeta = tabs.find((t) => t.id === activeTab);
   const [moreOpen, setMoreOpen] = useState(false);
-  const introContent = intros?.[activeTab];
+  const landingContent = landings?.[activeTab];
+  const landing = useFeatureLanding(landingContent ? activeTab : null);
+  const introContent = landingContent ? undefined : intros?.[activeTab];
   const intro = useScreenIntro(introContent ? activeTab : null);
+  const openHelp = landingContent ? landing.reopen : intro.open;
+  const onLanding = Boolean(landingContent) && landing.visible;
   const initial = (userLabel.trim()[0] ?? "C").toUpperCase();
 
   const moreActive = useMemo(
@@ -201,7 +213,7 @@ export function DashboardShell({
             {introContent ? (
               <button
                 type="button"
-                onClick={intro.open}
+                onClick={openHelp}
                 aria-label="What's on this screen?"
                 title="What's on this screen?"
                 className="grid size-8 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
@@ -245,7 +257,7 @@ export function DashboardShell({
           {introContent ? (
             <button
               type="button"
-              onClick={intro.open}
+              onClick={openHelp}
               aria-label="What's on this screen?"
               className="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--cc-color-3)_10%,transparent)] text-[var(--cc-color-3)]"
             >
@@ -263,7 +275,7 @@ export function DashboardShell({
         </header>
 
         {/* Mobile map */}
-        {showMap ? (
+        {showMap && !onLanding ? (
           <div
             className={[
               "relative z-0 min-h-0 lg:hidden",
@@ -277,15 +289,29 @@ export function DashboardShell({
         ) : null}
 
         {/* Desktop: map fills remaining space */}
-        {showMap ? (
+        {showMap && !onLanding ? (
           <div className="relative z-0 hidden min-h-0 min-w-0 flex-1 lg:block">
             <div className="absolute inset-0">{mapPanel}</div>
             {mapOverlay}
           </div>
         ) : null}
 
+        {/* First visit to a tool: its landing page fills the screen */}
+        {onLanding && landingContent ? (
+          <main className="relative z-10 min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 lg:flex lg:items-center lg:px-10 lg:py-8 xl:px-14">
+            <FeatureLanding
+              key={activeTab}
+              content={landingContent}
+              onEnter={landing.enter}
+              onBack={
+                activeTab === "home" ? undefined : () => onTabChange("home")
+              }
+            />
+          </main>
+        ) : null}
+
         {/* Content — hidden on full-map tabs */}
-        {hideContent ? null : (
+        {hideContent || onLanding ? null : (
           <main
             className={[
               "relative z-10 flex flex-col pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:flex-1",

@@ -2,6 +2,7 @@
 
 import { Button } from "@commucircle/ui";
 import dynamic from "next/dynamic";
+import { ArrowLeft, Check, Share2 } from "lucide-react";
 import {
   createContext,
   useCallback,
@@ -1071,21 +1072,20 @@ export function MemberRouteBuilderOverlay({
           className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-[color-mix(in_srgb,var(--color-fg)_18%,transparent)] lg:hidden"
           aria-hidden
         />
-        <div className="flex items-center gap-2 border-b border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-2.5">
-          <Button
+        <div className="flex items-center gap-3 border-b border-[var(--color-border)] px-3 py-3">
+          <button
             type="button"
-            variant="ghost"
-            size="sm"
-            className="h-8 px-2.5 text-[13px]"
             onClick={onBack ?? onDone}
+            aria-label="Back"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--color-bg-muted)] text-[var(--cc-color-1)] transition-colors hover:bg-[color-mix(in_srgb,var(--cc-color-2)_25%,transparent)]"
           >
-            Back
-          </Button>
+            <ArrowLeft className="size-4" />
+          </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold tracking-[-0.02em]">
-              Build route
+            <p className="truncate font-[family-name:var(--font-display)] text-[16px] font-bold tracking-[-0.02em] text-[var(--cc-color-1)]">
+              Route details
             </p>
-            <p className="truncate text-[11px] text-[var(--color-fg-muted)]">
+            <p className="truncate text-[11.5px] text-[var(--color-fg-muted)]">
               {mapPickMode
                 ? "Tap the map to set this point"
                 : draft.home && draft.destination
@@ -1100,22 +1100,23 @@ export function MemberRouteBuilderOverlay({
             mapPickMode ? "hidden lg:flex" : "",
           ].join(" ")}
         >
-          <div className="grid grid-cols-2 gap-1 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-[var(--color-bg-muted)] p-1">
             {(
               [
-                ["fixed", "Scheduled"],
-                ["custom", "Custom"],
+                ["fixed", "Every week"],
+                ["custom", "One-off trip"],
               ] as const
             ).map(([id, label]) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setRouteKind(id)}
+                aria-pressed={draft.routeKind === id}
                 className={[
-                  "rounded-[10px] py-2 text-[12px] font-semibold",
+                  "rounded-full py-2 text-[12.5px] font-semibold transition-all",
                   draft.routeKind === id
-                    ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                    : "text-[var(--color-fg-muted)]",
+                    ? "bg-[var(--cc-color-1)] text-white shadow-[0_8px_18px_-10px_rgba(2,88,51,0.9)]"
+                    : "text-[var(--color-fg-muted)] hover:text-[var(--cc-color-1)]",
                 ].join(" ")}
               >
                 {label}
@@ -1155,7 +1156,7 @@ export function MemberRouteBuilderOverlay({
             </p>
           ) : null}
           {routeSaved ? (
-            <p className="text-[12px] text-[var(--color-brand)]">
+            <p className="text-[12.5px] font-medium text-[var(--cc-color-3)]">
               Route saved.
             </p>
           ) : null}
@@ -1166,10 +1167,9 @@ export function MemberRouteBuilderOverlay({
             mapPickMode ? "hidden lg:block" : "",
           ].join(" ")}
         >
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            className="mb-2 min-h-[44px] w-full"
+            className="mb-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full text-[14px] font-semibold text-[var(--cc-color-1)] ring-1 ring-[var(--color-border-strong)] transition-colors hover:bg-[var(--color-bg-muted)] disabled:opacity-50"
             disabled={!draft.home || !draft.destination}
             onClick={() => {
               if (!sharedRoute) {
@@ -1184,11 +1184,12 @@ export function MemberRouteBuilderOverlay({
               setShareOpen(true);
             }}
           >
+            <Share2 className="size-4" />
             Share route
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            className="min-h-[48px] w-full"
+            className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--cc-color-3)] text-[15px] font-semibold text-white shadow-[0_14px_30px_-16px_rgba(0,158,70,0.95)] transition-colors hover:bg-[var(--cc-color-1)] disabled:opacity-50"
             disabled={routeSaving || !draft.home || !draft.destination}
             onClick={() => {
               void saveRoute().then((ok) => {
@@ -1196,8 +1197,11 @@ export function MemberRouteBuilderOverlay({
               });
             }}
           >
-            {routeSaving ? "Saving…" : "Done"}
-          </Button>
+            {routeSaving ? null : (
+              <Check className="size-4 transition-transform group-hover:scale-125" />
+            )}
+            {routeSaving ? "Saving…" : "Save route"}
+          </button>
         </div>
       </div>
       <RouteShareSheet

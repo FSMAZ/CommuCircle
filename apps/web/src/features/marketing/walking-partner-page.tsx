@@ -28,7 +28,7 @@ import {
 } from "@/components/marketing/screen";
 import { SectionScroller } from "@/components/marketing/section-scroller";
 import { SiteShell } from "@/components/marketing/site-shell";
-import { routes } from "@/constants/routes";
+import { appTab, routes } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -493,10 +493,10 @@ function Closing() {
           </p>
           <div className="short:mt-7 mt-9 flex flex-wrap justify-center gap-3">
             <Link
-              href={routes.signUp}
+              href={appTab("walking")}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[var(--cc-color-1)] transition-colors hover:bg-[var(--cc-color-2)]"
             >
-              Create free account
+              Find a walking partner
               <ArrowRight className="size-4" />
             </Link>
             <Link
