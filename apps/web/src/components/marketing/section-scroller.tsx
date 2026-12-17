@@ -8,22 +8,16 @@ import { useEffect } from "react";
  *
  * - Only runs on screens ≥1024px wide and ≥560px tall, and never when the
  *   visitor prefers reduced motion. Phones and tablets keep native scrolling.
- * - A section taller than the screen scrolls natively until its edge, then
- *   the next wheel step moves on.
- * - One gesture = one section, whatever the device. A mouse notch, a touchpad
- *   swipe and its long inertia tail all count as a single gesture.
- * - A new gesture is a pause in the wheel stream or a sudden harder push.
- * - Holding the scroll going (spinning a mouse wheel, a long steady drag) keeps
- *   moving one section at a time after each cooldown, so it never gets stuck.
- *   Inertia can't trigger this because inertia always slows down.
+ * - One wheel gesture moves one stop. The browser's own smooth scroll is off
+ *   here so it cannot carry the page into a second section.
+ * - A section much taller than the screen eases inside itself, and stops at
+ *   its own edge. The next gesture continues.
  */
-const DURATION = 650;
-/** Quiet time after a move finishes before anything can move again. */
-const COOLDOWN = 380;
-/** Gap in the wheel stream that always starts a new gesture. */
-const NEW_GESTURE_MS = 200;
-/** Steady (not slowing) wheel events needed to count as deliberate continued scrolling. */
-const SUSTAIN_EVENTS = 4;
+const DURATION = 720;
+/** Quiet time after a move finishes before another section can move. */
+const COOLDOWN = 520;
+/** Gap in the wheel stream that starts a new gesture. One gesture moves once. */
+const NEW_GESTURE_MS = 280;
 const KEYS_DOWN = new Set(["PageDown", "ArrowDown", " "]);
 const KEYS_UP = new Set(["PageUp", "ArrowUp"]);
 
@@ -41,12 +35,11 @@ export function SectionScroller() {
     let animating = false;
     let lockUntil = 0;
     let lastWheel = 0;
-    let lastDelta = 0;
     /** The current gesture has already moved a section. */
     let gestureSpent = false;
-    /** Consecutive wheel events that did not slow down. */
-    let steady = 0;
     let frame = 0;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
 
     const sections = () =>
       Array.from(
@@ -104,12 +97,21 @@ export function SectionScroller() {
       }
       const current = list[idx];
 
-      // Inside a section taller than the screen: let native scroll reach its edge first.
-      if (current.height > vh + 8) {
-        const atBottom = y + vh >= current.top + current.height - 4;
-        const atTop = y <= current.top + 4;
-        if ((direction === 1 && !atBottom) || (direction === -1 && !atTop))
-          return false;
+      // A section only a little taller than the screen still counts as one stop.
+      // Anything taller moves inside itself, and never past its own edge.
+      if (current.height > vh + 96) {
+        const limit =
+          direction === 1 ? current.top + current.height - vh : current.top;
+        const atEdge =
+          direction === 1 ? y >= limit - 8 : y <= current.top + 8;
+        if (!atEdge) {
+          const step = Math.round(vh * 0.72);
+          const next = direction === 1 ? y + step : y - step;
+          const target =
+            direction === 1 ? Math.min(limit, next) : Math.max(limit, next);
+          animateTo(target);
+          return true;
+        }
       }
 
       // Between stops (e.g. arrived by an anchor link): settle onto the right stop first.
@@ -133,32 +135,15 @@ export function SectionScroller() {
       if (target instanceof Element && target.closest("[data-native-scroll]"))
         return;
 
+      event.preventDefault();
       const now = performance.now();
       const delta = Math.abs(event.deltaY);
       const gap = now - lastWheel;
-      const newGesture = gap > NEW_GESTURE_MS || delta > lastDelta * 1.8 + 6;
-      steady =
-        gap <= NEW_GESTURE_MS && delta >= lastDelta * 0.97 ? steady + 1 : 0;
       lastWheel = now;
-      lastDelta = delta;
-      if (newGesture) gestureSpent = false;
-
-      // Mid-move or cooling down: swallow everything so nothing piles up.
-      if (animating || now < lockUntil) {
-        event.preventDefault();
-        return;
-      }
-      if (delta < 1) return;
-      if (gestureSpent && steady < SUSTAIN_EVENTS) {
-        // Tail of a gesture that already moved a section (e.g. touchpad inertia).
-        event.preventDefault();
-        return;
-      }
-      if (move(event.deltaY > 0 ? 1 : -1)) {
-        event.preventDefault();
-        gestureSpent = true;
-        steady = 0;
-      }
+      if (delta < 1 || animating || now < lockUntil) return;
+      // The tail of the same notch must not advance a second section.
+      if (gestureSpent && gap <= NEW_GESTURE_MS) return;
+      if (move(event.deltaY > 0 ? 1 : -1)) gestureSpent = true;
     }
 
     function onKey(event: KeyboardEvent) {
@@ -188,6 +173,7 @@ export function SectionScroller() {
     window.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(frame);
+      root.style.scrollBehavior = previousScrollBehavior;
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
     };

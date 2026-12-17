@@ -4,6 +4,7 @@ import {
   motion,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from "framer-motion";
 import Image from "next/image";
@@ -14,10 +15,10 @@ import { cn } from "@/lib/utils";
 type Reveal = "up" | "left" | "right" | "circle";
 
 const hidden: Record<Reveal, string> = {
-  up: "inset(100% 0% 0% 0%)",
-  left: "inset(0% 100% 0% 0%)",
-  right: "inset(0% 0% 0% 100%)",
-  circle: "circle(0% at 50% 50%)",
+  up: "inset(16% 0% 0% 0%)",
+  left: "inset(0% 16% 0% 0%)",
+  right: "inset(0% 0% 0% 16%)",
+  circle: "circle(42% at 50% 50%)",
 };
 const shown: Record<Reveal, string> = {
   up: "inset(0% 0% 0% 0%)",
@@ -60,10 +61,9 @@ export function MotionImage({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const y = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [`-${parallax}%`, `${parallax}%`],
+  const y = useSpring(
+    useTransform(scrollYProgress, [0, 1], [`-${parallax}%`, `${parallax}%`]),
+    { stiffness: 42, damping: 18, mass: 0.7 },
   );
 
   // Viewport detection lives on the outer frame: a fully clipped element never
@@ -82,7 +82,7 @@ export function MotionImage({
           hidden: { clipPath: hidden[reveal] },
           shown: { clipPath: shown[reveal] },
         }}
-        transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }}
+        transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
       >
         <motion.div
           className="absolute inset-x-0 -inset-y-[8%]"
@@ -90,8 +90,8 @@ export function MotionImage({
         >
           <motion.div
             className="relative h-full w-full"
-            variants={{ hidden: { scale: 1.18 }, shown: { scale: 1 } }}
-            transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+            variants={{ hidden: { scale: 1.05 }, shown: { scale: 1 } }}
+            transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
           >
             <Image
               src={src}
