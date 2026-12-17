@@ -34,19 +34,15 @@ export type StartTripDecision =
   | { action: "reject"; code: string; message: string };
 
 /**
- * Idempotent start rules for one driver trip per route per service day.
+ * Idempotent start rules. A Captain may run the same route several times a day
+ * (morning, evening, extra runs): a finished trip never blocks the next one,
+ * but only one trip can be open (active or paused) at a time.
+ * `existingSame` is the latest trip on this route today.
  */
 export function evaluateStartTrip(input: {
   existingOpen: CommuteTrip | null;
   existingSame: CommuteTrip | null;
 }): StartTripDecision {
-  if (input.existingSame?.status === CommuteTripStatus.finished) {
-    return {
-      action: "reject",
-      code: "TRIP_ALREADY_FINISHED",
-      message: "This route was already finished today.",
-    };
-  }
   if (
     input.existingSame &&
     (input.existingSame.status === CommuteTripStatus.active ||

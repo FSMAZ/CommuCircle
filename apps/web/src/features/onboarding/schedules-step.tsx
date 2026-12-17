@@ -58,9 +58,7 @@ export function SchedulesStep({
 }: SchedulesStepProps) {
   const list = schedules.length ? schedules : [newSchedule()];
   const selectedCity = getCity(cityId);
-  const [provinceId, setProvinceId] = useState(
-    selectedCity?.provinceId ?? "",
-  );
+  const [provinceId, setProvinceId] = useState(selectedCity?.provinceId ?? "");
   const cities = useMemo(
     () => getCitiesByProvince(provinceId || null),
     [provinceId],
@@ -130,7 +128,7 @@ export function SchedulesStep({
       {list.map((schedule, index) => (
         <article
           key={schedule.id}
-          className="rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-4"
+          className="rounded-[20px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
             <p className="text-[13px] font-semibold text-[var(--color-fg)]">
@@ -237,7 +235,9 @@ export function SchedulesStep({
 
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div>
-              <AuthLabel htmlFor={`after-${schedule.id}`}>Leave after</AuthLabel>
+              <AuthLabel htmlFor={`after-${schedule.id}`}>
+                Leave after
+              </AuthLabel>
               <input
                 id={`after-${schedule.id}`}
                 type="time"
@@ -270,7 +270,7 @@ export function SchedulesStep({
         <button
           type="button"
           onClick={() => onChange([...list, newSchedule()])}
-          className="inline-flex items-center justify-center gap-2 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-4 py-3 text-[14px] font-medium text-[var(--color-fg)]"
+          className="inline-flex items-center justify-center gap-2 rounded-[14px] bg-[var(--color-bg-elevated)] px-4 py-3 text-[14px] font-medium text-[var(--color-fg)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
         >
           <Plus className="size-4" />
           Add another schedule

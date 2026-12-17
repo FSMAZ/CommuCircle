@@ -9,10 +9,14 @@ export function SignUpPage() {
   return (
     <AuthShell
       premium
-      title="Join the circle"
-      subtitle="Create your account and share the roads you already take: calm, trusted, everyday."
+      title="Create your free account"
+      subtitle="Two minutes now, and tomorrow morning you'll see who drives your way."
     >
-      <Suspense fallback={<p className="text-[14px] text-[var(--color-fg-muted)]">Loading…</p>}>
+      <Suspense
+        fallback={
+          <p className="text-[14px] text-[var(--color-fg-muted)]">Loading…</p>
+        }
+      >
         <SignUpForm />
       </Suspense>
     </AuthShell>

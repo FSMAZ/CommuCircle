@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Monda } from "next/font/google";
+import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
 import { CookieBanner } from "@/components/consent/cookie-banner";
 import { APP_NAME } from "@/constants/app";
@@ -8,10 +8,10 @@ import { AppProviders } from "@/providers/app-providers";
 
 import "./globals.css";
 
-const monda = Monda({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-monda",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -86,7 +86,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="light"
-      className={`${monda.variable} ${ibmPlexMono.variable} h-full`}
+      className={`${jakarta.variable} ${ibmPlexMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col font-sans antialiased">
         <AppProviders>

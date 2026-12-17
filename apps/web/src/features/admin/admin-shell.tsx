@@ -7,11 +7,16 @@ type AdminShellProps = {
   children: ReactNode;
   title?: string;
   description?: string;
-  active?: "registrations" | "pricing" | "careers";
+  active?: "registrations" | "approvals" | "pricing" | "careers";
 };
 
 const NAV = [
   { id: "registrations" as const, href: "/admin", label: "Registrations" },
+  {
+    id: "approvals" as const,
+    href: "/admin/approvals",
+    label: "Car approvals",
+  },
   { id: "careers" as const, href: "/admin/careers", label: "Careers" },
   { id: "pricing" as const, href: "/admin/pricing", label: "Pricing" },
 ];

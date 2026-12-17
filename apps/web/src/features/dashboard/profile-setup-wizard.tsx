@@ -19,7 +19,7 @@ import { mediaUrl } from "@/lib/media-url";
 import { ApiError } from "@/services/api/client";
 
 const inputClass =
-  "h-12 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3.5 text-[15px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]";
+  "h-12 w-full rounded-[16px] bg-[var(--color-bg-elevated)] px-4 text-[15px] text-[var(--color-fg)] ring-1 ring-[var(--color-border)] outline-none transition placeholder:text-[var(--color-fg-muted)] focus:ring-2 focus:ring-[var(--cc-color-3)]";
 
 type ProfileSetupWizardProps = {
   onComplete: (profile: UnifiedProfile) => void;
@@ -62,9 +62,8 @@ export function ProfileSetupWizard({
     initialProfile?.avatarUrl ?? null,
   );
   const [nic, setNic] = useState(initialProfile?.nic ?? "");
-  const [completedProfile, setCompletedProfile] = useState<UnifiedProfile | null>(
-    null,
-  );
+  const [completedProfile, setCompletedProfile] =
+    useState<UnifiedProfile | null>(null);
 
   const suggestions = filterKarachiCompanies(companyQuery || employerName, 10);
   const progress = step === 1 ? 0.5 : step === 2 ? 1 : 1;
@@ -229,9 +228,9 @@ export function ProfileSetupWizard({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="mt-1 flex w-full items-center gap-4 rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-4 py-4"
+              className="mt-1 flex w-full items-center gap-4 rounded-[20px] border-2 border-dashed border-[color-mix(in_srgb,var(--cc-color-3)_35%,transparent)] bg-[color-mix(in_srgb,var(--cc-color-3)_5%,var(--color-bg-elevated))] px-4 py-4 transition hover:border-[var(--cc-color-3)]"
             >
-              <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]">
+              <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-[var(--cc-color-3)] text-white">
                 {avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -240,7 +239,7 @@ export function ProfileSetupWizard({
                     className="size-full object-cover"
                   />
                 ) : (
-                  <Camera className="size-5 text-[var(--color-fg-muted)]" />
+                  <Camera className="size-6" />
                 )}
               </span>
               <span className="text-[15px] text-[var(--color-fg)]">

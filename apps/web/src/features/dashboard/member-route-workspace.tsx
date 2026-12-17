@@ -21,7 +21,11 @@ import {
   buildCommutePrefsPatch,
   buildLocationStepPatch,
 } from "@/features/onboarding/onboarding-payload";
-import type { CommutePrefs, MemberSavedRoute, OnboardingDraft } from "@/features/onboarding/types";
+import type {
+  CommutePrefs,
+  MemberSavedRoute,
+  OnboardingDraft,
+} from "@/features/onboarding/types";
 import type { CityId } from "@/features/onboarding/pakistan-geo";
 import { areaPeers, type AreaPeer } from "@/features/discovery/discovery-api";
 import { RouteContactChat } from "@/features/dashboard/route-contact-chat";
@@ -47,7 +51,12 @@ import {
 } from "@/features/routes/share-route-link";
 import "@/features/routes/map/route-map.css";
 import { stopsFingerprint } from "@/features/routes/route-waypoints";
-import type { DraftStop, PlacePoint, RouteDraft, RouteKind } from "@/features/routes/types";
+import type {
+  DraftStop,
+  PlacePoint,
+  RouteDraft,
+  RouteKind,
+} from "@/features/routes/types";
 import { arrangeStopsAlongJourney } from "@/features/routes/route-draft-logic";
 import { emptyDraft, useRouteDraft } from "@/features/routes/use-route-draft";
 import {
@@ -542,7 +551,8 @@ export function MemberRouteProvider({
       if (locked && pinCity && pinCity !== locked) {
         setPendingPick({
           ...pendingPick,
-          address: "That pin is outside this city. Pick a stop in the same city.",
+          address:
+            "That pin is outside this city. Pick a stop in the same city.",
           loading: false,
         });
         return;
@@ -556,12 +566,18 @@ export function MemberRouteProvider({
     }
     setPickTarget(null);
     setPendingPick(null);
-  }, [draft.destination, onDestination, onHome, pendingPick, pickTarget, updateStop]);
+  }, [
+    draft.destination,
+    onDestination,
+    onHome,
+    pendingPick,
+    pickTarget,
+    updateStop,
+  ]);
 
   const addPredefinedStop = useCallback(
     (id: string) => {
-      const catalog =
-        boardingCatalog.get(id) ?? corridorPointById(id);
+      const catalog = boardingCatalog.get(id) ?? corridorPointById(id);
       if (catalog) {
         const cp = catalog as CorridorBoardingPoint;
         setDraft((d) => {
@@ -688,13 +704,7 @@ export function MemberRouteProvider({
     } finally {
       setRouteSaving(false);
     }
-  }, [
-    commutePrefs,
-    draft,
-    memberRoutes,
-    onLocationsSaved,
-    scheduleDays,
-  ]);
+  }, [commutePrefs, draft, memberRoutes, onLocationsSaved, scheduleDays]);
 
   const saveSchedule = useCallback(async () => {
     setScheduleSaving(true);
@@ -927,9 +937,11 @@ export function MemberInteractiveMap({
       ) : null}
 
       {ctx.pickTarget && !ctx.pendingPick ? (
-        <div className="absolute inset-x-0 top-3 z-[500] flex justify-center px-3">
-          <div className="flex items-center gap-2 rounded-full bg-[var(--color-brand)] px-4 py-2 text-[12px] font-medium text-[var(--color-on-brand)] shadow-lg">
-            <span>Tap map to set {ctx.pickTargetLabel}</span>
+        <div className="absolute top-16 left-3 z-[40] max-w-[calc(100%-7.75rem)]">
+          <div className="flex items-center gap-2 rounded-full bg-[var(--color-brand)] px-3 py-2 text-[12px] font-medium text-[var(--color-on-brand)] shadow-lg">
+            <span className="truncate">
+              Tap map to set {ctx.pickTargetLabel}
+            </span>
             <button
               type="button"
               onClick={ctx.cancelMapPick}
@@ -951,7 +963,7 @@ export function MemberInteractiveMap({
           ].join(" ")}
         >
           <div className="w-full max-w-sm rounded-[18px] border border-[color-mix(in_srgb,var(--color-fg)_10%,transparent)] bg-[var(--color-bg)] p-3.5 shadow-xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand)]">
+            <p className="text-[10px] font-semibold tracking-[0.12em] text-[var(--color-brand)] uppercase">
               Selected location
             </p>
             <p className="mt-1.5 text-[13px] leading-snug text-[var(--color-fg)]">
@@ -1138,10 +1150,14 @@ export function MemberRouteBuilderOverlay({
             destination={draft.destination}
           />
           {routeError ? (
-            <p className="text-[12px] text-[var(--color-danger)]">{routeError}</p>
+            <p className="text-[12px] text-[var(--color-danger)]">
+              {routeError}
+            </p>
           ) : null}
           {routeSaved ? (
-            <p className="text-[12px] text-[var(--color-brand)]">Route saved.</p>
+            <p className="text-[12px] text-[var(--color-brand)]">
+              Route saved.
+            </p>
           ) : null}
         </div>
         <div
@@ -1160,7 +1176,9 @@ export function MemberRouteBuilderOverlay({
                 setShareUrl(null);
                 setGoogleUrl(null);
               } else {
-                setShareUrl(buildCommuCircleShareUrl(window.location.origin, sharedRoute));
+                setShareUrl(
+                  buildCommuCircleShareUrl(window.location.origin, sharedRoute),
+                );
                 setGoogleUrl(googleMapsDirectionsUrl(sharedRoute));
               }
               setShareOpen(true);
@@ -1220,7 +1238,7 @@ export function MemberMyRoutesPanel({
   return (
     <div className="flex w-full min-w-0 flex-col gap-5">
       <div className="min-w-0">
-        <h2 className="font-[family-name:var(--font-display)] text-[1.25rem] font-semibold">
+        <h2 className="font-[family-name:var(--font-display)] text-[1.45rem] font-extrabold tracking-[-0.02em] text-[var(--cc-color-1)]">
           My routes
         </h2>
         <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
@@ -1270,7 +1288,7 @@ function RouteGroup({
 }) {
   return (
     <section>
-      <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
+      <p className="mb-2 text-[12px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase">
         {title}
       </p>
       {items.length ? (
@@ -1278,7 +1296,7 @@ function RouteGroup({
           {items.map((r) => (
             <div
               key={r.id}
-              className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3"
+              className="rounded-[16px] bg-[var(--color-bg-elevated)] px-4 py-3 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
             >
               <p className="text-[12px] font-medium text-[var(--color-brand)]">
                 {r.name}
@@ -1302,7 +1320,9 @@ function RouteGroup({
           ))}
         </div>
       ) : (
-        <p className="text-[13px] text-[var(--color-fg-muted)]">{empty}</p>
+        <p className="rounded-[16px] border border-dashed border-[var(--color-border-strong)] px-4 py-3.5 text-[13.5px] text-[var(--color-fg-muted)]">
+          {empty}
+        </p>
       )}
     </section>
   );
@@ -1325,12 +1345,12 @@ export function MemberSchedulePanel({
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
       <div className="min-w-0">
-        <h2 className="font-[family-name:var(--font-display)] text-[1.15rem] font-semibold leading-tight">
+        <h2 className="font-[family-name:var(--font-display)] text-[1.15rem] leading-tight font-extrabold text-[var(--cc-color-1)]">
           Weekly schedule
         </h2>
         <p className="mt-1 text-[11px] leading-relaxed text-[var(--color-fg-muted)]">
-          Tap days, then set departure and return times — or build a new route on
-          the map.
+          Set one leave and return time for every day you travel, or open a
+          single day if that day is different.
         </p>
       </div>
 
@@ -1346,7 +1366,9 @@ export function MemberSchedulePanel({
       />
 
       {scheduleError ? (
-        <p className="text-[12px] text-[var(--color-danger)]">{scheduleError}</p>
+        <p className="text-[12px] text-[var(--color-danger)]">
+          {scheduleError}
+        </p>
       ) : null}
       {scheduleSaved ? (
         <p className="text-[12px] text-[var(--color-brand)]">Schedule saved.</p>

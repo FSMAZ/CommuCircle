@@ -258,8 +258,8 @@
   --bp-xl: 1440px;
 
   /*     Type faces (app injects Next font vars)     */
-  --font-sans: var(--font-monda), system-ui, sans-serif;
-  --font-display: var(--font-monda), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta, var(--font-monda)), system-ui, sans-serif;
+  --font-display: var(--font-jakarta, var(--font-monda)), system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 
   /*     Avatar     */
@@ -330,8 +330,8 @@
   --color-danger: var(--cc-danger);
   --color-info: var(--cc-info);
 
-  --font-sans: var(--font-monda), system-ui, sans-serif;
-  --font-display: var(--font-monda), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta, var(--font-monda)), system-ui, sans-serif;
+  --font-display: var(--font-jakarta, var(--font-monda)), system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 
   --radius-sm: 8px;

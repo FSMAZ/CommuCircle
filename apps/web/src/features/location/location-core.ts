@@ -64,10 +64,7 @@ export function suggestionToSelected(
 }
 
 export type DeviceLocationFailure =
-  | "unsupported"
-  | "denied"
-  | "unavailable"
-  | "timeout";
+  "unsupported" | "denied" | "unavailable" | "timeout";
 
 export function deviceLocationErrorMessage(
   code: DeviceLocationFailure,
@@ -84,7 +81,32 @@ export function deviceLocationErrorMessage(
   }
 }
 
-function mapGeolocationError(error: GeolocationPositionError): DeviceLocationFailure {
+/** British and American spellings search as the same place name. */
+export function foldPlaceQuery(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[–—−]/g, " ")
+    .replace(/\bcentres\b/g, "center")
+    .replace(/\bcentre\b/g, "center")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** True when a suggestion is the place the rider typed, not a loose nearby hit. */
+export function suggestionMatchesQuery(label: string, query: string): boolean {
+  const q = foldPlaceQuery(query);
+  const name = foldPlaceQuery(label);
+  if (q.length < 2 || name.length < 2) return false;
+  if (name.includes(q)) return true;
+  const tokens = q.split(" ").filter((token) => token.length >= 3);
+  return tokens.length > 0 && tokens.every((token) => name.includes(token));
+}
+
+function mapGeolocationError(
+  error: GeolocationPositionError,
+): DeviceLocationFailure {
   if (error.code === error.PERMISSION_DENIED) return "denied";
   if (error.code === error.TIMEOUT) return "timeout";
   return "unavailable";

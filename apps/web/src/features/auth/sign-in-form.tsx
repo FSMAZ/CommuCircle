@@ -6,7 +6,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { AuthInput, AuthLabel, AuthPasswordInput } from "@/components/auth/auth-field";
+import {
+  AuthInput,
+  AuthLabel,
+  AuthPasswordInput,
+} from "@/components/auth/auth-field";
 import { GoogleAuthButton } from "@/features/auth/google-button";
 import { googleAuth, loginAccount } from "@/features/auth/api";
 import {
@@ -71,9 +75,7 @@ export function SignInForm() {
     } catch (err) {
       setStatus("error");
       setError(
-        err instanceof ApiError
-          ? err.message
-          : "Couldn’t sign in. Try again.",
+        err instanceof ApiError ? err.message : "Couldn’t sign in. Try again.",
       );
     }
   }
@@ -91,9 +93,7 @@ export function SignInForm() {
     } catch (err) {
       setStatus("error");
       const message =
-        err instanceof ApiError
-          ? err.message
-          : "Google sign-in didn’t work.";
+        err instanceof ApiError ? err.message : "Google sign-in didn’t work.";
       setError(message);
       throw err instanceof Error ? err : new Error(message);
     }
@@ -145,7 +145,7 @@ export function SignInForm() {
           </AuthLabel>
           <Link
             href={routes.forgotPassword}
-            className="text-[12px] text-[var(--color-fg-muted)] transition-opacity hover:opacity-70"
+            className="-my-2.5 inline-flex min-h-11 items-center text-[12px] text-[var(--color-fg-muted)] transition-opacity hover:opacity-70"
           >
             Forgot password?
           </Link>
@@ -162,7 +162,7 @@ export function SignInForm() {
 
       <motion.label
         variants={reduce ? undefined : item}
-        className="flex cursor-pointer items-center gap-2.5 pt-0.5"
+        className="flex min-h-11 cursor-pointer items-center gap-2.5 self-start"
       >
         <input
           type="checkbox"

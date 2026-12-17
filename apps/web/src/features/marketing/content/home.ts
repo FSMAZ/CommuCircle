@@ -119,23 +119,23 @@ export const homeCopy = {
   faqs: [
     {
       q: "Is CommuCircle live?",
-      a: "Yes. CommuCircle is live. Sign up, complete your profile, set your route and weekly schedule, and start matching with people on similar journeys.",
+      a: "Yes, it's live. Sign up, fill in your profile, add your route and the days you travel, and you can start matching straight away.",
     },
     {
-      q: "What is a Captain and a Circler?",
-      a: "A Captain shares a car along a regular route. A Circler is looking for a seat with someone already heading that way.",
+      q: "What's a Captain and what's a Circler?",
+      a: "A Captain is the one driving, with a seat or two to spare. A Circler is the one looking for that seat. You can be either, and switch whenever you like.",
     },
     {
       q: "What are routes and stops?",
-      a: "A route is your regular corridor. Stops are points along that path where Circlers can join or leave. Captains define both before matching begins.",
+      a: "Your route is the road you take most days. Stops are the points along it where someone can get in or out. Captains set both before anyone is matched.",
     },
     {
-      q: "Is this for strangers?",
-      a: "CommuCircle is built for people with overlapping routes and schedules, often through workplaces, universities, and shared communities.",
+      q: "Will I be riding with strangers?",
+      a: "Not for long. Matches come from overlapping routes and timings, usually through the same office, campus or neighbourhood, and you see a profile before you agree to anything.",
     },
     {
       q: "How do I get started?",
-      a: "Create a free account, tell us about your journey, and set your schedule. You'll land on your dashboard ready to explore matches.",
+      a: "Make a free account, tell us about your commute and set your weekly schedule. Your dashboard will show who's heading your way.",
     },
   ],
 } as const;

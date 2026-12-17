@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useRef } from "react";
 
 import type { StopCluster } from "@/features/geo/cluster-stops";
-import { MaplibreCanvas, useMaplibre } from "@/features/map/maplibre/maplibre-canvas";
+import {
+  MaplibreCanvas,
+  useMaplibre,
+} from "@/features/map/maplibre/maplibre-canvas";
 import type { AreaPeer } from "@/features/discovery/discovery-api";
 import { zonesAlong } from "@/features/map/hex-cell";
 import {
@@ -161,7 +164,7 @@ export function MemberMaplibreMap({
 
   return (
     <div className="relative h-full w-full">
-      <p className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-white/95 px-3 py-1 text-[12px] font-medium text-[#0F5C4C] shadow">
+      <p className="pointer-events-none absolute top-3 right-3 z-10 rounded-full bg-white/95 px-3 py-1 text-[12px] font-medium text-[#0F5C4C] shadow">
         {frame.name}
       </p>
       <MaplibreCanvas
@@ -251,11 +254,15 @@ export function MemberMaplibreMap({
         ))}
         {draft.destination ? (
           <PinMarker
-            position={{ lat: draft.destination.lat, lng: draft.destination.lng }}
+            position={{
+              lat: draft.destination.lat,
+              lng: draft.destination.lng,
+            }}
             label="End"
             color="#C45C26"
             variant="end"
             anchor="bottom"
+            offset={[26, 0]}
             title={draft.destination.address}
             draggable={Boolean(onDestinationMove && !pickMode)}
             onDragEnd={(point) =>
@@ -280,11 +287,11 @@ export function MemberMaplibreMap({
         <ViewportReporter onViewportChange={onViewportChange} />
       </MaplibreCanvas>
       {routeLoading ? (
-        <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[12px] font-medium text-[#0B6E4F] shadow">
+        <p className="pointer-events-none absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[12px] font-medium text-[#0B6E4F] shadow">
           Drawing road route…
         </p>
       ) : routeProvider === "fallback" && road.length < 2 ? (
-        <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[12px] text-[#92400E] shadow">
+        <p className="pointer-events-none absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[12px] text-[#92400E] shadow">
           Road routing is off — the line is a straight guide.
         </p>
       ) : null}
@@ -352,10 +359,25 @@ export function MaplibreCorridorMap({
           <PinMarker
             key={stop.id}
             position={{ lat: stop.lat, lng: stop.lng }}
-            label={stop.role === "start" ? "Start" : stop.role === "end" ? "End" : String(index)}
+            label={
+              stop.role === "start"
+                ? "Start"
+                : stop.role === "end"
+                  ? "End"
+                  : String(index)
+            }
             color={stop.role === "end" ? "#C45C26" : "#0F5C4C"}
-            variant={stop.role === "start" ? "start" : stop.role === "end" ? "end" : "point"}
-            anchor={stop.role === "start" || stop.role === "end" ? "bottom" : "center"}
+            variant={
+              stop.role === "start"
+                ? "start"
+                : stop.role === "end"
+                  ? "end"
+                  : "point"
+            }
+            anchor={
+              stop.role === "start" || stop.role === "end" ? "bottom" : "center"
+            }
+            offset={stop.role === "end" ? [26, 0] : undefined}
             scale={14}
             title={stop.name}
           />
@@ -369,7 +391,7 @@ export function MaplibreCorridorMap({
           maxGoogleZoom={12}
         />
       </MaplibreCanvas>
-      <p className="pointer-events-none absolute right-3 top-3 z-10 rounded-full bg-white/95 px-3 py-1 text-[12px] font-medium text-[#0F5C4C] shadow">
+      <p className="pointer-events-none absolute top-3 right-3 z-10 rounded-full bg-white/95 px-3 py-1 text-[12px] font-medium text-[#0F5C4C] shadow">
         {frame.name}
       </p>
       {stops.length < 2 ? (

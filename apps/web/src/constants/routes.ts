@@ -4,6 +4,14 @@
 export const routes = {
   home: "/",
   about: "/about",
+  /* Redesign pages from the mockup. Until each page exists, nav links use the
+     homepage anchor in `sitePages` below; switch the href when the page ships. */
+  howItWorks: "/how-it-works",
+  findRide: "/find-a-ride",
+  shareRide: "/share-a-ride",
+  walkingPartner: "/walking-partner",
+  hireDriver: "/hire-a-driver",
+  community: "/community",
   safety: "/safety",
   companies: "/companies",
   universities: "/universities",
@@ -14,6 +22,7 @@ export const routes = {
   careerApply: (slug: string) => `/careers/${slug}/apply` as const,
   privacy: "/privacy",
   terms: "/terms",
+  guidelines: "/community-guidelines",
   signIn: "/sign-in",
   signUp: "/sign-up",
   /** Sign-in with safe return path (e.g. careers apply). */
@@ -62,22 +71,131 @@ export const marketingNav = [
   { href: routes.contact, label: "Contact" },
 ] as const;
 
-/** Primary public-site navigation (homepage + marketing shell). */
+/** Every public page, with the short note shown in the menus. */
+export const sitePages = {
+  findRide: {
+    href: routes.findRide,
+    label: "Find a ride",
+    note: "See who already drives past you",
+  },
+  shareRide: {
+    href: routes.shareRide,
+    label: "Share a ride",
+    note: "Fill the empty seats, split the petrol",
+  },
+  walkingPartner: {
+    href: routes.walkingPartner,
+    label: "Walking partner",
+    note: "Company for the walk to the stop",
+  },
+  hireDriver: {
+    href: routes.hireDriver,
+    label: "Hire a driver",
+    note: "Your car, someone else at the wheel",
+  },
+  howItWorks: {
+    href: routes.howItWorks,
+    label: "How it works",
+    note: "From your route to the first ride",
+  },
+  community: {
+    href: routes.community,
+    label: "Community",
+    note: "Offices, campuses and neighbourhoods",
+  },
+  about: {
+    href: routes.about,
+    label: "About",
+    note: "Who we are and why we started",
+  },
+  safety: {
+    href: routes.safety,
+    label: "Safety & trust",
+    note: "How we check people and handle reports",
+  },
+  faq: {
+    href: routes.faq,
+    label: "FAQ",
+    note: "Straight answers to the usual questions",
+  },
+  careers: {
+    href: routes.careers,
+    label: "Careers",
+    note: "Help us fix the daily commute",
+  },
+  contact: {
+    href: routes.contact,
+    label: "Contact us",
+    note: "Reach someone on the team",
+  },
+  companies: { href: routes.companies, label: "For companies" },
+  universities: { href: routes.universities, label: "For universities" },
+  privacy: { href: routes.privacy, label: "Privacy" },
+  terms: { href: routes.terms, label: "Terms" },
+  guidelines: { href: routes.guidelines, label: "Community guidelines" },
+} as const;
+
+/** Header: main links, plus the rest under "More". */
 export const homeNav = [
-  { href: "/#how-it-works", label: "How it works" },
-  { href: routes.safety, label: "Safety" },
-  { href: "/#communities", label: "For Communities" },
-  { href: routes.faq, label: "FAQ" },
+  sitePages.findRide,
+  sitePages.shareRide,
+  sitePages.community,
+  sitePages.about,
 ] as const;
 
-export const footerNav = [
-  { href: routes.about, label: "About" },
-  { href: routes.safety, label: "Safety" },
-  { href: routes.companies, label: "Companies" },
-  { href: routes.universities, label: "Universities" },
-  { href: routes.careers, label: "Careers" },
-  { href: routes.faq, label: "FAQ" },
-  { href: routes.contact, label: "Contact" },
-  { href: routes.privacy, label: "Privacy" },
-  { href: routes.terms, label: "Terms" },
+export const moreNav = [
+  {
+    title: "Getting around",
+    links: [
+      sitePages.howItWorks,
+      sitePages.walkingPartner,
+      sitePages.hireDriver,
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      sitePages.safety,
+      sitePages.faq,
+      sitePages.careers,
+      sitePages.contact,
+    ],
+  },
+] as const;
+
+/** Footer columns. */
+export const footerColumns = [
+  {
+    title: "Get moving",
+    links: [
+      sitePages.findRide,
+      sitePages.shareRide,
+      sitePages.walkingPartner,
+      sitePages.hireDriver,
+      sitePages.howItWorks,
+    ],
+  },
+  {
+    title: "CommuCircle",
+    links: [
+      sitePages.about,
+      sitePages.community,
+      sitePages.careers,
+      sitePages.contact,
+    ],
+  },
+  {
+    title: "Trust",
+    links: [
+      sitePages.safety,
+      sitePages.faq,
+      sitePages.guidelines,
+      sitePages.privacy,
+      sitePages.terms,
+    ],
+  },
+  {
+    title: "For teams",
+    links: [sitePages.companies, sitePages.universities],
+  },
 ] as const;

@@ -45,3 +45,33 @@ export function pageMetadata({
     robots: { index: true, follow: true },
   };
 }
+
+/** BreadcrumbList structured data for a page one level below home. */
+export function breadcrumbLd(name: string, path: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name,
+        item: `${siteConfig.url}${path}`,
+      },
+    ],
+  };
+}
+
+/** FAQPage structured data from plain question/answer pairs. */
+export function faqLd(items: readonly { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
+    })),
+  };
+}

@@ -95,8 +95,7 @@ function mergeIncomingMessages(
     if (!confirmed) merged.set(m.id, m);
   }
   return Array.from(merged.values()).sort(
-    (a, b) =>
-      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
   );
 }
 
@@ -161,9 +160,7 @@ export function ChatPanel({
 
   const channels = useMemo(
     () =>
-      conversationId
-        ? [{ channel: "conversation", id: conversationId }]
-        : [],
+      conversationId ? [{ channel: "conversation", id: conversationId }] : [],
     [conversationId],
   );
 
@@ -231,7 +228,11 @@ export function ChatPanel({
         setItems((list) =>
           list.map((m) =>
             m.id === payload.id
-              ? { ...m, body: "", deletedAt: payload.deletedAt ?? new Date().toISOString() }
+              ? {
+                  ...m,
+                  body: "",
+                  deletedAt: payload.deletedAt ?? new Date().toISOString(),
+                }
               : m,
           ),
         );
@@ -256,7 +257,10 @@ export function ChatPanel({
               else
                 reactions[payload.emoji] = {
                   count: next,
-                  me: payload.accountId === myAccountIdRef.current ? false : cur.me,
+                  me:
+                    payload.accountId === myAccountIdRef.current
+                      ? false
+                      : cur.me,
                 };
             }
             return { ...m, reactions };
@@ -318,7 +322,13 @@ export function ChatPanel({
     return () => {
       cancelled = true;
     };
-  }, [enabled, rideRequestId, openConversationId, peerNameProp, reloadMessages]);
+  }, [
+    enabled,
+    rideRequestId,
+    openConversationId,
+    peerNameProp,
+    reloadMessages,
+  ]);
 
   useEffect(() => {
     if (!conversationId || !enabled || socketConnected) return;
@@ -577,7 +587,7 @@ export function ChatPanel({
           stickToBottom.current = isNearBottom(e.currentTarget);
         }}
         className={[
-          "overflow-y-auto overscroll-contain rounded-[16px] bg-[color-mix(in_srgb,var(--color-bg)_70%,transparent)] px-3 py-3 [scrollbar-gutter:stable] [-webkit-overflow-scrolling:touch]",
+          "[scrollbar-gutter:stable] overflow-y-auto overscroll-contain rounded-[16px] bg-[color-mix(in_srgb,var(--color-bg)_70%,transparent)] px-3 py-3 [-webkit-overflow-scrolling:touch]",
           workspace
             ? "mt-1 min-h-0 flex-1"
             : compact
@@ -642,7 +652,7 @@ export function ChatPanel({
                     m.mine ? "ml-auto items-end" : "mr-auto items-start",
                   ].join(" ")}
                 >
-                  <span className="px-1 text-[11px] italic text-[var(--color-fg-muted)]">
+                  <span className="px-1 text-[11px] text-[var(--color-fg-muted)] italic">
                     Message deleted
                   </span>
                 </div>
@@ -663,7 +673,9 @@ export function ChatPanel({
                 </span>
                 {m.replyTo ? (
                   <div className="mb-0.5 max-w-full truncate rounded-[10px] border-l-2 border-[var(--color-brand)] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-2 py-1 text-[11px] text-[var(--color-fg-muted)]">
-                    {m.replyTo.deleted ? "Original message deleted" : m.replyTo.body}
+                    {m.replyTo.deleted
+                      ? "Original message deleted"
+                      : m.replyTo.body}
                   </div>
                 ) : null}
                 <div
@@ -695,7 +707,13 @@ export function ChatPanel({
                   <button
                     type="button"
                     title="React"
-                    onClick={() => void toggleReaction(m.id, "👍", Boolean(m.reactions?.["👍"]?.me))}
+                    onClick={() =>
+                      void toggleReaction(
+                        m.id,
+                        "👍",
+                        Boolean(m.reactions?.["👍"]?.me),
+                      )
+                    }
                     className="rounded-full px-1.5 py-0.5 text-[11px] text-[var(--color-fg-muted)] opacity-0 group-hover:opacity-100"
                   >
                     👍
@@ -774,7 +792,7 @@ export function ChatPanel({
             }}
             inputMode="numeric"
             placeholder="Your price / seat"
-            className="h-11 min-w-0 flex-1 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+            className="h-11 min-w-0 flex-1 rounded-[14px] bg-[var(--color-bg-elevated)] px-3 text-[14px] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
           />
           <Button
             type="button"
@@ -831,7 +849,7 @@ export function ChatPanel({
           >
             Video call
           </button>
-          <label className="rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-3 py-1.5 text-[12px] font-semibold cursor-pointer">
+          <label className="cursor-pointer rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-3 py-1.5 text-[12px] font-semibold">
             Attach
             <input
               type="file"
@@ -850,9 +868,7 @@ export function ChatPanel({
                   .then(() => reloadMessages(conversationId))
                   .catch((err) =>
                     setError(
-                      err instanceof ApiError
-                        ? err.message
-                        : "Upload failed.",
+                      err instanceof ApiError ? err.message : "Upload failed.",
                     ),
                   );
               }}
@@ -910,7 +926,7 @@ export function ChatPanel({
             }
           }}
           placeholder={editingId ? "Edit message…" : "Message…"}
-          className="h-11 min-w-0 flex-1 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+          className="h-11 min-w-0 flex-1 rounded-[14px] bg-[var(--color-bg-elevated)] px-3 text-[14px] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
         />
         <Button
           type="button"

@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@commucircle/ui";
 import {
   Bell,
   ChevronRight,
@@ -14,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { PanelHeader } from "@/components/app/app-ui";
 import { routes } from "@/constants/routes";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/constants/roles";
 import { logoutAccount } from "@/features/auth/api";
@@ -91,17 +91,11 @@ export function MemberSettingsPanel({ profile }: MemberSettingsPanelProps) {
 
   return (
     <div className="flex w-full flex-col gap-5 pb-6">
-      <header className="text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
-          Settings
-        </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.45rem] font-semibold tracking-[-0.03em]">
-          Your preferences
-        </h2>
-        <p className="mt-1.5 text-[13px] text-[var(--color-fg-muted)]">
-          Notifications, payments, and account security.
-        </p>
-      </header>
+      <PanelHeader
+        eyebrow="Settings"
+        title="Account settings"
+        description="Notifications, payments and account security."
+      />
 
       <SettingsSection title="Notifications" icon={Bell}>
         <ToggleRow
@@ -134,7 +128,10 @@ export function MemberSettingsPanel({ profile }: MemberSettingsPanelProps) {
               : "Not added"
           }
         />
-        <InfoRow label="Role" value={profile.hasVehicle ? "Captain" : "Circler"} />
+        <InfoRow
+          label="Role"
+          value={profile.hasVehicle ? "Captain" : "Circler"}
+        />
       </SettingsSection>
 
       <SettingsSection title="Payments" icon={Wallet}>
@@ -147,8 +144,9 @@ export function MemberSettingsPanel({ profile }: MemberSettingsPanelProps) {
       <SettingsSection title="Security & legal" icon={Shield}>
         <LinkRow href={routes.privacy} label="Privacy policy" />
         <LinkRow href={routes.terms} label="Terms of service" />
-        <LinkRow href={routes.safety} label="Safety guidelines" />
-        <div className="rounded-[14px] bg-[color-mix(in_srgb,var(--color-brand)_8%,transparent)] px-3.5 py-3 text-[12px] leading-relaxed text-[var(--color-fg-secondary)]">
+        <LinkRow href={routes.safety} label="Safety & trust" />
+        <LinkRow href={routes.guidelines} label="Community guidelines" />
+        <div className="rounded-[14px] bg-[color-mix(in_srgb,var(--cc-color-3)_8%,transparent)] px-3.5 py-3 text-[12.5px] leading-relaxed text-[var(--color-fg-secondary)]">
           Your CNIC, phone, and chat are protected — only matched members see
           contact details after a seat is accepted. Messages are rate-limited
           and encrypted in transit (HTTPS + WSS).
@@ -160,16 +158,15 @@ export function MemberSettingsPanel({ profile }: MemberSettingsPanelProps) {
         <LinkRow href={routes.faq} label="FAQ" />
       </SettingsSection>
 
-      <Button
+      <button
         type="button"
-        variant="ghost"
-        className="min-h-[48px] w-full text-[var(--color-danger)]"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#fbe9e9] text-[15px] font-semibold text-[#a12b2b] transition-colors hover:bg-[#f6d6d6] disabled:opacity-60"
         disabled={loggingOut}
         onClick={() => void onLogout()}
       >
-        <LogOut className="mr-2 size-4" />
+        <LogOut className="size-4" />
         {loggingOut ? "Signing out…" : "Sign out"}
-      </Button>
+      </button>
     </div>
   );
 }
@@ -184,12 +181,14 @@ function SettingsSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-[20px] border border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[var(--color-bg)] p-4 shadow-sm">
-      <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold">
-        <Icon className="size-4 text-[var(--color-brand)]" />
+    <section className="rounded-[22px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_14px_34px_-26px_rgba(2,40,24,0.45)] ring-1 ring-[var(--color-border)]">
+      <p className="mb-3.5 flex items-center gap-2.5 font-[family-name:var(--font-display)] text-[15px] font-bold text-[var(--cc-color-1)]">
+        <span className="grid size-8 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--cc-color-3)_12%,transparent)] text-[var(--cc-color-3)]">
+          <Icon className="size-4" />
+        </span>
         {title}
       </p>
-      <div className="flex flex-col gap-3">{children}</div>
+      <div className="flex flex-col gap-2.5">{children}</div>
     </section>
   );
 }
@@ -208,18 +207,19 @@ function ToggleRow({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-[13px] font-medium">{label}</p>
-        <p className="text-[11px] text-[var(--color-fg-muted)]">{hint}</p>
+        <p className="text-[14px] font-medium">{label}</p>
+        <p className="text-[12px] text-[var(--color-fg-muted)]">{hint}</p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={label}
         onClick={() => onChange(!checked)}
         className={[
           "relative h-7 w-12 shrink-0 rounded-full transition",
           checked
-            ? "bg-[var(--color-brand)]"
+            ? "bg-[var(--cc-color-3)]"
             : "bg-[color-mix(in_srgb,var(--color-fg)_15%,transparent)]",
         ].join(" ")}
       >
@@ -236,9 +236,9 @@ function ToggleRow({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-3 py-2.5">
-      <span className="text-[12px] text-[var(--color-fg-muted)]">{label}</span>
-      <span className="truncate text-[13px] font-medium">{value}</span>
+    <div className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--color-bg-muted)] px-3.5 py-3">
+      <span className="text-[13px] text-[var(--color-fg-muted)]">{label}</span>
+      <span className="truncate text-[14px] font-medium">{value}</span>
     </div>
   );
 }
@@ -247,10 +247,10 @@ function LinkRow({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="flex items-center justify-between gap-2 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-3 py-2.5 text-[13px] font-medium transition hover:bg-[color-mix(in_srgb,var(--color-fg)_7%,transparent)]"
+      className="group flex items-center justify-between gap-2 rounded-[14px] bg-[var(--color-bg-muted)] px-3.5 py-3 text-[14px] font-medium transition-colors hover:bg-[color-mix(in_srgb,var(--cc-color-3)_10%,transparent)]"
     >
       {label}
-      <ChevronRight className="size-4 text-[var(--color-fg-muted)]" />
+      <ChevronRight className="size-4 text-[var(--color-fg-muted)] transition-transform group-hover:translate-x-0.5" />
     </Link>
   );
 }

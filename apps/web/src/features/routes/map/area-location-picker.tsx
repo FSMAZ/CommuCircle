@@ -47,7 +47,7 @@ type AreaLocationPickerProps = {
 };
 
 const inputClass =
-  "h-12 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] pl-10 pr-10 text-[15px] text-[var(--color-fg)] outline-none placeholder:text-[var(--color-fg-muted)] focus:shadow-[0_0_0_1.5px_var(--color-brand)]";
+  "h-12 w-full rounded-[14px] bg-[var(--color-bg-elevated)] ring-1 ring-[var(--color-border)] pl-10 pr-10 text-[15px] text-[var(--color-fg)] outline-none placeholder:text-[var(--color-fg-muted)] focus:ring-2 focus:ring-[var(--cc-color-3)]";
 
 export function AreaLocationPicker({
   id,
@@ -226,8 +226,7 @@ export function AreaLocationPicker({
             nearby.areas
               .map((a) => ({
                 a,
-                d:
-                  (a.lat - lat) ** 2 + (a.lng - lng) ** 2,
+                d: (a.lat - lat) ** 2 + (a.lng - lng) ** 2,
               }))
               .sort((x, y) => x.d - y.d)[0]?.a ?? null;
           if (nearArea) {
@@ -295,9 +294,12 @@ export function AreaLocationPicker({
 
   return (
     <div className="flex flex-col gap-2" ref={rootRef}>
-      <p className="text-[13px] font-medium text-[var(--color-fg-muted)]">
+      <label
+        htmlFor={id}
+        className="text-[13px] font-medium text-[var(--color-fg-muted)]"
+      >
         {label}
-      </p>
+      </label>
 
       {enableCurrentLocation ? (
         <button
@@ -313,7 +315,7 @@ export function AreaLocationPicker({
 
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--color-fg-muted)]"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--color-fg-muted)]"
           aria-hidden
         />
         <input
@@ -348,7 +350,9 @@ export function AreaLocationPicker({
             if (!open) return;
             if (e.key === "ArrowDown") {
               e.preventDefault();
-              setActiveIdx((i) => Math.min(i + 1, Math.max(hits.length - 1, 0)));
+              setActiveIdx((i) =>
+                Math.min(i + 1, Math.max(hits.length - 1, 0)),
+              );
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActiveIdx((i) => Math.max(i - 1, 0));
@@ -364,7 +368,7 @@ export function AreaLocationPicker({
         {query ? (
           <button
             type="button"
-            className="absolute right-2.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]"
+            className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]"
             aria-label="Clear search"
             onClick={() => {
               setQuery("");
@@ -437,16 +441,17 @@ export function AreaLocationPicker({
 
       {enableLandmark && area && city ? (
         <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-brand)_8%,transparent)] p-3">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand)]">
+          <p className="text-[12px] font-semibold tracking-[0.12em] text-[var(--color-brand)] uppercase">
             Exact point in {area.name}
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-fg-muted)]">
-            Optional — Gate 6, Chase Up, office, school gate. Corridor stops still
-            build as soon as start and end are set.
+            Optional — Gate 6, Chase Up, office, school gate. Corridor stops
+            still build as soon as start and end are set.
           </p>
           <input
             id={`${id}-landmark`}
             type="text"
+            aria-label={`Exact point in ${area.name} (optional)`}
             value={landmark}
             onChange={(e) => setLandmark(e.target.value)}
             onKeyDown={(e) => {
@@ -456,7 +461,7 @@ export function AreaLocationPicker({
               }
             }}
             placeholder={landmarkPlaceholder}
-            className="mt-2 h-11 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+            className="mt-2 h-11 w-full rounded-[14px] bg-[var(--color-bg-elevated)] px-3 text-[14px] text-[var(--color-fg)] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
             autoComplete="off"
           />
           <button

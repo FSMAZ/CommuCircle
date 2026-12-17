@@ -7,7 +7,8 @@ import { cn } from "../lib/utils";
 const buttonVariants = cva(
   [
     "relative inline-flex cursor-pointer items-center justify-center gap-[var(--space-2)] overflow-hidden isolate",
-    "whitespace-nowrap rounded-[var(--radius-full)]",
+    // Phones: let long labels wrap instead of being clipped by overflow-hidden (seen at 320px).
+    "whitespace-nowrap max-sm:whitespace-normal max-sm:text-center max-sm:text-balance rounded-[var(--radius-full)]",
     "font-[family-name:var(--font-sans)] text-[length:var(--text-sm)] font-[number:var(--font-weight-semibold)]",
     "transition-[var(--transition-premium)]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",

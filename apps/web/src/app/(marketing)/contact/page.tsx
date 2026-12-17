@@ -1,13 +1,20 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { ContactPage } from "@/features/marketing/contact-page";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Contact",
+  title: "Contact Us",
   description:
-    "Contact CommuCircle — ask about workplace or campus circles in Karachi and across Pakistan. Real humans, quick replies, no ticket theater.",
+    "Get in touch with CommuCircle about carpooling, safety, partnerships for your office or campus, press or careers. Email hello@commucircle.com.",
   path: "/contact",
+  image: "/images/landing/cc-pg-contact.jpg",
 });
 
 export default function Page() {
-  return <ContactPage />;
+  return (
+    <>
+      <JsonLd data={[breadcrumbLd("Contact", "/contact")]} />
+      <ContactPage />
+    </>
+  );
 }

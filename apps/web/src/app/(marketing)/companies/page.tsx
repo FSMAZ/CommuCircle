@@ -1,14 +1,20 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { CompaniesPage } from "@/features/marketing/companies-page";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Companies",
+  title: "Employee Carpooling for Companies",
   description:
-    "A workplace commute benefit people actually use, trusted shared rides among colleagues, not strangers.",
+    "Help your team commute together. CommuCircle matches colleagues on the same road and shift, with checked Captains, fewer cars and calmer arrivals.",
   path: "/companies",
-  image: "/images/landing/morning-street.jpg",
+  image: "/images/landing/cc-pg-companies.jpg",
 });
 
 export default function Page() {
-  return <CompaniesPage />;
+  return (
+    <>
+      <JsonLd data={[breadcrumbLd("For companies", "/companies")]} />
+      <CompaniesPage />
+    </>
+  );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -12,12 +13,32 @@ import { routes } from "@/constants/routes";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+type AuthAside = {
+  image: string;
+  alt: string;
+  quote: string;
+  points: string[];
+};
+
+const defaultAside: AuthAside = {
+  image: "/images/landing/cc-real-backseat.jpg",
+  alt: "Colleagues sharing a car on the way to work",
+  quote:
+    "Same road, same time, same faces. The commute gets easier when it's shared.",
+  points: [
+    "Free to join",
+    "Every Captain checked before they drive",
+    "You choose who you ride with",
+  ],
+};
+
 type AuthShellProps = {
   title: string;
   subtitle: string;
   children: ReactNode;
-  /** Stronger stage for sign-in / sign-up. */
+  /** Stronger stage for sign-in / sign-up: adds the photo panel on desktop. */
   premium?: boolean;
+  aside?: AuthAside;
 };
 
 export function AuthShell({
@@ -25,99 +46,140 @@ export function AuthShell({
   subtitle,
   children,
   premium = false,
+  aside = defaultAside,
 }: AuthShellProps) {
   const reduce = useReducedMotion();
 
   return (
-    <div className="relative flex min-h-svh flex-col overflow-x-hidden bg-[var(--color-bg)]">
-      <AuthAtmosphere reduce={Boolean(reduce)} premium={premium} />
+    <div className="relative flex min-h-svh bg-[var(--color-bg)]">
+      {premium ? <AuthPhoto aside={aside} reduce={Boolean(reduce)} /> : null}
 
-      <header className="relative z-20 grid min-h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
-        <motion.div
-          className="relative z-10 justify-self-start"
-          initial={reduce ? false : { opacity: 0, x: -12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.55, ease }}
-        >
+      <div className="relative flex min-h-svh min-w-0 flex-1 flex-col overflow-x-hidden">
+        <AuthAtmosphere reduce={Boolean(reduce)} premium={premium} />
+
+        <header className="relative z-20 flex min-h-12 items-center justify-between gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
           <Link
             href={routes.home}
+            aria-label="Back to home"
             className="group inline-flex min-h-11 items-center gap-2 text-[14px] font-medium text-[var(--color-fg-muted)] transition-colors hover:text-[var(--color-fg)]"
           >
-            <span className="flex size-10 items-center justify-center rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] transition-transform duration-300 group-hover:-translate-x-0.5">
+            <span className="flex size-10 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] transition-transform duration-300 group-hover:-translate-x-0.5">
               <ArrowLeft className="size-4" aria-hidden />
             </span>
             <span className="hidden sm:inline">Back to home</span>
           </Link>
-        </motion.div>
-
-        <motion.div
-          className="justify-self-center"
-          initial={reduce ? false : { opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.05, ease }}
-        >
-          <BrandLogo size={28} showName={false} className="sm:hidden" />
-          <BrandLogo size={32} showName={false} className="hidden sm:inline-flex" />
-        </motion.div>
-
-        <span className="justify-self-end size-10" aria-hidden />
-      </header>
-
-      <main
-        id="main-content"
-        className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-14"
-      >
-        <motion.div
-          className={[
-            "flex w-full max-w-[22.5rem] flex-col sm:max-w-[24rem] md:max-w-[26rem]",
-            premium
-              ? "rounded-[24px] bg-[color-mix(in_srgb,var(--color-bg)_78%,transparent)] px-4 py-7 shadow-[0_24px_80px_-40px_color-mix(in_srgb,var(--color-fg)_35%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--color-fg)_7%,transparent)] backdrop-blur-md sm:rounded-[28px] sm:px-8 sm:py-10"
-              : "",
-          ].join(" ")}
-          initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.8, ease }}
-        >
-          {premium ? (
-            <motion.p
-              className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]"
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.12, ease }}
-            >
-              {APP_NAME}
-            </motion.p>
-          ) : null}
-
-          <motion.h1
-            className="font-[family-name:var(--font-display)] text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.04em] text-[var(--color-fg)] sm:text-[2.35rem]"
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: reduce ? 0 : 0.16, ease }}
+          <Link
+            href={routes.home}
+            aria-label={`${APP_NAME} home`}
+            className={premium ? "lg:hidden" : ""}
           >
-            {title}
-          </motion.h1>
+            <BrandLogo size={30} link={false} />
+          </Link>
+        </header>
 
-          <motion.p
-            className="mt-3 max-w-[22rem] text-[15px] leading-relaxed text-[var(--color-fg-muted)] sm:text-[16px]"
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: reduce ? 0 : 0.24, ease }}
-          >
-            {subtitle}
-          </motion.p>
-
+        <main
+          id="main-content"
+          className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-10"
+        >
           <motion.div
-            className="mt-9 w-full"
-            initial={reduce ? false : { opacity: 0, y: 18 }}
+            className={[
+              "flex w-full max-w-[22.5rem] flex-col sm:max-w-[25rem] md:max-w-[27rem]",
+              premium
+                ? "rounded-[28px] bg-[var(--color-bg-elevated)] px-5 py-7 shadow-[0_30px_70px_-40px_rgba(2,88,51,0.45)] ring-1 ring-[var(--color-border)] sm:px-8 sm:py-9 lg:bg-transparent lg:px-2 lg:shadow-none lg:ring-0"
+                : "",
+            ].join(" ")}
+            initial={reduce ? false : { opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: reduce ? 0 : 0.32, ease }}
+            transition={{ duration: 0.8, ease }}
           >
-            {children}
+            <motion.h1
+              className="font-[family-name:var(--font-display)] text-[1.9rem] leading-[1.1] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)] sm:text-[2.4rem]"
+              initial={reduce ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: reduce ? 0 : 0.12, ease }}
+            >
+              {title}
+            </motion.h1>
+
+            <motion.p
+              className="mt-3 max-w-[24rem] text-[15px] leading-relaxed text-[var(--color-fg-secondary)] sm:text-[16px]"
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: reduce ? 0 : 0.2, ease }}
+            >
+              {subtitle}
+            </motion.p>
+
+            <motion.div
+              className="mt-8 w-full"
+              initial={reduce ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: reduce ? 0 : 0.28, ease }}
+            >
+              {children}
+            </motion.div>
           </motion.div>
-        </motion.div>
-      </main>
+        </main>
+      </div>
     </div>
+  );
+}
+
+/** Desktop-only photo panel with a curved inner edge. */
+function AuthPhoto({ aside, reduce }: { aside: AuthAside; reduce: boolean }) {
+  return (
+    <aside className="sticky top-0 hidden h-svh w-[44%] max-w-[46rem] shrink-0 lg:block">
+      <div className="absolute inset-0 overflow-hidden rounded-r-[5rem] bg-[var(--cc-color-1)]">
+        <motion.div
+          className="absolute inset-0"
+          initial={reduce ? false : { scale: 1.08 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 2.2, ease }}
+        >
+          <Image
+            src={aside.image}
+            alt={aside.alt}
+            fill
+            priority
+            sizes="44vw"
+            className="object-cover"
+          />
+        </motion.div>
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,88,51,0.55)_0%,rgba(2,88,51,0)_30%,rgba(2,40,24,0.15)_50%,rgba(2,40,24,0.92)_100%)]" />
+
+        <Link
+          href={routes.home}
+          aria-label={`${APP_NAME} home`}
+          className="absolute top-8 left-10 inline-flex items-center rounded-full bg-white/95 px-4 py-2 shadow-lg"
+        >
+          <BrandLogo size={34} link={false} />
+        </Link>
+
+        <motion.div
+          className="absolute inset-x-10 bottom-10 text-white xl:inset-x-14 xl:bottom-14"
+          initial={reduce ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4, ease }}
+        >
+          <p className="max-w-md font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.2vw,2.1rem)] leading-[1.15] font-extrabold">
+            {aside.quote}
+          </p>
+          <ul className="mt-6 space-y-2.5">
+            {aside.points.map((p) => (
+              <li
+                key={p}
+                className="flex items-center gap-3 text-[15px] text-white/85"
+              >
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--cc-color-2)] text-[var(--cc-color-1)]">
+                  <Check className="size-3" strokeWidth={3} />
+                </span>
+                {p}
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      </div>
+    </aside>
   );
 }
 
@@ -129,7 +191,10 @@ function AuthAtmosphere({
   premium: boolean;
 }) {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden
+    >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_55%_at_50%_-8%,color-mix(in_srgb,var(--color-brand)_14%,transparent),transparent_70%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_88%,color-mix(in_srgb,var(--color-brand)_8%,transparent),transparent_42%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_92%_18%,color-mix(in_srgb,var(--cc-color-2)_10%,transparent),transparent_38%)]" />
@@ -146,7 +211,7 @@ function AuthAtmosphere({
       {premium ? (
         <>
           {/* Static washes: avoid animated blur orbs (scroll jank) */}
-          <div className="absolute -left-24 top-[18%] size-[20rem] rounded-full bg-[color-mix(in_srgb,var(--color-brand)_14%,transparent)] blur-3xl" />
+          <div className="absolute top-[18%] -left-24 size-[20rem] rounded-full bg-[color-mix(in_srgb,var(--color-brand)_14%,transparent)] blur-3xl" />
           <div className="absolute -right-20 bottom-[12%] size-[22rem] rounded-full bg-[color-mix(in_srgb,var(--cc-color-2)_10%,transparent)] blur-3xl" />
           {!reduce ? <AuthParticles enabled /> : null}
         </>
@@ -172,6 +237,7 @@ function AuthAtmosphere({
             <motion.circle
               r="4.5"
               fill="var(--color-brand)"
+              initial={{ cx: 40, cy: 110 }}
               animate={{
                 cx: [40, 180, 300, 420, 520, 600],
                 cy: [110, 55, 120, 60, 45, 90],

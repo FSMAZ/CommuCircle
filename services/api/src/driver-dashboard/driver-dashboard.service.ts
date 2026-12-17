@@ -1,3 +1,4 @@
+import { workIdentity } from "../common/profile";
 import {
   BadRequestException,
   ForbiddenException,
@@ -270,6 +271,8 @@ export class DriverDashboardService {
         persona: req.rider.profile?.persona ?? null,
         homeArea: req.rider.profile?.homeArea ?? null,
         workArea: req.rider.profile?.workArea ?? null,
+        // Company and role from onboarding, so the Captain knows who is riding.
+        ...workIdentity(req.rider.profile?.commutePrefs),
         nicOnFile: Boolean(req.rider.profile?.nic),
         memberSince: req.rider.createdAt?.toISOString() ?? null,
         phoneVerified: Boolean(req.rider.phoneVerifiedAt),
@@ -600,14 +603,9 @@ export class DriverDashboardService {
       },
     });
 
-    const existingSame = await this.prisma.commuteTrip.findUnique({
-      where: {
-        accountId_dailyRouteId_serviceDate: {
-          accountId,
-          dailyRouteId,
-          serviceDate,
-        },
-      },
+    const existingSame = await this.prisma.commuteTrip.findFirst({
+      where: { accountId, dailyRouteId, serviceDate },
+      orderBy: { startedAt: "desc" },
     });
 
     const decision = evaluateStartTrip({ existingOpen, existingSame });
@@ -633,14 +631,14 @@ export class DriverDashboardService {
         },
       });
     } catch (err: unknown) {
-      const raced = await this.prisma.commuteTrip.findUnique({
+      const raced = await this.prisma.commuteTrip.findFirst({
         where: {
-          accountId_dailyRouteId_serviceDate: {
-            accountId,
-            dailyRouteId,
-            serviceDate,
-          },
+          accountId,
+          dailyRouteId,
+          serviceDate,
+          status: { in: [CommuteTripStatus.active, CommuteTripStatus.paused] },
         },
+        orderBy: { startedAt: "desc" },
       });
       if (raced) {
         return this.serializeTrip(raced);

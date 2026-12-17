@@ -19,6 +19,7 @@ import {
   UserRound,
   Users,
   Inbox,
+  CircleHelp,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -32,6 +33,8 @@ import {
 } from "react";
 
 import { PremiumAtmosphere } from "@/components/app/premium-atmosphere";
+import { ScreenIntro, useScreenIntro } from "@/components/app/screen-intro";
+import { BrandLogo } from "@/components/brand-logo";
 import { APP_NAME } from "@/constants/app";
 import { routes } from "@/constants/routes";
 import { estimateSeatFarePkr } from "@/lib/commute-pricing";
@@ -53,6 +56,7 @@ import { ChatPanel } from "@/features/discovery/chat-panel";
 import { archiveDailyRoute } from "@/features/routes/routes-api";
 import { DashboardLeafletMap } from "@/features/routes/map/route-map-canvas";
 import "@/features/routes/map/route-map.css";
+import { captainScreenIntros } from "@/features/driver-dashboard/screen-intros";
 import type {
   DashboardRequest,
   DriverDashboard,
@@ -127,16 +131,12 @@ function Stars({
   );
 }
 
-function RatingLine({
-  avg,
-  count,
-}: {
-  avg?: number | null;
-  count?: number;
-}) {
+function RatingLine({ avg, count }: { avg?: number | null; count?: number }) {
   if (!count) {
     return (
-      <p className="text-[12px] text-[var(--color-fg-muted)]">New on CommuCircle</p>
+      <p className="text-[12px] text-[var(--color-fg-muted)]">
+        New on CommuCircle
+      </p>
     );
   }
   return (
@@ -214,13 +214,15 @@ function ReviewAlerts({
       >
         <p
           className={[
-            "text-[12px] font-semibold uppercase tracking-[0.14em]",
-            isApprove ? "text-[var(--color-brand)]" : "text-[var(--color-danger)]",
+            "text-[12px] font-semibold tracking-[0.14em] uppercase",
+            isApprove
+              ? "text-[var(--color-brand)]"
+              : "text-[var(--color-danger)]",
           ].join(" ")}
         >
           {isApprove ? "Admin approved" : "Admin update"}
         </p>
-        <p className="mt-2 font-[family-name:var(--font-display)] text-[1.25rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+        <p className="mt-2 font-[family-name:var(--font-display)] text-[1.25rem] font-extrabold tracking-[-0.02em] text-[var(--cc-color-1)]">
           {unreadReview.title}
         </p>
         <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -242,7 +244,7 @@ function ReviewAlerts({
   if (approved) {
     return (
       <div className="rounded-[22px] bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-5 py-4 ring-1 ring-[color-mix(in_srgb,var(--color-brand)_18%,transparent)]">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
+        <p className="text-[12px] font-semibold tracking-[0.14em] text-[var(--color-brand)] uppercase">
           Live · Admin approved
         </p>
         <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
@@ -319,7 +321,7 @@ function HowItWorks({ compact = false }: { compact?: boolean }) {
           : "bg-[color-mix(in_srgb,var(--color-bg)_78%,transparent)] px-5 py-5 shadow-[var(--elev-1)]",
       ].join(" ")}
     >
-      <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
+      <p className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.14em] text-[var(--color-brand)] uppercase">
         <BookOpen className="size-3.5" />
         How to use · Sharing seats
       </p>
@@ -377,7 +379,7 @@ function ReviewComposer({
   }
 
   return (
-    <div className="mt-3 rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-3">
+    <div className="mt-3 rounded-[16px] bg-[var(--color-bg-elevated)] p-3 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
       <p className="text-[12px] font-medium text-[var(--color-fg-muted)]">
         How was the ride with {riderName.split(" ")[0]}?
       </p>
@@ -449,6 +451,7 @@ function DashboardFlow() {
   }, [searchParams]);
 
   const [tab, setTab] = useState<DriverTab>(initialTab);
+  const intro = useScreenIntro(`captain-${tab}`);
   const [data, setData] = useState<DriverDashboard | null>(null);
   const [me, setMe] = useState<MeResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -509,7 +512,9 @@ function DashboardFlow() {
 
   useEffect(() => {
     void reload().catch((err) =>
-      setError(err instanceof ApiError ? err.message : "Couldn’t load dashboard."),
+      setError(
+        err instanceof ApiError ? err.message : "Couldn’t load dashboard.",
+      ),
     );
   }, [reload]);
 
@@ -564,7 +569,11 @@ function DashboardFlow() {
           {error ?? "Opening your drive…"}
         </p>
         {needsSetup || error ? (
-          <Button asChild size="lg" className="relative z-10 h-12 w-full max-w-sm">
+          <Button
+            asChild
+            size="lg"
+            className="relative z-10 h-12 w-full max-w-sm"
+          >
             <Link href={routes.detailsSetup}>
               Continue car profile
               <ArrowRight className="ml-2 size-4" />
@@ -588,215 +597,36 @@ function DashboardFlow() {
       : null);
 
   return (
-    <div className="flex min-h-svh bg-[var(--color-bg)] lg:h-svh lg:overflow-hidden">
-      <PremiumAtmosphere dense />
+    <div className="relative flex min-h-svh bg-[var(--color-bg)] lg:h-svh lg:overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_80%_0%,color-mix(in_srgb,var(--cc-color-2)_14%,transparent),transparent)]"
+      />
 
-      <aside className="relative z-20 hidden w-56 shrink-0 flex-col border-r border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_92%,transparent)] backdrop-blur lg:flex">
-        <div className="border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-4 py-5">
-          <p className="font-[family-name:var(--font-display)] text-[1.2rem] font-semibold tracking-[-0.03em]">
-            {APP_NAME}
-          </p>
-          <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
-            Captain · {firstName}
-          </p>
-        </div>
-        <nav className="flex flex-1 flex-col gap-1 p-3">
-          {(
-            [
-              ["home", "Home", Home],
-              ["requests", "Requests", Inbox],
-              ["riders", "Seats", Users],
-              ["profile", "Profile", UserRound],
-            ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => goTab(id)}
-              className={[
-                "flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[14px] font-medium transition",
-                tab === id
-                  ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                  : "text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]",
-              ].join(" ")}
-            >
-              <Icon className="size-[18px]" />
-              {label}
-            </button>
-          ))}
+      <ScreenIntro
+        content={captainScreenIntros[tab]}
+        visible={intro.visible}
+        onClose={intro.close}
+      />
+
+      <aside className="relative z-20 hidden w-[232px] shrink-0 flex-col overflow-hidden bg-[var(--cc-color-1)] text-white lg:flex xl:w-[248px]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -left-20 size-72 rounded-full bg-[radial-gradient(circle,rgba(112,185,75,0.28),transparent_65%)]"
+        />
+        <div className="relative px-4 pt-5 pb-4">
           <Link
-            href={routes.dailyRouteNew}
-            className="mt-2 flex items-center gap-3 rounded-[12px] bg-[color-mix(in_srgb,var(--color-brand)_10%,transparent)] px-3 py-2.5 text-[14px] font-semibold text-[var(--color-brand)]"
+            href={routes.home}
+            aria-label={`${APP_NAME} home`}
+            className="inline-flex rounded-2xl bg-white px-3 py-2 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.5)]"
           >
-            <MapPinned className="size-[18px]" />
-            Edit route
+            <BrandLogo size={30} link={false} />
           </Link>
-        </nav>
-      </aside>
-
-      <div className="relative flex min-w-0 flex-1 flex-col">
-      <header className="relative z-20 flex w-full items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] lg:hidden">
-        <div>
-          <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
-            {APP_NAME}
-          </p>
-          <div className="mt-0.5 flex items-center gap-2">
-            <p className="text-[13px] text-[var(--color-fg-muted)]">
-              Sharing seats · {firstName}
-            </p>
-            {data.driver.reviewCount ? (
-              <span className="flex items-center gap-1 text-[12px] text-[var(--color-brand)]">
-                <Star className="size-3 fill-current" />
-                {data.driver.ratingAvg?.toFixed(1)}
-              </span>
-            ) : null}
-          </div>
         </div>
-        {pendingCount > 0 && tab !== "requests" ? (
-          <button
-            type="button"
-            onClick={() => goTab("requests")}
-            className="rounded-full bg-[var(--color-brand)] px-3 py-1.5 text-[12px] font-semibold text-[var(--color-on-brand)]"
-          >
-            {pendingCount} new
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => goTab("profile")}
-            className="text-[12px] font-medium text-[var(--color-brand)]"
-          >
-            Guide
-          </button>
-        )}
-      </header>
-
-      {tab === "home" && route ? (
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col lg:flex-row">
-          <div className="relative min-h-[38vh] h-[38vh] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">
-            <DashboardLeafletMap route={route} />
-          </div>
-          <main className="w-full overflow-y-auto border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_94%,transparent)] px-5 py-5 pb-28 lg:w-[420px] lg:shrink-0 lg:border-l lg:border-t-0 lg:pb-6 lg:shadow-[-8px_0_24px_-20px_color-mix(in_srgb,var(--color-fg)_30%,transparent)]">
-            <HomePanel
-              data={data}
-              route={route}
-              trip={trip}
-              routeTitle={routeTitle}
-              hasAnyRoute={hasAnyRoute}
-              detailsSetupCompleted={Boolean(me?.detailsSetupCompleted)}
-              busy={busy}
-              reduce={Boolean(reduce)}
-              hideMap
-              onStart={() => route && void run(() => startTrip(route.id))}
-              onPause={() => trip && void run(() => pauseTrip(trip.id))}
-              onResume={() => trip && void run(() => resumeTrip(trip.id))}
-              onFinish={() => trip && void run(() => finishTrip(trip.id))}
-              onOpenRequests={() => goTab("requests")}
-              onDeleteRoute={(id) => void run(() => archiveDailyRoute(id))}
-            />
-          </main>
-        </div>
-      ) : (
-      <main className="relative z-10 mx-auto w-full max-w-lg px-5 pb-28 pt-5 lg:max-w-2xl lg:pb-6 lg:pt-6">
-
-        {tab === "home" && !route ? (
-          <div className="flex flex-col gap-5">
-            <ReviewAlerts
-              data={data}
-              onDismiss={(id) =>
-                void markDriverNotificationRead(id).then(() => reload())
-              }
-            />
-            {showGuide || !hasAnyRoute ? (
-              <div className="flex flex-col gap-2">
-                <HowItWorks compact={hasAnyRoute} />
-                {hasAnyRoute && showGuide ? (
-                  <button
-                    type="button"
-                    onClick={dismissGuide}
-                    className="self-end text-[12px] font-medium text-[var(--color-fg-muted)]"
-                  >
-                    Got it · hide
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-
-            <HomePanel
-              data={data}
-              route={route}
-              trip={trip}
-              routeTitle={routeTitle}
-              hasAnyRoute={hasAnyRoute}
-              detailsSetupCompleted={Boolean(me?.detailsSetupCompleted)}
-              busy={busy}
-              reduce={Boolean(reduce)}
-              hideMap
-              onStart={() =>
-                data.todayRoute &&
-                void run(() => startTrip(data.todayRoute!.id))
-              }
-              onPause={() => trip && void run(() => pauseTrip(trip.id))}
-              onResume={() => trip && void run(() => resumeTrip(trip.id))}
-              onFinish={() => trip && void run(() => finishTrip(trip.id))}
-              onOpenRequests={() => goTab("requests")}
-              onDeleteRoute={(id) => void run(() => archiveDailyRoute(id))}
-            />
-          </div>
-        ) : null}
-
-        {tab === "requests" ? (
-          <RequestsPanel
-            pending={data.pendingRequests}
-            busy={busy}
-            reduce={Boolean(reduce)}
-            onAccept={(id) => void run(() => acceptRideRequest(id))}
-            onDecline={(id) => void run(() => declineRideRequest(id))}
-          />
-        ) : null}
-
-        {tab === "riders" ? (
-          <RidersPanel
-            riders={data.acceptedRiders}
-            busy={busy}
-            onReview={async (rideRequestId, rating, body) => {
-              await run(() =>
-                createRiderReview({
-                  rideRequestId,
-                  rating,
-                  body: body || undefined,
-                }),
-              );
-            }}
-          />
-        ) : null}
-
-        {tab === "profile" ? (
-          <ProfilePanel
-            data={data}
-            onShowGuide={() => {
-              setShowGuide(true);
-              try {
-                window.localStorage.removeItem(GUIDE_KEY);
-              } catch {
-                // ignore
-              }
-              goTab("home");
-            }}
-            onSaved={() => void reload()}
-          />
-        ) : null}
-
-        {error ? (
-          <p className="mt-4 text-[13px] text-[var(--color-danger)]" role="alert">
-            {error}
-          </p>
-        ) : null}
-      </main>
-      )}
-
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_90%,transparent)] px-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+        <nav
+          aria-label="Captain dashboard"
+          className="relative flex flex-1 flex-col gap-0.5 px-3 pb-3"
+        >
           {(
             [
               ["home", "Home", Home, 0],
@@ -805,38 +635,290 @@ function DashboardFlow() {
               ["profile", "Profile", UserRound, 0],
             ] as const
           ).map(([id, label, Icon, badge]) => {
-            const active = tab === id;
+            const on = tab === id;
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => goTab(id)}
+                aria-current={on ? "page" : undefined}
                 className={[
-                  "relative flex flex-col items-center gap-0.5 rounded-[14px] px-1 py-2 text-[11px] font-medium transition",
-                  active
-                    ? "text-[var(--color-brand)]"
-                    : "text-[var(--color-fg-muted)]",
+                  "group relative flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-[13.5px] transition-colors",
+                  on
+                    ? "font-semibold text-[var(--cc-color-1)]"
+                    : "font-medium text-white/72 hover:bg-white/[0.07] hover:text-white",
                 ].join(" ")}
               >
-                <span className="relative">
-                  <Icon
-                    className={[
-                      "size-[22px]",
-                      active ? "stroke-[2.25]" : "stroke-[1.75]",
-                    ].join(" ")}
+                {on ? (
+                  <motion.span
+                    layoutId="captain-nav-active"
+                    className="absolute inset-0 rounded-[14px] bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
-                  {badge > 0 ? (
-                    <span className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand)] px-1 text-[9px] font-bold text-[var(--color-on-brand)]">
-                      {badge > 9 ? "9+" : badge}
-                    </span>
-                  ) : null}
-                </span>
-                {label}
+                ) : null}
+                <Icon
+                  className={[
+                    "relative size-[18px] shrink-0 transition-transform group-hover:scale-110",
+                    on ? "text-[var(--cc-color-3)]" : "",
+                  ].join(" ")}
+                />
+                <span className="relative flex-1">{label}</span>
+                {badge > 0 ? (
+                  <span className="relative min-w-5 rounded-full bg-[var(--cc-color-2)] px-1.5 text-center text-[10.5px] leading-5 font-bold text-[var(--cc-color-1)]">
+                    {badge > 9 ? "9+" : badge}
+                  </span>
+                ) : null}
               </button>
             );
           })}
+          <Link
+            href={routes.dailyRouteNew}
+            className="mt-3 flex items-center gap-3 rounded-[14px] bg-[var(--cc-color-2)] px-3 py-2.5 text-[13.5px] font-semibold text-[var(--cc-color-1)] transition-colors hover:bg-white"
+          >
+            <MapPinned className="size-[18px]" />
+            Edit route
+          </Link>
+        </nav>
+        <div className="relative border-t border-white/10 p-3">
+          <div className="flex items-center gap-3 rounded-2xl bg-white/[0.07] p-2.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--cc-color-2)] font-[family-name:var(--font-display)] text-[15px] font-bold text-[var(--cc-color-1)]">
+              {(firstName[0] ?? "C").toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[14px] font-semibold">
+                {firstName}
+              </span>
+              <span className="block truncate text-[12px] text-white/60">
+                Captain
+                {data.driver.reviewCount
+                  ? ` · ★ ${data.driver.ratingAvg?.toFixed(1)}`
+                  : ""}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={intro.open}
+              aria-label="What's on this screen?"
+              title="What's on this screen?"
+              className="grid size-8 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <CircleHelp className="size-[18px]" />
+            </button>
+          </div>
         </div>
-      </nav>
+      </aside>
+
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <header className="relative z-20 flex w-full items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-bg)_92%,transparent)] px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur lg:hidden">
+          <div className="flex min-w-0 items-center gap-3">
+            <BrandLogo size={30} link={false} />
+            <div className="mt-0.5 flex min-w-0 items-center gap-2">
+              <p className="truncate text-[13px] font-medium text-[var(--color-fg-muted)]">
+                Captain · {firstName}
+              </p>
+              {data.driver.reviewCount ? (
+                <span className="flex items-center gap-1 text-[12px] text-[var(--color-brand)]">
+                  <Star className="size-3 fill-current" />
+                  {data.driver.ratingAvg?.toFixed(1)}
+                </span>
+              ) : null}
+            </div>
+          </div>
+          {pendingCount > 0 && tab !== "requests" ? (
+            <button
+              type="button"
+              onClick={() => goTab("requests")}
+              className="rounded-full bg-[var(--color-brand)] px-3 py-1.5 text-[12px] font-semibold text-[var(--color-on-brand)]"
+            >
+              {pendingCount} new
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={intro.open}
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--cc-color-3)_10%,transparent)] text-[var(--cc-color-3)]"
+              aria-label="What's on this screen?"
+            >
+              <CircleHelp className="size-5" />
+            </button>
+          )}
+        </header>
+
+        {tab === "home" && route ? (
+          <div className="relative z-10 flex min-h-0 flex-1 flex-col lg:flex-row">
+            <div className="relative h-[38vh] min-h-[38vh] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">
+              <DashboardLeafletMap route={route} />
+            </div>
+            <main className="w-full overflow-y-auto border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_94%,transparent)] px-5 py-5 pb-28 lg:w-[420px] lg:shrink-0 lg:border-t-0 lg:border-l lg:pb-6 lg:shadow-[-8px_0_24px_-20px_color-mix(in_srgb,var(--color-fg)_30%,transparent)]">
+              <HomePanel
+                data={data}
+                route={route}
+                trip={trip}
+                routeTitle={routeTitle}
+                hasAnyRoute={hasAnyRoute}
+                detailsSetupCompleted={Boolean(me?.detailsSetupCompleted)}
+                busy={busy}
+                reduce={Boolean(reduce)}
+                hideMap
+                onStart={() => route && void run(() => startTrip(route.id))}
+                onPause={() => trip && void run(() => pauseTrip(trip.id))}
+                onResume={() => trip && void run(() => resumeTrip(trip.id))}
+                onFinish={() => trip && void run(() => finishTrip(trip.id))}
+                onOpenRequests={() => goTab("requests")}
+                onDeleteRoute={(id) => void run(() => archiveDailyRoute(id))}
+              />
+            </main>
+          </div>
+        ) : (
+          <main className="relative z-10 mx-auto w-full max-w-lg px-5 pt-5 pb-28 lg:max-w-2xl lg:pt-6 lg:pb-6">
+            {tab === "home" && !route ? (
+              <div className="flex flex-col gap-5">
+                <ReviewAlerts
+                  data={data}
+                  onDismiss={(id) =>
+                    void markDriverNotificationRead(id).then(() => reload())
+                  }
+                />
+                {showGuide || !hasAnyRoute ? (
+                  <div className="flex flex-col gap-2">
+                    <HowItWorks compact={hasAnyRoute} />
+                    {hasAnyRoute && showGuide ? (
+                      <button
+                        type="button"
+                        onClick={dismissGuide}
+                        className="self-end text-[12px] font-medium text-[var(--color-fg-muted)]"
+                      >
+                        Got it · hide
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                <HomePanel
+                  data={data}
+                  route={route}
+                  trip={trip}
+                  routeTitle={routeTitle}
+                  hasAnyRoute={hasAnyRoute}
+                  detailsSetupCompleted={Boolean(me?.detailsSetupCompleted)}
+                  busy={busy}
+                  reduce={Boolean(reduce)}
+                  hideMap
+                  onStart={() =>
+                    data.todayRoute &&
+                    void run(() => startTrip(data.todayRoute!.id))
+                  }
+                  onPause={() => trip && void run(() => pauseTrip(trip.id))}
+                  onResume={() => trip && void run(() => resumeTrip(trip.id))}
+                  onFinish={() => trip && void run(() => finishTrip(trip.id))}
+                  onOpenRequests={() => goTab("requests")}
+                  onDeleteRoute={(id) => void run(() => archiveDailyRoute(id))}
+                />
+              </div>
+            ) : null}
+
+            {tab === "requests" ? (
+              <RequestsPanel
+                pending={data.pendingRequests}
+                busy={busy}
+                reduce={Boolean(reduce)}
+                onAccept={(id) => void run(() => acceptRideRequest(id))}
+                onDecline={(id) => void run(() => declineRideRequest(id))}
+              />
+            ) : null}
+
+            {tab === "riders" ? (
+              <RidersPanel
+                riders={data.acceptedRiders}
+                busy={busy}
+                onReview={async (rideRequestId, rating, body) => {
+                  await run(() =>
+                    createRiderReview({
+                      rideRequestId,
+                      rating,
+                      body: body || undefined,
+                    }),
+                  );
+                }}
+              />
+            ) : null}
+
+            {tab === "profile" ? (
+              <ProfilePanel
+                data={data}
+                onShowGuide={() => {
+                  setShowGuide(true);
+                  try {
+                    window.localStorage.removeItem(GUIDE_KEY);
+                  } catch {
+                    // ignore
+                  }
+                  goTab("home");
+                }}
+                onSaved={() => void reload()}
+              />
+            ) : null}
+
+            {error ? (
+              <p
+                className="mt-4 text-[13px] text-[var(--color-danger)]"
+                role="alert"
+              >
+                {error}
+              </p>
+            ) : null}
+          </main>
+        )}
+
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-bg-elevated)_96%,transparent)] px-2 pt-1 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-20px_rgba(2,40,24,0.35)] backdrop-blur-xl lg:hidden">
+          <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+            {(
+              [
+                ["home", "Home", Home, 0],
+                ["requests", "Requests", Inbox, pendingCount],
+                ["riders", "Seats", Users, ridersCount],
+                ["profile", "Profile", UserRound, 0],
+              ] as const
+            ).map(([id, label, Icon, badge]) => {
+              const active = tab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => goTab(id)}
+                  className={[
+                    "relative flex flex-col items-center gap-0.5 rounded-[14px] px-1 py-2 text-[11px] font-medium transition",
+                    active
+                      ? "font-semibold text-[var(--cc-color-1)]"
+                      : "text-[var(--color-fg-muted)]",
+                  ].join(" ")}
+                >
+                  <span
+                    className={[
+                      "relative grid h-7 w-12 place-items-center rounded-full transition-colors",
+                      active
+                        ? "bg-[color-mix(in_srgb,var(--cc-color-2)_30%,transparent)] text-[var(--cc-color-3)]"
+                        : "",
+                    ].join(" ")}
+                  >
+                    <Icon
+                      className={[
+                        "size-5",
+                        active ? "stroke-[2.25]" : "stroke-[1.75]",
+                      ].join(" ")}
+                    />
+                    {badge > 0 ? (
+                      <span className="absolute -top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--cc-color-3)] px-1 text-[9px] font-bold text-white">
+                        {badge > 9 ? "9+" : badge}
+                      </span>
+                    ) : null}
+                  </span>
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       </div>
     </div>
   );
@@ -884,7 +966,7 @@ function HomePanel({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease }}
       >
-        <h1 className="font-[family-name:var(--font-display)] text-[2rem] font-semibold leading-[1.1] tracking-[-0.04em] text-[var(--color-fg)]">
+        <h1 className="font-[family-name:var(--font-display)] text-[2rem] leading-[1.1] font-extrabold tracking-[-0.04em] text-[var(--cc-color-1)]">
           First step: save your daily drive
         </h1>
         <p className="mt-3 max-w-[32ch] text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -910,10 +992,10 @@ function HomePanel({
       >
         {route ? (
           <>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+            <p className="text-[12px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
               Today’s drive
             </p>
-            <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.5rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--color-fg)]">
+            <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.5rem] leading-[1.12] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
               {routeTitle}
             </h1>
             <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
@@ -922,7 +1004,12 @@ function HomePanel({
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               {!trip ? (
-                <Button type="button" size="lg" disabled={busy} onClick={onStart}>
+                <Button
+                  type="button"
+                  size="lg"
+                  disabled={busy}
+                  onClick={onStart}
+                >
                   <Play className="mr-2 size-4" />
                   I’m leaving now
                 </Button>
@@ -939,7 +1026,12 @@ function HomePanel({
                     <Pause className="mr-2 size-4" />
                     Pause
                   </Button>
-                  <Button type="button" size="lg" disabled={busy} onClick={onFinish}>
+                  <Button
+                    type="button"
+                    size="lg"
+                    disabled={busy}
+                    onClick={onFinish}
+                  >
                     <Square className="mr-2 size-4" />
                     Done
                   </Button>
@@ -947,7 +1039,12 @@ function HomePanel({
               ) : null}
               {trip?.status === "paused" ? (
                 <>
-                  <Button type="button" size="lg" disabled={busy} onClick={onResume}>
+                  <Button
+                    type="button"
+                    size="lg"
+                    disabled={busy}
+                    onClick={onResume}
+                  >
                     <Play className="mr-2 size-4" />
                     Continue
                   </Button>
@@ -966,10 +1063,10 @@ function HomePanel({
           </>
         ) : (
           <>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+            <p className="text-[12px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
               Today
             </p>
-            <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.5rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+            <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.5rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
               No drive for {data.dayLabel}
             </h1>
             <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
@@ -1009,13 +1106,13 @@ function HomePanel({
 
       {route ? (
         <section>
-          <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
+          <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase">
             <MapPinned className="size-3.5 text-[var(--color-brand)]" />
             Path
           </p>
           <ol className="flex flex-col border-l border-[color-mix(in_srgb,var(--color-brand)_30%,transparent)] pl-4">
             <li className="relative pb-3 text-[14px] text-[var(--color-fg)]">
-              <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-[var(--color-brand)]" />
+              <span className="absolute top-1.5 -left-[21px] size-2 rounded-full bg-[var(--color-brand)]" />
               {route.home.address.split(",")[0]}
             </li>
             {data.todayStops.map((s) => (
@@ -1023,12 +1120,12 @@ function HomePanel({
                 key={s.id}
                 className="relative pb-3 text-[14px] text-[var(--color-fg-muted)]"
               >
-                <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-[color-mix(in_srgb,var(--color-brand)_50%,transparent)]" />
+                <span className="absolute top-1.5 -left-[21px] size-2 rounded-full bg-[color-mix(in_srgb,var(--color-brand)_50%,transparent)]" />
                 {s.address.split(",")[0]}
               </li>
             ))}
             <li className="relative text-[14px] text-[var(--color-fg)]">
-              <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-[#C45C26]" />
+              <span className="absolute top-1.5 -left-[21px] size-2 rounded-full bg-[#C45C26]" />
               {route.destination.address.split(",")[0]}
             </li>
           </ol>
@@ -1037,7 +1134,7 @@ function HomePanel({
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
+          <p className="text-[13px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase">
             Saved drives
           </p>
           <Link
@@ -1063,7 +1160,7 @@ function HomePanel({
                     `${r.home.address.split(",")[0]} → ${r.destination.address.split(",")[0]}`}
                 </Link>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
+                  <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--color-fg-muted)] uppercase">
                     {r.routeKind === "custom" ? "Custom" : "Fixed"}
                   </span>
                   <button
@@ -1117,7 +1214,7 @@ function RequestsPanel({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+        <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
           Seat requests
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -1210,7 +1307,7 @@ function RidersPanel({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+        <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
           Riding with you
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -1308,7 +1405,7 @@ function ProfilePanel({
       onSaved={onSaved}
       extras={
         <div className="flex flex-col gap-6">
-          <section className="rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-4">
+          <section className="rounded-[20px] bg-[var(--color-bg-elevated)] px-4 py-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-[14px] font-semibold text-[var(--color-fg)]">
@@ -1334,7 +1431,7 @@ function ProfilePanel({
 
           {(data.scheduleSuggestions?.length ?? 0) > 0 ? (
             <section>
-              <p className="mb-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
+              <p className="mb-2 text-[13px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase">
                 Fixed schedule suggestions
               </p>
               <div className="flex flex-col gap-2">
@@ -1365,11 +1462,11 @@ function ProfilePanel({
           ) : null}
 
           <section>
-            <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
+            <p className="mb-3 text-[13px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase">
               Reviews about you
             </p>
             {!data.reviews?.length ? (
-              <div className="rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-5 text-[14px] text-[var(--color-fg-muted)]">
+              <div className="rounded-[20px] bg-[var(--color-bg-elevated)] px-4 py-5 text-[14px] text-[var(--color-fg-muted)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
                 No reviews yet. After shared rides, people can rate you here.
               </div>
             ) : (

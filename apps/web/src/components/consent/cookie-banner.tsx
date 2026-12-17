@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+
+import { routes } from "@/constants/routes";
 
 const STORAGE_KEY = "cc_cookie_consent_v1";
 const GA_ID = "G-9R3WEK720N";
@@ -80,30 +83,42 @@ export function CookieBanner() {
   return (
     <div
       role="dialog"
-      aria-label="Cookie consent"
+      aria-labelledby="cc-cookie-title"
       aria-live="polite"
-      className="fixed inset-x-0 bottom-0 z-[80] p-3 sm:p-4"
+      className="fixed inset-x-3 bottom-3 z-[80] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[23rem]"
     >
-      <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-4 shadow-lg sm:flex-row sm:items-center sm:gap-5 sm:p-5">
-        <p className="flex-1 text-[13px] leading-relaxed text-[var(--color-fg-secondary)] sm:text-[14px]">
-          We use essential cookies to run CommuCircle, and optional analytics
-          cookies to understand how the site is used. You can accept analytics or
-          continue with essentials only.
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-5 shadow-[0_18px_50px_-20px_rgba(28,25,23,0.35)]">
+        <p
+          id="cc-cookie-title"
+          className="text-[15px] font-semibold text-[var(--color-fg)]"
+        >
+          A quick note on cookies
         </p>
-        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--color-fg-secondary)]">
+          A few cookies keep you signed in, so those stay on. If you&apos;re
+          okay with it, we&apos;d also like to count visits so we know which
+          pages are actually useful.{" "}
+          <Link
+            href={routes.privacy}
+            className="font-medium text-[var(--color-fg)] underline underline-offset-2"
+          >
+            Privacy policy
+          </Link>
+        </p>
+        <div className="mt-4 flex gap-2">
           <button
             type="button"
             onClick={reject}
-            className="min-h-11 rounded-full border border-[var(--color-border-strong)] px-4 text-[13px] font-semibold text-[var(--color-fg)]"
+            className="min-h-11 flex-1 rounded-full border border-[var(--color-border-strong)] px-4 text-[13.5px] font-semibold text-[var(--color-fg)] transition hover:bg-[var(--color-bg-muted)]"
           >
-            Essentials only
+            Just the essentials
           </button>
           <button
             type="button"
             onClick={accept}
-            className="min-h-11 rounded-full bg-[var(--color-brand)] px-4 text-[13px] font-semibold text-[var(--color-on-brand)]"
+            className="min-h-11 flex-1 rounded-full bg-[var(--color-brand)] px-4 text-[13.5px] font-semibold text-[var(--color-on-brand)] transition hover:bg-[var(--color-brand-hover)]"
           >
-            Accept analytics
+            Sounds good
           </button>
         </div>
       </div>

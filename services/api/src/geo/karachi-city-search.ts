@@ -17,7 +17,26 @@ export type KarachiCityPoi = {
   source?: string;
 };
 
-const POIS = catalog as KarachiCityPoi[];
+/** Landmarks riders type by name that Photon often misses or mis-labels. */
+const CURATED_LANDMARKS: KarachiCityPoi[] = [
+  {
+    id: "khi:cr-prestige-trade-centre",
+    name: "Prestige Trade Centre",
+    category: "LANDMARK",
+    area: "PECHS",
+    lat: 24.883777,
+    lng: 67.057611,
+    aliases: [
+      "Prestige Trade Center",
+      "Prestige Trade",
+      "Prestige Trade Centre PECHS",
+      "Prestige Tower",
+    ],
+    source: "web",
+  },
+];
+
+const POIS = [...CURATED_LANDMARKS, ...(catalog as KarachiCityPoi[])];
 
 const CATEGORY_KIND: Record<string, AreaPlaceResult["kind"]> = {
   MOSQUE: "place",
@@ -50,6 +69,8 @@ function normalize(value: string) {
     .trim()
     .toLowerCase()
     .replace(/[–—−]/g, "-")
+    .replace(/\bcentres\b/g, "center")
+    .replace(/\bcentre\b/g, "center")
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();

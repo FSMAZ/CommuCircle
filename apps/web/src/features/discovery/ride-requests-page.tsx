@@ -100,7 +100,9 @@ function RiderGate({ children }: { children: ReactNode }) {
   if (!ok) {
     return (
       <div className="flex min-h-svh items-center justify-center">
-        <p className="text-[15px] text-[var(--color-fg-muted)]">Just a moment…</p>
+        <p className="text-[15px] text-[var(--color-fg-muted)]">
+          Just a moment…
+        </p>
       </div>
     );
   }
@@ -124,7 +126,7 @@ function RequestsList() {
   }, []);
 
   return (
-    <div className="mx-auto min-h-svh w-full max-w-lg px-5 pb-16 pt-6">
+    <div className="mx-auto min-h-svh w-full max-w-lg px-5 pt-6 pb-16">
       <div className="flex items-center gap-2">
         <Link
           href={routes.riderDashboard}
@@ -133,21 +135,23 @@ function RequestsList() {
         >
           <ArrowLeft className="size-5" />
         </Link>
-        <h1 className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+        <h1 className="font-[family-name:var(--font-display)] text-[1.35rem] font-extrabold tracking-[-0.02em] text-[var(--cc-color-1)]">
           Your requests
         </h1>
       </div>
 
       {loading ? (
-        <p className="mt-10 text-[15px] text-[var(--color-fg-muted)]">Loading…</p>
+        <p className="mt-10 text-[15px] text-[var(--color-fg-muted)]">
+          Loading…
+        </p>
       ) : null}
       {error ? (
         <p className="mt-6 text-[13px] text-[var(--color-danger)]">{error}</p>
       ) : null}
 
       {!loading && items.length === 0 ? (
-        <div className="mt-10 rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-6">
-          <p className="font-[family-name:var(--font-display)] text-[1.1rem] font-semibold text-[var(--color-fg)]">
+        <div className="mt-10 rounded-[22px] bg-[var(--color-bg-elevated)] p-6 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
+          <p className="font-[family-name:var(--font-display)] text-[1.1rem] font-extrabold text-[var(--cc-color-1)]">
             No requests yet
           </p>
           <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
@@ -169,7 +173,7 @@ function RequestsList() {
           >
             <Link
               href={routes.rideRequest(req.id)}
-              className="block rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-5"
+              className="block rounded-[20px] bg-[var(--color-bg-elevated)] p-5 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -177,7 +181,8 @@ function RequestsList() {
                     {req.driver.displayName}
                   </p>
                   <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
-                    {req.stop.address.split(",")[0]} · {req.walkMinutes} min walk
+                    {req.stop.address.split(",")[0]} · {req.walkMinutes} min
+                    walk
                   </p>
                 </div>
                 <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-brand)]">
@@ -257,7 +262,7 @@ function RequestDetail({ id }: { id: string }) {
   }
 
   return (
-    <div className="mx-auto min-h-svh w-full max-w-lg px-5 pb-16 pt-6">
+    <div className="mx-auto min-h-svh w-full max-w-lg px-5 pt-6 pb-16">
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -267,7 +272,7 @@ function RequestDetail({ id }: { id: string }) {
         >
           <ArrowLeft className="size-5" />
         </button>
-        <h1 className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+        <h1 className="font-[family-name:var(--font-display)] text-[1.35rem] font-extrabold tracking-[-0.02em] text-[var(--cc-color-1)]">
           Request status
         </h1>
       </div>
@@ -277,8 +282,8 @@ function RequestDetail({ id }: { id: string }) {
       ) : null}
 
       {req ? (
-        <div className="mt-8 rounded-[24px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-6">
-          <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-[var(--color-brand)]">
+        <div className="mt-8 rounded-[24px] bg-[var(--color-bg-elevated)] p-6 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
+          <p className="text-[13px] font-medium tracking-[0.12em] text-[var(--color-brand)] uppercase">
             {statusLabel(req.status)}
           </p>
 
@@ -286,14 +291,14 @@ function RequestDetail({ id }: { id: string }) {
             <ProfileDetailCard person={driverToPersonCard(req.driver)} />
           </div>
 
-            <div className="mt-6 flex flex-col gap-3 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] pt-5 text-[14px]">
+          <div className="mt-6 flex flex-col gap-3 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] pt-5 text-[14px]">
             <div className="flex justify-between gap-4">
               <span className="text-[var(--color-fg-muted)]">Price</span>
               <span className="max-w-[60%] text-right text-[13px] font-medium text-[var(--color-fg)]">
                 {suggestedFareForRequest(req) !== null ? (
                   <>
-                    <b>{formatPkr(suggestedFareForRequest(req)!)}</b> suggested ·
-                    agree in chat
+                    <b>{formatPkr(suggestedFareForRequest(req)!)}</b> suggested
+                    · agree in chat
                   </>
                 ) : (
                   "Agree in chat with the driver"
@@ -337,7 +342,7 @@ function RequestDetail({ id }: { id: string }) {
           </p>
 
           {req.paymentMethod ? (
-            <p className="mt-3 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-3 py-2 text-[13px] text-[var(--color-fg)]">
+            <p className="mt-3 rounded-[14px] bg-[var(--color-bg-elevated)] px-3 py-2 text-[13px] text-[var(--color-fg)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
               Pay via{" "}
               <span className="font-semibold capitalize">
                 {req.paymentMethod === "easypaisa"
@@ -377,9 +382,9 @@ function RequestDetail({ id }: { id: string }) {
               </>
             ) : null}
             {req.status === "accepted" && !req.driver.contactPhone ? (
-              <p className="rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-3 py-2 text-[13px] text-[var(--color-fg-muted)]">
-                Seat is confirmed, but their phone isn’t on file yet. Ask them to
-                add it in setup — chat still works above.
+              <p className="rounded-[14px] bg-[var(--color-bg-elevated)] px-3 py-2 text-[13px] text-[var(--color-fg-muted)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
+                Seat is confirmed, but their phone isn’t on file yet. Ask them
+                to add it in setup — chat still works above.
               </p>
             ) : null}
             {req.status === "pending" ? (
@@ -407,13 +412,13 @@ function RequestDetail({ id }: { id: string }) {
                   Report / give feedback
                 </Button>
               ) : (
-                <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4">
+                <div className="rounded-[18px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
                   <p className="text-[13px] font-semibold text-[var(--color-fg)]">
                     What went wrong?
                   </p>
                   <p className="mt-0.5 text-[12px] text-[var(--color-fg-muted)]">
-                    Pick anything that applies. This stays private and helps keep
-                    CommuCircle safe.
+                    Pick anything that applies. This stays private and helps
+                    keep CommuCircle safe.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {FEEDBACK_CATEGORIES.map((cat) => {

@@ -1,3 +1,4 @@
+import { workIdentity } from "../common/profile";
 import {
   BadRequestException,
   ForbiddenException,
@@ -39,6 +40,7 @@ import {
 import { pinOnCorridor, zonesTouch } from "./hex-cell";
 import { scoreRouteForRider } from "./matching-engine";
 import { decodePolyline } from "../routing/polyline";
+import { RouteCellIndexService } from "./route-cell-index.service";
 import {
   assertCanCreateRideRequest,
   toPublicRideRequestStatus,
@@ -138,6 +140,7 @@ export class DiscoveryService {
     private readonly blocks: BlocksService,
     private readonly realtime: RealtimePublisher,
     private readonly notifications: NotificationService,
+    private readonly routeIndex: RouteCellIndexService,
   ) {}
 
   async requireRider(accountId: string) {
@@ -197,8 +200,11 @@ export class DiscoveryService {
 
     const blockedIds = await this.blocks.blockedPeerIds(accountId);
 
+    // Only routes that pass near this rider (geo index); scoring below decides the rest.
+    const nearIds = await this.routeIndex.candidateRouteIds(body.home, body.destination, accountId);
     const routes = await this.prisma.dailyRoute.findMany({
       where: {
+        ...(nearIds ? { id: { in: nearIds } } : {}),
         status: DailyRouteStatus.active,
         accountId: { not: accountId },
         seatsAvailable: { gt: 0 },
@@ -213,7 +219,7 @@ export class DiscoveryService {
         stops: { orderBy: { sequence: "asc" } },
         account: { include: { profile: true } },
       },
-      take: 80,
+      ...(nearIds ? {} : { take: 80 }),
     });
 
     const areaBoost = await this.communityAreas.popularityBoost(
@@ -272,6 +278,7 @@ export class DiscoveryService {
                 .join(" "),
               vehicleType: driverData.vehicleType ?? null,
               workArea: driverProfile?.workArea ?? null,
+              ...workIdentity(driverProfile?.commutePrefs),
               photos: Array.isArray(
                 (driverData.vehicles as Array<{ photos?: string[] }> | undefined)?.[0]
                   ?.photos,
@@ -336,8 +343,13 @@ export class DiscoveryService {
     const { profile } = await this.requireRider(accountId);
     const captain = profile.hasVehicle === true;
     const blockedIds = await this.blocks.blockedPeerIds(accountId);
+    const nearIds = await this.routeIndex.candidateRouteIds(body.home, body.destination, accountId, {
+      requireSeats: !captain,
+      nearStartOnly: false,
+    });
     const routes = await this.prisma.dailyRoute.findMany({
       where: {
+        ...(nearIds ? { id: { in: nearIds } } : {}),
         status: DailyRouteStatus.active,
         accountId: { not: accountId },
         ...(captain ? {} : { seatsAvailable: { gt: 0 } }),
@@ -351,7 +363,7 @@ export class DiscoveryService {
         stops: { orderBy: { sequence: "asc" } },
         account: { include: { profile: true } },
       },
-      take: 80,
+      ...(nearIds ? {} : { take: 80 }),
     });
 
     const corridor = corridorSamples(body.home, body.destination);
@@ -487,6 +499,7 @@ export class DiscoveryService {
         persona: req.driver.profile?.persona ?? null,
         homeArea: req.driver.profile?.homeArea ?? null,
         workArea: req.driver.profile?.workArea ?? null,
+        ...workIdentity(req.driver.profile?.commutePrefs),
         nicOnFile: Boolean(req.driver.profile?.nic),
         memberSince: req.driver.createdAt?.toISOString() ?? null,
         ratingAvg: reputation?.ratingAvg ?? null,

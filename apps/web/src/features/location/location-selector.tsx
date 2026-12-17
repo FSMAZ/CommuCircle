@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 
+import { suggestionMatchesQuery } from "@/features/location/location-core";
 import {
   mergePlaceSuggestions,
   searchLocalPlaces,
@@ -24,7 +25,10 @@ import {
 } from "@/features/location/place-library";
 import { PlaceSuggestMenu } from "@/features/location/place-suggest-menu";
 import { usePlaceLibrary } from "@/features/location/use-place-library";
-import type { PlaceSuggestion, SelectedLocation } from "@/features/location/types";
+import type {
+  PlaceSuggestion,
+  SelectedLocation,
+} from "@/features/location/types";
 
 const LocationMap = dynamic(
   () =>
@@ -99,7 +103,8 @@ export function LocationSelector({
     const onDoc = (event: MouseEvent) => {
       const target = event.target as Node;
       if (rootRef.current?.contains(target)) return;
-      if (target instanceof Element && target.closest("[data-place-suggest]")) return;
+      if (target instanceof Element && target.closest("[data-place-suggest]"))
+        return;
       setOpen(false);
     };
     document.addEventListener("mousedown", onDoc);
@@ -109,10 +114,10 @@ export function LocationSelector({
   const lockedCityId = cityId?.trim() || "karachi";
 
   const localSuggestions = useMemo(() => {
-    const q = debouncedQuery.trim();
+    const q = query.trim();
     if (q.length < 1) return [];
     return searchLocalPlaces(q, 8, { cityId: lockedCityId });
-  }, [debouncedQuery, lockedCityId]);
+  }, [lockedCityId, query]);
 
   useEffect(() => {
     const q = debouncedQuery.trim();
@@ -131,7 +136,9 @@ export function LocationSelector({
         if (cancelled) return;
         setRemoteSuggestions(results ?? []);
         if (!results?.length) {
-          setRemoteError("No online matches. Try the local list or drop a pin on the map.");
+          setRemoteError(
+            "No online matches. Try the local list or drop a pin on the map.",
+          );
         }
         if (!results || !shouldExpandArea(q)) return;
         return searchRemotePlaces(q, 8, {
@@ -149,7 +156,9 @@ export function LocationSelector({
       .catch(() => {
         if (cancelled) return;
         setRemoteSuggestions([]);
-        setRemoteError("Online search is unavailable. Local suggestions still work.");
+        setRemoteError(
+          "Online search is unavailable. Local suggestions still work.",
+        );
       })
       .finally(() => {
         if (!cancelled) setRemoteBusy(false);
@@ -160,8 +169,24 @@ export function LocationSelector({
     };
   }, [debouncedQuery, lockedCityId]);
 
+  useEffect(() => {
+    const text = value?.label?.trim() ?? "";
+    if (!text) return;
+    if (typeof value?.lat === "number" && typeof value?.lng === "number")
+      return;
+    const pool = mergePlaceSuggestions(localSuggestions, remoteSuggestions, 16);
+    const match = pool.find((row) => suggestionMatchesQuery(row.label, text));
+    if (!match) return;
+    onChange({
+      label: match.label,
+      lat: match.lat,
+      lng: match.lng,
+      source: match.source,
+    });
+  }, [localSuggestions, onChange, remoteSuggestions, value]);
+
   const suggestions = useMemo(() => {
-    const q = debouncedQuery.trim();
+    const q = query.trim();
     const wantsExactPlace =
       /\d/.test(q) ||
       /\b(no|number|house|plot|street|st|gali|lane|sector|block|road)\b/i.test(
@@ -174,17 +199,17 @@ export function LocationSelector({
       areaFirst ? localSuggestions : remote,
       16,
     );
-  }, [debouncedQuery, localSuggestions, remoteSuggestions]);
+  }, [localSuggestions, query, remoteSuggestions]);
 
   const groups = useMemo(
     () =>
       buildSuggestGroups({
-        query: debouncedQuery.trim(),
+        query: query.trim(),
         places: suggestions,
         library,
         recent,
       }),
-    [debouncedQuery, library, recent, suggestions],
+    [library, query, recent, suggestions],
   );
   const flat = useMemo(() => flattenSuggestGroups(groups), [groups]);
 
@@ -194,9 +219,12 @@ export function LocationSelector({
         label: row.label,
         lat: row.lat ?? undefined,
         lng: row.lng ?? undefined,
-        source: row.id.startsWith("pin:") || row.id.startsWith("recent:") || row.id.startsWith("label:")
-          ? "catalog"
-          : "nominatim",
+        source:
+          row.id.startsWith("pin:") ||
+          row.id.startsWith("recent:") ||
+          row.id.startsWith("label:")
+            ? "catalog"
+            : "nominatim",
       });
       if (row.lat != null && row.lng != null) {
         rememberPlace({ label: row.label, lat: row.lat, lng: row.lng });
@@ -233,12 +261,15 @@ export function LocationSelector({
 
   return (
     <div ref={rootRef} className="flex flex-col gap-3">
-      <label htmlFor={id} className="text-[12px] font-semibold text-[var(--color-fg-muted)]">
+      <label
+        htmlFor={id}
+        className="text-[12px] font-semibold text-[var(--color-fg-muted)]"
+      >
         {label}
       </label>
 
       <div ref={anchorRef} className="relative z-[100]">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--color-fg-muted)]" />
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[var(--color-fg-muted)]" />
         <input
           id={id}
           className={inputClass}
@@ -257,11 +288,22 @@ export function LocationSelector({
           }}
           onBlur={() => {
             window.setTimeout(() => {
-              if (!query.trim()) {
+              const text = query.trim();
+              if (!text) {
                 if (value?.label) onChange(null);
                 return;
               }
-              if (query.trim() !== (value?.label ?? "").trim()) {
+              const match = flat.find(
+                (row) =>
+                  typeof row.lat === "number" &&
+                  typeof row.lng === "number" &&
+                  suggestionMatchesQuery(row.label, text),
+              );
+              if (match) {
+                commitRow(match);
+                return;
+              }
+              if (text !== (value?.label ?? "").trim()) {
                 commitTextOnly();
               }
             }, 150);
@@ -288,7 +330,7 @@ export function LocationSelector({
           <button
             type="button"
             aria-label="Clear location"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-fg-muted)]"
+            className="absolute top-1/2 right-3 -translate-y-1/2 text-[var(--color-fg-muted)]"
             onClick={() => {
               setQuery("");
               onChange(null);
@@ -320,12 +362,18 @@ export function LocationSelector({
                 saveLabel(row.label, category);
                 return;
               }
-              savePlace({ label: row.label, lat: row.lat, lng: row.lng }, category);
+              savePlace(
+                { label: row.label, lat: row.lat, lng: row.lng },
+                category,
+              );
             }}
             onSaveCategory={(category) => {
               const row = flat[activeIdx] ?? flat[0];
               if (row && row.lat != null && row.lng != null) {
-                savePlace({ label: row.label, lat: row.lat, lng: row.lng }, category);
+                savePlace(
+                  { label: row.label, lat: row.lat, lng: row.lng },
+                  category,
+                );
                 return;
               }
               const text = query.trim();
@@ -358,7 +406,8 @@ export function LocationSelector({
         <>
           <LocationMap lat={value?.lat} lng={value?.lng} onPick={onMapPick} />
           <p className="text-[12px] text-[var(--color-fg-muted)]">
-            Tap the map to refine your pin. Press Enter to keep a typed location without coordinates.
+            Tap the map to refine your pin. Press Enter to keep a typed location
+            without coordinates.
           </p>
         </>
       ) : null}

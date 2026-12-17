@@ -47,6 +47,8 @@ type PinMarkerProps = {
   zIndex?: number;
   /** Which part of the pin sits on the coordinate. Defaults to the centre. */
   anchor?: "center" | "bottom";
+  /** Pixel shift so Start and End stay readable when the pins are close. */
+  offset?: [number, number];
   /** Start/End are the journey ends. Car and rider are people in the area. */
   variant?: "point" | "start" | "end" | "car" | "rider";
   draggable?: boolean;
@@ -137,7 +139,11 @@ export function PinMarker(props: PinMarkerProps) {
         handlers.current.onClick?.();
       });
     }
-    const marker = new ctx.lib.Marker({ element: el, anchor: handlers.current.anchor ?? "center" })
+    const marker = new ctx.lib.Marker({
+      element: el,
+      anchor: handlers.current.anchor ?? "center",
+      offset: handlers.current.offset ?? [0, 0],
+    })
       .setLngLat([handlers.current.position.lng, handlers.current.position.lat])
       .addTo(ctx.map);
     marker.on("drag", () => {
@@ -170,6 +176,14 @@ export function PinMarker(props: PinMarkerProps) {
   useEffect(() => {
     markerRef.current?.setLngLat([position.lng, position.lat]);
   }, [position.lat, position.lng, ctx, clickable]);
+
+  const offsetKey = props.offset
+    ? `${props.offset[0]},${props.offset[1]}`
+    : "0,0";
+  useEffect(() => {
+    const [x, y] = offsetKey.split(",").map(Number);
+    markerRef.current?.setOffset([x ?? 0, y ?? 0]);
+  }, [offsetKey, ctx, clickable]);
 
   useEffect(() => {
     const el = markerRef.current?.getElement();
@@ -357,7 +371,11 @@ export function ZoneLayer({ zones }: ZoneLayerProps) {
         id: lineId,
         type: "line",
         source: id,
-        paint: { "line-color": "#0F5C4C", "line-width": 1.25, "line-opacity": 0.7 },
+        paint: {
+          "line-color": "#0F5C4C",
+          "line-width": 1.25,
+          "line-opacity": 0.7,
+        },
       },
       beforeLabels,
     );
@@ -382,7 +400,10 @@ function circlePolygon(center: LatLng, radiusMeters: number, steps = 64) {
   const ring: [number, number][] = [];
   for (let i = 0; i <= steps; i += 1) {
     const a = (i / steps) * 2 * Math.PI;
-    ring.push([center.lng + lngR * Math.cos(a), center.lat + latR * Math.sin(a)]);
+    ring.push([
+      center.lng + lngR * Math.cos(a),
+      center.lat + latR * Math.sin(a),
+    ]);
   }
   return ring;
 }

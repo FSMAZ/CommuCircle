@@ -1,13 +1,20 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { CareersPage } from "@/features/careers/careers-page";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Careers",
+  title: "Careers at CommuCircle",
   description:
-    "Build your career with CommuCircle. Explore open positions and apply to join our technology-driven team.",
+    "Join the small team fixing the daily commute in Pakistan. See open roles at CommuCircle and apply online.",
   path: "/careers",
+  image: "/images/landing/cc-pg-careers.jpg",
 });
 
 export default function Page() {
-  return <CareersPage />;
+  return (
+    <>
+      <JsonLd data={[breadcrumbLd("Careers", "/careers")]} />
+      <CareersPage />
+    </>
+  );
 }

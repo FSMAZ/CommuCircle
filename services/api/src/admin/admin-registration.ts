@@ -59,6 +59,7 @@ export type AdminRegistrationUser = {
     easypaisa?: string | null;
     jazzcash?: string | null;
   } | null;
+  vehicles: AdminVehicleSummary[];
   routes: AdminRegistrationRouteSummary;
 };
 
@@ -106,10 +107,53 @@ function accountStatus(
   }
   return {
     code: "ready",
-    label: "Pre-launch ready",
+    label: "Ready",
     onboardingState,
     nextStep,
   };
+}
+
+export type AdminVehicleSummary = {
+  label: string;
+  registrationNumber: string | null;
+  photoCount: number;
+  vehicleType: string | null;
+};
+
+function vehicleSummaries(driverData: unknown): AdminVehicleSummary[] {
+  const data = asRecord(driverData);
+  if (!data) return [];
+  const raw = data.vehicles;
+  if (Array.isArray(raw) && raw.length > 0) {
+    return raw.flatMap((item) => {
+      const row = asRecord(item);
+      if (!row) return [];
+      const label =
+        [asString(row.color), asString(row.brand), asString(row.model)]
+          .filter(Boolean)
+          .join(" ") || "Car";
+      return [
+        {
+          label,
+          registrationNumber: asString(row.registrationNumber),
+          photoCount: Array.isArray(row.photos) ? row.photos.length : 0,
+          vehicleType: asString(row.vehicleType),
+        },
+      ];
+    });
+  }
+  const brand = asString(data.brand);
+  const model = asString(data.model);
+  const plate = asString(data.registrationNumber);
+  if (!brand && !model && !plate) return [];
+  return [
+    {
+      label: [brand, model].filter(Boolean).join(" ") || "Car",
+      registrationNumber: plate,
+      photoCount: Array.isArray(data.photos) ? data.photos.length : 0,
+      vehicleType: asString(data.vehicleType),
+    },
+  ];
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -276,6 +320,7 @@ export function serializeAdminRegistrationUser(input: {
     leaveBefore: asString(prefs?.leaveBefore),
     corridorStops: corridorStopsFromPrefs(prefs),
     paymentPrefs: paymentSummary(input.profile.paymentPrefs),
+    vehicles: vehicleSummaries(input.profile.driverData),
     routes: {
       count: input.routeCount,
       primary: endpoints

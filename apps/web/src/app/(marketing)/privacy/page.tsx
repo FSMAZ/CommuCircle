@@ -1,14 +1,19 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { PrivacyPage } from "@/features/marketing/privacy-page";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "How CommuCircle handles personal information on our marketing site, clearly and carefully.",
+    "What personal information CommuCircle collects, how it is used for matching and safety, who can see it, and how to access or delete your data.",
   path: "/privacy",
-  image: "/images/landing/morning-street.jpg",
 });
 
 export default function Page() {
-  return <PrivacyPage />;
+  return (
+    <>
+      <JsonLd data={[breadcrumbLd("Privacy Policy", "/privacy")]} />
+      <PrivacyPage />
+    </>
+  );
 }

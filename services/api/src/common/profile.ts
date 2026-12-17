@@ -160,3 +160,15 @@ export function serializeUnifiedProfile(
     completion,
   };
 }
+
+/**
+ * The company and role a member gave at onboarding, for the people they ride with
+ * (Captain <-> Circler cards). Gender stays private.
+ */
+export function workIdentity(commutePrefs: unknown): { employerName: string | null; designation: string | null } {
+  const id = readCommutePrefsIdentity(commutePrefs);
+  return {
+    employerName: id.employerName?.trim() || null,
+    designation: id.designation?.trim() || null,
+  };
+}

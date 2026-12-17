@@ -79,7 +79,7 @@ describe("trip-lifecycle-policy", () => {
     assert.equal(decision.action, "return_existing");
   });
 
-  it("rejects finished route for the day", () => {
+  it("allows another run of a route already finished today", () => {
     const decision = evaluateStartTrip({
       existingOpen: null,
       existingSame: {
@@ -97,8 +97,7 @@ describe("trip-lifecycle-policy", () => {
         liveAt: null,
       },
     });
-    assert.equal(decision.action, "reject");
-    assert.equal(decision.code, "TRIP_ALREADY_FINISHED");
+    assert.equal(decision.action, "create");
   });
 
   it("blocks duplicate open trip on another route", () => {

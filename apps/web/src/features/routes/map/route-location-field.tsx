@@ -54,7 +54,9 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-export function suggestionToPlacePoint(suggestion: PlaceSuggestion): PlacePoint {
+export function suggestionToPlacePoint(
+  suggestion: PlaceSuggestion,
+): PlacePoint {
   return {
     address: suggestion.label,
     lat: suggestion.lat,
@@ -89,7 +91,7 @@ type RouteLocationFieldProps = {
 };
 
 const inputBase =
-  "h-11 min-h-[44px] min-w-0 w-full rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] pl-9 text-[16px] text-[var(--color-fg)] outline-none placeholder:text-[var(--color-fg-muted)] focus:shadow-[0_0_0_1.5px_var(--color-brand)] sm:text-[14px]";
+  "h-11 min-h-[44px] min-w-0 w-full rounded-[12px] bg-[var(--color-bg-elevated)] ring-1 ring-[var(--color-border)] pl-9 text-[16px] text-[var(--color-fg)] outline-none placeholder:text-[var(--color-fg-muted)] focus:ring-2 focus:ring-[var(--cc-color-3)] sm:text-[14px]";
 
 export function RouteLocationField({
   id,
@@ -132,7 +134,8 @@ export function RouteLocationField({
     const onDoc = (event: MouseEvent) => {
       const target = event.target as Node;
       if (rootRef.current?.contains(target)) return;
-      if (target instanceof Element && target.closest("[data-place-suggest]")) return;
+      if (target instanceof Element && target.closest("[data-place-suggest]"))
+        return;
       setOpen(false);
     };
     document.addEventListener("mousedown", onDoc);
@@ -140,18 +143,19 @@ export function RouteLocationField({
   }, [open]);
 
   const localSuggestions = useMemo(() => {
-    const catalog = searchLocalPlaces(debouncedQuery, debouncedQuery.trim() ? 12 : 8, {
-      cityId: sharedCityId,
-    });
+    const catalog = searchLocalPlaces(
+      debouncedQuery,
+      debouncedQuery.trim() ? 12 : 8,
+      {
+        cityId: sharedCityId,
+      },
+    );
     const corridor = searchCorridorPlaces(debouncedQuery, 6);
     const seen = new Set<string>();
     return [...corridor, ...catalog].filter((s) => {
       const key = s.label.toLowerCase();
       if (seen.has(key)) return false;
-      if (
-        sharedCityId &&
-        nearestCity(s.lat, s.lng)?.id !== sharedCityId
-      ) {
+      if (sharedCityId && nearestCity(s.lat, s.lng)?.id !== sharedCityId) {
         return false;
       }
       seen.add(key);
@@ -249,7 +253,10 @@ export function RouteLocationField({
       places: suggestions,
       library: cityLibrary,
       recent: recent.filter(
-        (place) => place.lat == null || place.lng == null || inCity(place.lat, place.lng),
+        (place) =>
+          place.lat == null ||
+          place.lng == null ||
+          inCity(place.lat, place.lng),
       ),
     });
   }, [debouncedQuery, inCity, library, recent, suggestions]);
@@ -267,9 +274,10 @@ export function RouteLocationField({
         address: row.label,
         lat: row.lat,
         lng: row.lng,
-        placeId: row.id.startsWith("pin:") || row.id.startsWith("recent:")
-          ? null
-          : row.id,
+        placeId:
+          row.id.startsWith("pin:") || row.id.startsWith("recent:")
+            ? null
+            : row.id,
         radiusMeters: 250,
         arrivalTime: null,
       });
@@ -290,9 +298,12 @@ export function RouteLocationField({
         onDrop?.();
       }}
     >
-      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
+      <label
+        htmlFor={id}
+        className="mb-1 block text-[10px] font-semibold tracking-[0.14em] text-[var(--color-brand)] uppercase"
+      >
         {label}
-      </p>
+      </label>
       <div className="flex items-center gap-2">
         {dragHandle ? (
           <button
@@ -308,7 +319,7 @@ export function RouteLocationField({
 
         <div ref={anchorRef} className="relative min-w-0 flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--color-fg-muted)]"
+            className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[var(--color-fg-muted)]"
             aria-hidden
           />
           <input
@@ -359,7 +370,7 @@ export function RouteLocationField({
             <button
               type="button"
               aria-label="Clear"
-              className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]"
+              className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)]"
               onClick={() => {
                 setQuery("");
                 setOpen(false);
@@ -425,7 +436,7 @@ export function RouteLocationField({
           ) : null}
         </div>
 
-        {(onPickOnMap || onRemove) ? (
+        {onPickOnMap || onRemove ? (
           <div className="flex shrink-0 items-center gap-1">
             {onPickOnMap ? (
               <button
@@ -484,7 +495,9 @@ function readyPin(value: PlacePoint | null): value is PlacePoint {
   if (!value) return false;
   const address = value.address.trim();
   if (address.length < 2) return false;
-  if (/finding this address|snapping to road|outside this city/i.test(address)) {
+  if (
+    /finding this address|snapping to road|outside this city/i.test(address)
+  ) {
     return false;
   }
   return Number.isFinite(value.lat) && Number.isFinite(value.lng);
@@ -499,7 +512,7 @@ function PinCategoryBar({
 }) {
   return (
     <div className="mt-2">
-      <p className="px-0.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
+      <p className="px-0.5 pb-1 text-[10px] font-semibold tracking-[0.14em] text-[var(--color-fg-muted)] uppercase">
         {saved ? `Saved as ${categoryLabel(saved)}` : "Save this address"}
       </p>
       <div className="flex gap-1">

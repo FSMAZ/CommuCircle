@@ -52,7 +52,9 @@ export function HireDriverPanel({
   displayName,
 }: HireDriverPanelProps) {
   const [step, setStep] = useState(0);
-  const [req, setReq] = useState<HireDriverRequest>(DEFAULT_HIRE_DRIVER_REQUEST);
+  const [req, setReq] = useState<HireDriverRequest>(
+    DEFAULT_HIRE_DRIVER_REQUEST,
+  );
   const [saved, setSaved] = useState(false);
   const [contactId, setContactId] = useState<string | null>(null);
 
@@ -105,10 +107,10 @@ export function HireDriverPanel({
   return (
     <div className="mx-auto flex w-full max-w-[520px] flex-col gap-4 pb-8 lg:max-w-none">
       <header className="text-center lg:text-left">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
           Hire a driver
         </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.03em]">
+        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.35rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
           Own a car? Hire a professional driver
         </h2>
         <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-fg-muted)] lg:text-[13px]">
@@ -125,7 +127,7 @@ export function HireDriverPanel({
             type="button"
             onClick={() => setStep(i)}
             className={[
-              "shrink-0 rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em]",
+              "shrink-0 rounded-full px-3 py-1.5 text-[10px] font-bold tracking-[0.08em] uppercase",
               step === i
                 ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
                 : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[var(--color-fg-muted)]",
@@ -144,7 +146,7 @@ export function HireDriverPanel({
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                 Make
               </span>
               <input
@@ -155,7 +157,7 @@ export function HireDriverPanel({
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                 Model
               </span>
               <input
@@ -166,7 +168,7 @@ export function HireDriverPanel({
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                 Year
               </span>
               <input
@@ -177,7 +179,7 @@ export function HireDriverPanel({
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                 Registration #
               </span>
               <input
@@ -221,7 +223,7 @@ export function HireDriverPanel({
           </p>
           <div className="mt-3 grid gap-3">
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                 From
               </span>
               <input
@@ -232,7 +234,7 @@ export function HireDriverPanel({
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                 To
               </span>
               <input
@@ -244,7 +246,7 @@ export function HireDriverPanel({
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+                <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                   Shift start
                 </span>
                 <input
@@ -255,7 +257,7 @@ export function HireDriverPanel({
                 />
               </label>
               <label className="block">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+                <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                   Shift end
                 </span>
                 <input
@@ -267,7 +269,7 @@ export function HireDriverPanel({
               </label>
             </div>
           </div>
-          <p className="mb-2 mt-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+          <p className="mt-3 mb-2 text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
             Working days
           </p>
           <div className="flex flex-wrap gap-1">
@@ -300,7 +302,7 @@ export function HireDriverPanel({
             Driver requirements
           </p>
           <label className="mt-3 block">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+            <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
               Min. experience (years)
             </span>
             <input
@@ -313,7 +315,9 @@ export function HireDriverPanel({
               }
               className="mt-1 w-full accent-[var(--color-brand)]"
             />
-            <p className="text-[12px] font-semibold">{req.minExperienceYears}+ years</p>
+            <p className="text-[12px] font-semibold">
+              {req.minExperienceYears}+ years
+            </p>
           </label>
           <div className="mt-3 grid grid-cols-3 gap-1 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-1">
             {(
@@ -339,7 +343,9 @@ export function HireDriverPanel({
             ))}
           </div>
           <label className="mt-4 flex items-center justify-between gap-3">
-            <span className="text-[13px] font-medium">Police verification required</span>
+            <span className="text-[13px] font-medium">
+              Police verification required
+            </span>
             <button
               type="button"
               role="switch"
@@ -361,7 +367,7 @@ export function HireDriverPanel({
             </button>
           </label>
           <label className="mt-3 block">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+            <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
               Notes for drivers
             </span>
             <textarea
@@ -405,7 +411,7 @@ export function HireDriverPanel({
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                 Budget min (PKR)
               </span>
               <input
@@ -416,7 +422,7 @@ export function HireDriverPanel({
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+              <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
                 Budget max (PKR)
               </span>
               <input
@@ -428,7 +434,9 @@ export function HireDriverPanel({
             </label>
           </div>
           <label className="mt-4 flex items-center justify-between gap-3">
-            <span className="text-[13px] font-medium">Fuel included in salary</span>
+            <span className="text-[13px] font-medium">
+              Fuel included in salary
+            </span>
             <button
               type="button"
               role="switch"
@@ -455,13 +463,13 @@ export function HireDriverPanel({
       {step === 4 ? (
         <>
           <section className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-brand)_9%,transparent)] px-4 py-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand)]">
+            <p className="text-[11px] font-semibold tracking-[0.12em] text-[var(--color-brand)] uppercase">
               Summary
             </p>
             <p className="mt-1.5 text-[15px] font-semibold">
               {req.vehicleMake || "Your car"}{" "}
-              {req.vehicleModel ? req.vehicleModel : ""}{" "}
-              · {req.routeFrom || "—"} → {req.routeTo || "—"}
+              {req.vehicleModel ? req.vehicleModel : ""} ·{" "}
+              {req.routeFrom || "—"} → {req.routeTo || "—"}
             </p>
             <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
               {req.shiftStart}–{req.shiftEnd} · {req.days.join(", ")} · PKR{" "}
@@ -512,7 +520,7 @@ export function HireDriverPanel({
       {/* Matched drivers */}
       {req.enabled && matches.length ? (
         <section>
-          <p className="mb-2.5 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
+          <p className="mb-2.5 flex items-center gap-2 text-[12px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase">
             <UserRound className="size-3.5 text-[var(--color-brand)]" />
             Matched drivers ({matches.length})
           </p>
@@ -532,10 +540,11 @@ export function HireDriverPanel({
                     </p>
                     <p className="mt-0.5 flex items-center gap-1 text-[12px] text-[var(--color-fg-muted)]">
                       <Star className="size-3 fill-amber-400 text-amber-400" />
-                      {d.rating} · {d.tripsCompleted} trips · {d.experienceYears} yrs
+                      {d.rating} · {d.tripsCompleted} trips ·{" "}
+                      {d.experienceYears} yrs
                     </p>
                   </div>
-                  <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--color-brand)]">
+                  <span className="rounded-full bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand)] uppercase">
                     {categoryLabel(d.category)}
                   </span>
                 </div>
@@ -564,7 +573,7 @@ export function HireDriverPanel({
                           background: `linear-gradient(to right, var(--color-brand) ${val}%, transparent ${val}%)`,
                         }}
                       />
-                      <p className="mt-0.5 text-[8px] font-semibold uppercase text-[var(--color-fg-muted)]">
+                      <p className="mt-0.5 text-[8px] font-semibold text-[var(--color-fg-muted)] uppercase">
                         {label}
                       </p>
                     </div>
@@ -589,7 +598,7 @@ export function HireDriverPanel({
           </div>
         </section>
       ) : req.enabled ? (
-        <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-6 text-center text-[13px] text-[var(--color-fg-muted)]">
+        <div className="rounded-[16px] bg-[var(--color-bg-elevated)] px-4 py-6 text-center text-[13px] text-[var(--color-fg-muted)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
           No drivers match yet — widen budget or adjust shift days.
         </div>
       ) : null}
@@ -601,7 +610,8 @@ export function HireDriverPanel({
       ) : null}
 
       <p className="text-center text-[11px] text-[var(--color-fg-muted)]">
-        {displayName?.split(" ")[0] ?? "You"} · car owner hiring a verified driver
+        {displayName?.split(" ")[0] ?? "You"} · car owner hiring a verified
+        driver
       </p>
     </div>
   );

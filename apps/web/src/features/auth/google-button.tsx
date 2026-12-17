@@ -2,7 +2,7 @@
 
 import { Button } from "@commucircle/ui";
 import Script from "next/script";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { getPublicEnv } from "@/lib/env";
 
@@ -10,6 +10,8 @@ type GoogleButtonProps = {
   onCredential: (idToken: string) => void | Promise<void>;
   label?: string;
   disabled?: boolean;
+  /** Change this after the rider fixes the problem so the old message goes away. */
+  resetSignal?: string | number | boolean;
 };
 
 type GoogleIdentity = {
@@ -43,44 +45,30 @@ export function GoogleAuthButton({
   onCredential,
   label = "Continue with Google",
   disabled,
+  resetSignal,
 }: GoogleButtonProps) {
   const clientId = getPublicEnv().NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
   const hostRef = useRef<HTMLDivElement>(null);
   const paintedWidthRef = useRef(0);
+  const onCredentialRef = useRef(onCredential);
+  onCredentialRef.current = onCredential;
   const [busy, setBusy] = useState(false);
   const [scriptReady, setScriptReady] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
-
-  const handleCredential = useCallback(
-    async (credential: string) => {
-      if (!credential) {
-        setInitError("Google didn’t return a sign-in token. Try again.");
-        return;
-      }
-      setBusy(true);
-      setInitError(null);
-      try {
-        await onCredential(credential);
-      } catch (err) {
-        setInitError(
-          err instanceof Error ? err.message : "Google sign-in didn’t work.",
-        );
-      } finally {
-        setBusy(false);
-      }
-    },
-    [onCredential],
-  );
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
+    setInitError(null);
+  }, [resetSignal]);
+
+  useEffect(() => {
     const gsi = getGoogleIdentity();
     const host = hostRef.current;
-    if (!clientId || !scriptReady || !gsi || !host || disabled) return;
+    if (!clientId || !scriptReady || !gsi || !host) return;
 
     let cancelled = false;
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -94,7 +82,22 @@ export function GoogleAuthButton({
         // FedCM One Tap is flaky locally; button click path doesn't need it
         use_fedcm_for_prompt: false,
         callback: (response) => {
-          void handleCredential(response.credential);
+          const credential = response.credential;
+          if (!credential) {
+            setInitError("Google didn’t return a sign-in token. Try again.");
+            return;
+          }
+          setBusy(true);
+          setInitError(null);
+          void Promise.resolve(onCredentialRef.current(credential))
+            .catch((err: unknown) => {
+              setInitError(
+                err instanceof Error
+                  ? err.message
+                  : "Google sign-in didn’t work.",
+              );
+            })
+            .finally(() => setBusy(false));
         },
       });
 
@@ -138,7 +141,7 @@ export function GoogleAuthButton({
     } catch {
       setInitError("Couldn’t start Google sign-in. Refresh and try again.");
     }
-  }, [clientId, scriptReady, handleCredential, disabled]);
+  }, [clientId, scriptReady]);
 
   if (!clientId) {
     return (
@@ -161,7 +164,9 @@ export function GoogleAuthButton({
         strategy="afterInteractive"
         onLoad={() => setScriptReady(true)}
         onError={() =>
-          setInitError("Google script blocked. Check ad-blockers and try again.")
+          setInitError(
+            "Google script blocked. Check ad-blockers and try again.",
+          )
         }
       />
 
@@ -197,7 +202,10 @@ export function GoogleAuthButton({
       ) : null}
 
       {initError ? (
-        <p className="text-center text-[13px] text-[var(--color-danger)]" role="alert">
+        <p
+          className="text-center text-[13px] text-[var(--color-danger)]"
+          role="alert"
+        >
           {initError}
         </p>
       ) : null}

@@ -55,7 +55,9 @@ export function WalkingPartnerPanel({
   schedules,
   displayName,
 }: WalkingPartnerPanelProps) {
-  const [prefs, setPrefs] = useState<WalkingPartnerPrefs>(DEFAULT_WALKING_PREFS);
+  const [prefs, setPrefs] = useState<WalkingPartnerPrefs>(
+    DEFAULT_WALKING_PREFS,
+  );
   const [walkSchedules, setWalkSchedules] = useState<WalkScheduleEntry[]>([]);
   const [draft, setDraft] = useState<WalkScheduleEntry>({
     ...DEFAULT_WALK_SCHEDULE,
@@ -146,10 +148,10 @@ export function WalkingPartnerPanel({
   return (
     <div className="mx-auto flex w-full max-w-[480px] flex-col gap-4 pb-6 lg:max-w-none">
       <header className="text-center lg:text-left">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
           Walking partner
         </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.03em] lg:text-[1.45rem]">
+        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.35rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)] lg:text-[1.45rem]">
           Walk together, same corridor
         </h2>
         <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-fg-muted)] lg:text-[13px]">
@@ -160,7 +162,7 @@ export function WalkingPartnerPanel({
 
       {/* Corridor */}
       <section className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-brand)_9%,transparent)] px-4 py-3.5 text-center lg:text-left">
-        <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand)] lg:justify-start">
+        <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--color-brand)] uppercase lg:justify-start">
           <MapPin className="size-3.5" />
           Corridor
         </p>
@@ -187,9 +189,7 @@ export function WalkingPartnerPanel({
             <button
               key={id}
               type="button"
-              onClick={() =>
-                setDraft((d) => ({ ...d, direction: id }))
-              }
+              onClick={() => setDraft((d) => ({ ...d, direction: id }))}
               className={[
                 "flex items-center justify-center gap-1.5 rounded-[10px] py-2 text-[11px] font-semibold",
                 draft.direction === id
@@ -204,7 +204,7 @@ export function WalkingPartnerPanel({
         </div>
 
         <label className="mt-3 block">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+          <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
             Meet point
           </span>
           <input
@@ -219,7 +219,7 @@ export function WalkingPartnerPanel({
         </label>
 
         <label className="mt-3 block">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+          <span className="text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
             Walk time
           </span>
           <input
@@ -230,7 +230,7 @@ export function WalkingPartnerPanel({
           />
         </label>
 
-        <p className="mb-2 mt-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+        <p className="mt-3 mb-2 text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
           Days
         </p>
         <div className="flex flex-wrap justify-center gap-1 lg:justify-start">
@@ -270,7 +270,7 @@ export function WalkingPartnerPanel({
             {walkSchedules.map((s) => (
               <li
                 key={s.id}
-                className="flex items-start gap-2 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-3 py-2.5"
+                className="flex items-start gap-2 rounded-[14px] bg-[var(--color-bg-elevated)] px-3 py-2.5 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
               >
                 <Footprints className="mt-0.5 size-4 shrink-0 text-[var(--color-brand)]" />
                 <div className="min-w-0 flex-1">
@@ -304,6 +304,7 @@ export function WalkingPartnerPanel({
             type="button"
             role="switch"
             aria-checked={prefs.enabled}
+            aria-label="Visible to partners"
             onClick={() => patchPrefs({ enabled: !prefs.enabled })}
             className={[
               "relative h-7 w-12 shrink-0 rounded-full transition",
@@ -321,13 +322,15 @@ export function WalkingPartnerPanel({
           </button>
         </div>
         <div className="mt-3">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+          <p className="mb-1.5 text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
             Max walk (min)
           </p>
           <input
             type="range"
             min={3}
             max={15}
+            aria-label="Max walk (minutes)"
+            aria-valuetext={`${prefs.maxWalkMinutes} minutes`}
             value={prefs.maxWalkMinutes}
             onChange={(e) =>
               patchPrefs({ maxWalkMinutes: Number(e.target.value) })
@@ -339,7 +342,7 @@ export function WalkingPartnerPanel({
           </p>
         </div>
         <div className="mt-3">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+          <p className="mb-1.5 text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
             Walking pace
           </p>
           <div className="grid grid-cols-3 gap-1 rounded-[10px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-1">
@@ -370,7 +373,7 @@ export function WalkingPartnerPanel({
 
       {/* Matches */}
       <section>
-        <p className="mb-2.5 flex items-center justify-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)] lg:justify-start">
+        <p className="mb-2.5 flex items-center justify-center gap-2 text-[12px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase lg:justify-start">
           <Users className="size-3.5 text-[var(--color-brand)]" />
           {prefs.enabled && walkSchedules.length
             ? "Partners on your schedule"
@@ -378,7 +381,7 @@ export function WalkingPartnerPanel({
         </p>
 
         {!walkSchedules.length ? (
-          <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-8 text-center text-[13px] text-[var(--color-fg-muted)]">
+          <div className="rounded-[16px] bg-[var(--color-bg-elevated)] px-4 py-8 text-center text-[13px] text-[var(--color-fg-muted)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
             Post your walk time first — then we match others walking the same
             corridor.
           </div>
@@ -418,7 +421,7 @@ export function WalkingPartnerPanel({
                       style={{ width: `${m.score}%` }}
                     />
                   </div>
-                  <span className="text-[11px] font-bold tabular-nums text-[var(--color-brand)]">
+                  <span className="text-[11px] font-bold text-[var(--color-brand)] tabular-nums">
                     {m.score}%
                   </span>
                 </div>
@@ -433,10 +436,12 @@ export function WalkingPartnerPanel({
                     ] as const
                   ).map(([label, val]) => (
                     <div key={label} className="text-center">
-                      <p className="text-[8px] font-semibold uppercase text-[var(--color-fg-muted)]">
+                      <p className="text-[8px] font-semibold text-[var(--color-fg-muted)] uppercase">
                         {label}
                       </p>
-                      <p className="text-[10px] font-bold tabular-nums">{val}</p>
+                      <p className="text-[10px] font-bold tabular-nums">
+                        {val}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -475,7 +480,7 @@ export function WalkingPartnerPanel({
             ))}
           </div>
         ) : (
-          <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-6 text-center text-[13px] text-[var(--color-fg-muted)]">
+          <div className="rounded-[16px] bg-[var(--color-bg-elevated)] px-4 py-6 text-center text-[13px] text-[var(--color-fg-muted)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
             No matches yet — try widening walk time or different days.
           </div>
         )}

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { FirebaseAdminService } from "../firebase/firebase-admin.service";
 import { PrismaService } from "../prisma/prisma.service";
-import { androidChannelId } from "./notification.types";
+import { androidChannelId, NotificationEventType } from "./notification.types";
 import type { NotificationCategory } from "./notification.types";
 
 const MAX_ATTEMPTS = 3;
@@ -66,24 +66,38 @@ export class FcmDeliveryService {
       shortBody: row.body.slice(0, 140),
     };
 
+    // A new seat request rings the Captain's phone like an incoming call: the
+    // mobile app draws a full-screen Accept/Decline alert itself, so this one is
+    // sent data-only (a `notification` block would make Android show a plain
+    // banner and skip the app's handler). Only mobile registers push tokens.
+    const fullScreen = row.eventType === NotificationEventType.BOOKING_REQUESTED;
+
     try {
-      const result = await messaging.sendEachForMulticast({
-        tokens: devices.map((d) => d.token),
-        notification: {
-          title: row.title,
-          body: row.body,
-        },
-        data,
-        android: {
-          priority:
-            row.priority === "CRITICAL" || row.priority === "HIGH"
-              ? "high"
-              : "normal",
-          notification: {
-            channelId,
-          },
-        },
-      });
+      const result = await messaging.sendEachForMulticast(
+        fullScreen
+          ? {
+              tokens: devices.map((d) => d.token),
+              data: { ...data, title: row.title, body: row.body, fullScreen: "1" },
+              android: { priority: "high", ttl: 10 * 60 * 1000 },
+            }
+          : {
+              tokens: devices.map((d) => d.token),
+              notification: {
+                title: row.title,
+                body: row.body,
+              },
+              data,
+              android: {
+                priority:
+                  row.priority === "CRITICAL" || row.priority === "HIGH"
+                    ? "high"
+                    : "normal",
+                notification: {
+                  channelId,
+                },
+              },
+            },
+      );
 
       const invalid: string[] = [];
       let delivered = 0;

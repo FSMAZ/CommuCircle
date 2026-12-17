@@ -36,7 +36,9 @@ import type {
 
 const DiscoveryMap = dynamic(
   () =>
-    import("@/features/discovery/discovery-map").then((mod) => mod.DiscoveryMap),
+    import("@/features/discovery/discovery-map").then(
+      (mod) => mod.DiscoveryMap,
+    ),
   {
     ssr: false,
     loading: () => (
@@ -133,7 +135,9 @@ function RiderGate({ children }: { children: ReactNode }) {
   if (!ok) {
     return (
       <div className="flex min-h-svh items-center justify-center">
-        <p className="text-[15px] text-[var(--color-fg-muted)]">Just a moment…</p>
+        <p className="text-[15px] text-[var(--color-fg-muted)]">
+          Just a moment…
+        </p>
       </div>
     );
   }
@@ -191,11 +195,13 @@ function MatchCard({
             </span>
           )}
           <div className="min-w-0">
-            <p className="font-[family-name:var(--font-display)] text-[1.05rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+            <p className="font-[family-name:var(--font-display)] text-[1.05rem] font-extrabold tracking-[-0.02em] text-[var(--cc-color-1)]">
               {match.driver.displayName}
             </p>
             <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
-              {match.driver.vehicle || match.driver.vehicleType || "Shared ride"}
+              {match.driver.vehicle ||
+                match.driver.vehicleType ||
+                "Shared ride"}
               {match.driver.nicOnFile ? " · NIC on file" : ""}
             </p>
           </div>
@@ -248,7 +254,8 @@ function MatchCard({
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[var(--color-fg-muted)]">
         <span className="inline-flex items-center gap-1">
           <Footprints className="size-3.5" />
-          {formatDistance(match.distanceMeters)} · {match.walkingMinutes} min walk
+          {formatDistance(match.distanceMeters)} · {match.walkingMinutes} min
+          walk
         </span>
         {match.eta ? (
           <span className="inline-flex items-center gap-1">
@@ -298,8 +305,9 @@ function RiderTabs({
   const item = (key: typeof active, href: string, label: string) => (
     <Link
       href={href}
+      aria-current={active === key ? "page" : undefined}
       className={[
-        "text-[13px] font-medium",
+        "inline-flex min-h-11 items-center text-[13px] font-medium",
         active === key
           ? "text-[var(--color-brand)]"
           : "text-[var(--color-fg-muted)]",
@@ -310,7 +318,10 @@ function RiderTabs({
   );
 
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <nav
+      aria-label="Rider"
+      className="flex flex-wrap items-center gap-x-3 sm:gap-x-4"
+    >
       {item("home", routes.riderDashboard, "Home")}
       {item("find", routes.suggestedRides, "Find")}
       {item(
@@ -319,7 +330,7 @@ function RiderTabs({
         openCount ? `Requests (${openCount})` : "Requests",
       )}
       {item("profile", routes.riderProfile, "Profile")}
-    </div>
+    </nav>
   );
 }
 
@@ -343,7 +354,11 @@ function PartnerModePicker({
       <p className="mb-2 text-[13px] font-medium text-[var(--color-fg-muted)]">
         Go with
       </p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Partner vehicle">
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Partner vehicle"
+      >
         {PARTNER_MODES.map((item) => (
           <button
             key={item.id}
@@ -506,7 +521,7 @@ function DiscoveryFlow() {
   if (phase === "results") {
     return (
       <div className="relative flex min-h-svh flex-col bg-[var(--color-bg)]">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-[color-mix(in_srgb,var(--color-bg)_92%,transparent)] px-4 py-3 backdrop-blur pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-[color-mix(in_srgb,var(--color-bg)_92%,transparent)] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
           <button
             type="button"
             aria-label="Back"
@@ -522,12 +537,13 @@ function DiscoveryFlow() {
                 : "No seats yet"}
             </p>
             <p className="truncate text-[12px] text-[var(--color-fg-muted)]">
-              {home?.address.split(",")[0]} → {destination?.address.split(",")[0]}
+              {home?.address.split(",")[0]} →{" "}
+              {destination?.address.split(",")[0]}
             </p>
           </div>
           <Link
             href={routes.rideRequests}
-            className="text-[13px] font-medium text-[var(--color-brand)]"
+            className="inline-flex min-h-11 shrink-0 items-center text-[13px] font-medium text-[var(--color-brand)]"
           >
             Requests
           </Link>
@@ -545,7 +561,7 @@ function DiscoveryFlow() {
           </div>
         ) : null}
 
-        <section className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+        <section className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <PartnerModePicker
             mode={partnerMode}
             onChange={(mode) => {
@@ -561,8 +577,8 @@ function DiscoveryFlow() {
               accept, you can call in one tap.
             </p>
           ) : (
-            <div className="mb-4 rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-5">
-              <p className="font-[family-name:var(--font-display)] text-[1.15rem] font-semibold text-[var(--color-fg)]">
+            <div className="mb-4 rounded-[22px] bg-[var(--color-bg-elevated)] p-5 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
+              <p className="font-[family-name:var(--font-display)] text-[1.15rem] font-extrabold text-[var(--cc-color-1)]">
                 No seats on this path yet
               </p>
               <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -572,12 +588,13 @@ function DiscoveryFlow() {
               {scannedCount > 0 ? (
                 <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">
                   Checked {scannedCount} published drive
-                  {scannedCount === 1 ? "" : "s"} — none close enough to your pins.
+                  {scannedCount === 1 ? "" : "s"} — none close enough to your
+                  pins.
                 </p>
               ) : (
                 <p className="mt-2 text-[12px] text-[var(--color-fg-muted)]">
-                  Tip: on the other account, open the share-car dashboard once so
-                  the daily drive publishes automatically.
+                  Tip: on the other account, open the share-car dashboard once
+                  so the daily drive publishes automatically.
                 </p>
               )}
             </div>
@@ -596,7 +613,7 @@ function DiscoveryFlow() {
           </div>
 
           {selected?.reasons?.length ? (
-            <div className="mt-4 rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4">
+            <div className="mt-4 rounded-[18px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
               <p className="text-[13px] font-medium text-[var(--color-fg)]">
                 Why this ride
               </p>
@@ -615,7 +632,10 @@ function DiscoveryFlow() {
           ) : null}
 
           {error ? (
-            <p className="mt-3 text-[13px] text-[var(--color-danger)]" role="alert">
+            <p
+              className="mt-3 text-[13px] text-[var(--color-danger)]"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
@@ -648,7 +668,7 @@ function DiscoveryFlow() {
                 </div>
                 {paymentMethod !== "cash" ? (
                   <input
-                    className="h-11 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+                    className="h-11 w-full rounded-[14px] bg-[var(--color-bg-elevated)] px-3 text-[14px] text-[var(--color-fg)] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
                     placeholder={`${paymentMethod === "easypaisa" ? "EasyPaisa" : "JazzCash"} number`}
                     value={paymentAccount}
                     onChange={(e) => setPaymentAccount(e.target.value)}
@@ -705,33 +725,34 @@ function DiscoveryFlow() {
       <header className="relative z-10 mx-auto flex w-full max-w-lg items-center justify-between px-5 pt-6">
         <Link
           href={routes.riderDashboard}
-          className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-tight text-[var(--color-fg)]"
+          className="inline-flex min-h-11 items-center font-[family-name:var(--font-display)] text-[15px] font-extrabold tracking-tight text-[var(--cc-color-1)]"
         >
           {APP_NAME}
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
           <RiderTabs active="find" openCount={openCount} />
           <button
             type="button"
             onClick={() => void onLogout()}
             disabled={busyOut}
-            className="text-[13px] text-[var(--color-fg-muted)]"
+            aria-label="Sign out"
+            className="-mx-1 inline-flex min-h-11 items-center px-1 text-[13px] text-[var(--color-fg-muted)]"
           >
             {busyOut ? "…" : "Out"}
           </button>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-lg px-5 pb-28 pt-8">
+      <main className="relative z-10 mx-auto w-full max-w-lg px-5 pt-8 pb-28">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
         >
-          <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-[var(--color-brand)]">
+          <p className="text-[13px] font-medium tracking-[0.14em] text-[var(--color-brand)] uppercase">
             Find a seat
           </p>
-          <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--color-fg)]">
+          <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.85rem] leading-[1.12] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
             Where are you going?
           </h1>
           <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -769,7 +790,9 @@ function DiscoveryFlow() {
                     type="button"
                     onClick={() => {
                       setHome({
-                        address: a.cityName ? `${a.name}, ${a.cityName}` : a.name,
+                        address: a.cityName
+                          ? `${a.name}, ${a.cityName}`
+                          : a.name,
                         lat: a.lat,
                         lng: a.lng,
                       });
@@ -822,16 +845,17 @@ function DiscoveryFlow() {
               }
             />
 
-            <PartnerModePicker
-              mode={partnerMode}
-              onChange={setPartnerMode}
-            />
+            <PartnerModePicker mode={partnerMode} onChange={setPartnerMode} />
 
             <div>
-              <label className="mb-1.5 block text-[13px] font-medium text-[var(--color-fg-muted)]">
+              <label
+                htmlFor="discover-radius"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--color-fg-muted)]"
+              >
                 Pickup search radius · {radius} m
               </label>
               <input
+                id="discover-radius"
                 type="range"
                 min={500}
                 max={3000}
@@ -844,7 +868,10 @@ function DiscoveryFlow() {
           </div>
 
           {error ? (
-            <p className="mt-4 text-[13px] text-[var(--color-danger)]" role="alert">
+            <p
+              className="mt-4 text-[13px] text-[var(--color-danger)]"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}

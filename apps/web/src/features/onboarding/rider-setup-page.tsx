@@ -84,7 +84,7 @@ function RidePreviewCard({
         duration: 0.4,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-4"
+      className="rounded-[22px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -227,7 +227,8 @@ function RiderSetupFlow() {
           <PrimaryContinue
             label="Continue"
             disabled={
-              !draft.commuteRoute?.from?.trim() || !draft.commuteRoute?.to?.trim()
+              !draft.commuteRoute?.from?.trim() ||
+              !draft.commuteRoute?.to?.trim()
             }
             onClick={() => {
               void persist({
@@ -468,7 +469,9 @@ function RiderSetupFlow() {
                 }
               />
               <div className="pt-2">
-                <AuthLabel htmlFor="walk">Max walk to meetup (minutes)</AuthLabel>
+                <AuthLabel htmlFor="walk">
+                  Max walk to meetup (minutes)
+                </AuthLabel>
                 <AuthInput
                   id="walk"
                   type="number"

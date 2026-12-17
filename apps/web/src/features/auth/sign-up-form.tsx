@@ -4,9 +4,13 @@ import { Button } from "@commucircle/ui";
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
-import { AuthInput, AuthLabel, AuthPasswordInput } from "@/components/auth/auth-field";
+import {
+  AuthInput,
+  AuthLabel,
+  AuthPasswordInput,
+} from "@/components/auth/auth-field";
 import { ConsentCheckboxes } from "@/components/auth/consent-checkboxes";
 import { GoogleAuthButton } from "@/features/auth/google-button";
 import { googleAuth, registerAccount } from "@/features/auth/api";
@@ -43,6 +47,13 @@ export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
+
+  useEffect(() => {
+    if (!acceptTerms || !acceptPrivacy) return;
+    if (error !== "Please accept the Terms and Privacy Policy.") return;
+    setError(null);
+    setStatus("idle");
+  }, [acceptPrivacy, acceptTerms, error]);
 
   async function finish(me: Awaited<ReturnType<typeof registerAccount>>["me"]) {
     router.replace(pathAfterAuth(me, returnTo));
@@ -98,9 +109,7 @@ export function SignUpForm() {
     } catch (err) {
       setStatus("error");
       setError(
-        err instanceof ApiError
-          ? err.message
-          : "Couldn’t create your account.",
+        err instanceof ApiError ? err.message : "Couldn’t create your account.",
       );
     }
   }
@@ -125,9 +134,7 @@ export function SignUpForm() {
     } catch (err) {
       setStatus("error");
       const message =
-        err instanceof ApiError
-          ? err.message
-          : "Google sign-up didn’t work.";
+        err instanceof ApiError ? err.message : "Google sign-up didn’t work.";
       setError(message);
       throw err instanceof Error ? err : new Error(message);
     }
@@ -143,11 +150,26 @@ export function SignUpForm() {
       animate="show"
     >
       <motion.div variants={reduce ? undefined : item}>
+        <ConsentCheckboxes
+          terms={acceptTerms}
+          privacy={acceptPrivacy}
+          onTerms={setAcceptTerms}
+          onPrivacy={setAcceptPrivacy}
+          disabled={status === "loading"}
+        />
+      </motion.div>
+
+      <motion.div variants={reduce ? undefined : item}>
         <GoogleAuthButton
           onCredential={onGoogle}
           label="Continue with Google"
           disabled={status === "loading"}
+          resetSignal={acceptTerms && acceptPrivacy}
         />
+        <p className="mt-2 text-center text-[12px] leading-relaxed text-[var(--color-fg-muted)]">
+          Google uses the name and email on that account. A password is not
+          required.
+        </p>
       </motion.div>
 
       <motion.div
@@ -155,7 +177,9 @@ export function SignUpForm() {
         className="flex items-center gap-3"
       >
         <div className="h-px flex-1 bg-[color-mix(in_srgb,var(--color-fg)_10%,transparent)]" />
-        <span className="text-[12px] text-[var(--color-fg-muted)]">or</span>
+        <span className="text-[12px] text-[var(--color-fg-muted)]">
+          or use a password
+        </span>
         <div className="h-px flex-1 bg-[color-mix(in_srgb,var(--color-fg)_10%,transparent)]" />
       </motion.div>
 
@@ -193,16 +217,6 @@ export function SignUpForm() {
           autoComplete="new-password"
           required
           placeholder="At least 8 characters"
-          disabled={status === "loading"}
-        />
-      </motion.div>
-
-      <motion.div variants={reduce ? undefined : item}>
-        <ConsentCheckboxes
-          terms={acceptTerms}
-          privacy={acceptPrivacy}
-          onTerms={setAcceptTerms}
-          onPrivacy={setAcceptPrivacy}
           disabled={status === "loading"}
         />
       </motion.div>

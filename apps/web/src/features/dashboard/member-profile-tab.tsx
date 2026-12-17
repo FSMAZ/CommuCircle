@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelHeader } from "@/components/app/app-ui";
 import { MemberProfilePanel } from "@/features/profile/member-profile-panel";
 import {
   ProfileDetailCard,
@@ -30,17 +31,11 @@ export function MemberProfileTab({ profile, onSaved }: MemberProfileTabProps) {
 
   return (
     <div className="flex w-full flex-col gap-5 pb-6">
-      <header className="text-center lg:text-left">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
-          Profile
-        </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.45rem] font-semibold tracking-[-0.03em]">
-          Your CommuCircle identity
-        </h2>
-        <p className="mt-1.5 text-[13px] text-[var(--color-fg-muted)]">
-          What Captains and Circlers see when you match on a corridor.
-        </p>
-      </header>
+      <PanelHeader
+        eyebrow="Profile"
+        title="How others see you"
+        description="This card is what Captains and Circlers see when you match on a route."
+      />
 
       <ProfileDetailCard person={person} />
 
@@ -48,15 +43,15 @@ export function MemberProfileTab({ profile, onSaved }: MemberProfileTabProps) {
 
       {profile.avatarUrl ? (
         <p className="text-center text-[11px] text-[var(--color-fg-muted)] lg:text-left">
-          Photo stored securely · {profile.emailVerified ? "Email verified" : "Verify email in settings"}
+          Photo stored securely ·{" "}
+          {profile.emailVerified
+            ? "Email verified"
+            : "Verify email in settings"}
         </p>
       ) : null}
 
-      <div className="rounded-[20px] border border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] p-1">
-        <MemberProfilePanel
-          role="circler"
-          onSaved={onSaved}
-        />
+      <div className="rounded-[22px] bg-[var(--color-bg-elevated)] p-1 shadow-[0_14px_34px_-26px_rgba(2,40,24,0.45)] ring-1 ring-[var(--color-border)]">
+        <MemberProfilePanel role="circler" onSaved={onSaved} />
       </div>
     </div>
   );

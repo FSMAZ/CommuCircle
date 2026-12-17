@@ -1,7 +1,13 @@
 "use client";
 
 import { Button } from "@commucircle/ui";
-import { CalendarDays, Clock3, ExternalLink, MessageCircle, ShieldCheck } from "lucide-react";
+import {
+  CalendarDays,
+  Clock3,
+  ExternalLink,
+  MessageCircle,
+  ShieldCheck,
+} from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -21,12 +27,7 @@ type CaptainMatchCardProps = {
   onOpenChat: () => void;
 };
 
-type PayKind =
-  | "easypaisa"
-  | "jazzcash"
-  | "bank"
-  | "linkedin"
-  | "instagram";
+type PayKind = "easypaisa" | "jazzcash" | "bank" | "linkedin" | "instagram";
 
 function BrandPayBtn({
   label,
@@ -96,7 +97,7 @@ export function CaptainMatchCard({
           </p>
         </div>
         {captain.adminApproved ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-success,#16a34a)_14%,transparent)] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[var(--color-success,#16a34a)]">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-success,#16a34a)_14%,transparent)] px-2 py-1 text-[9px] font-bold tracking-wide text-[var(--color-success,#16a34a)] uppercase">
             <ShieldCheck className="size-3" />
             Verified
           </span>
@@ -108,7 +109,7 @@ export function CaptainMatchCard({
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 px-3.5 pt-3 sm:gap-3 sm:px-4">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-[var(--color-bg-elevated)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
           <Image
             src={captain.avatarUrl}
             alt={captain.displayName}
@@ -120,7 +121,7 @@ export function CaptainMatchCard({
             Captain
           </span>
         </div>
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-[var(--color-bg-elevated)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
           <Image
             src={captain.vehiclePhotoUrl}
             alt="Vehicle"
@@ -135,7 +136,10 @@ export function CaptainMatchCard({
       </div>
 
       <div className="px-3.5 pt-3 sm:px-4">
-        <CaptainMatchMiniMap captain={captain} className="h-[80px] w-full sm:h-[88px]" />
+        <CaptainMatchMiniMap
+          captain={captain}
+          className="h-[80px] w-full sm:h-[88px]"
+        />
       </div>
 
       <div className="mt-3 space-y-1.5 px-3.5 text-[12px] text-[var(--color-fg-secondary)] sm:px-4">
@@ -156,7 +160,7 @@ export function CaptainMatchCard({
       </p>
 
       <div className="mt-3 border-t border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3.5 py-3 sm:px-4">
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+        <p className="mb-2 text-[10px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
           Pay & social
         </p>
         <div className="-mx-1 flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [-webkit-overflow-scrolling:touch]">
@@ -204,10 +208,21 @@ export function CaptainMatchCard({
             Interest sent — Accept or Decline (demo)
           </p>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <Button type="button" size="sm" variant="ghost" className="min-h-[44px]" onClick={onDecline}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="min-h-[44px]"
+              onClick={onDecline}
+            >
               Decline
             </Button>
-            <Button type="button" size="sm" className="min-h-[44px]" onClick={onAccept}>
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-[44px]"
+              onClick={onAccept}
+            >
               Accept
             </Button>
           </div>
@@ -236,7 +251,12 @@ export function CaptainMatchCard({
               <BrandIcon id="whatsapp" size={20} label="WhatsApp" />
               WhatsApp
             </Button>
-            <Button type="button" size="sm" className="min-h-[48px]" onClick={onOpenChat}>
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-[48px]"
+              onClick={onOpenChat}
+            >
               <MessageCircle className="mr-1 size-4" />
               Chat
             </Button>
@@ -251,7 +271,7 @@ export function CaptainMatchCard({
       ) : null}
 
       {interestState === "none" ? (
-        <div className="px-3.5 pb-4 pt-1 sm:px-4">
+        <div className="px-3.5 pt-1 pb-4 sm:px-4">
           <Button
             type="button"
             className="min-h-[50px] w-full text-[15px]"
@@ -294,13 +314,15 @@ export function CaptainMatchCard({
                   : payModal === "jazzcash"
                     ? "JazzCash"
                     : payModal === "bank"
-                      ? captain.payment.bankName ?? "Bank account"
+                      ? (captain.payment.bankName ?? "Bank account")
                       : payModal === "linkedin"
                         ? "LinkedIn"
                         : "Instagram"}
               </p>
             </div>
-            {pendingApproval && payModal !== "linkedin" && payModal !== "instagram" ? (
+            {pendingApproval &&
+            payModal !== "linkedin" &&
+            payModal !== "instagram" ? (
               <p className="text-[13px] leading-relaxed text-[var(--color-fg-muted)]">
                 Pending admin verification. After Rs&nbsp;1 test transfer and
                 approval, full account details appear here.

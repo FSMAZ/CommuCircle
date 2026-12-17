@@ -33,7 +33,10 @@ import {
   isRouteLocationScheduleValid,
   RouteLocationScheduleStep,
 } from "@/features/onboarding/route-location-schedule-step";
-import { selectedFromDraft, searchLocalPlaces } from "@/features/location/location-utils";
+import {
+  selectedFromDraft,
+  searchLocalPlaces,
+} from "@/features/location/location-utils";
 import type { SelectedLocation } from "@/features/location/types";
 import {
   OnboardingShell,
@@ -146,8 +149,12 @@ function OnboardingFlow() {
     seatsAvailable: 3,
   });
 
-  const [homeLocation, setHomeLocation] = useState<SelectedLocation | null>(null);
-  const [workLocation, setWorkLocation] = useState<SelectedLocation | null>(null);
+  const [homeLocation, setHomeLocation] = useState<SelectedLocation | null>(
+    null,
+  );
+  const [workLocation, setWorkLocation] = useState<SelectedLocation | null>(
+    null,
+  );
   const [stops, setStops] = useState<OnboardingViaStop[]>([]);
   const [weeklySchedule, setWeeklySchedule] = useState<WeeklySchedule>(
     defaultWeeklySchedule,
@@ -231,7 +238,8 @@ function OnboardingFlow() {
           setStops(
             prefs.routeStops
               .filter(
-                (s): s is string => typeof s === "string" && s.trim().length > 0,
+                (s): s is string =>
+                  typeof s === "string" && s.trim().length > 0,
               )
               .map((label) => {
                 const match = searchLocalPlaces(label.trim(), 1)[0];
@@ -314,8 +322,7 @@ function OnboardingFlow() {
       typeof homeLocation.lng === "number"
         ? nearestCity(homeLocation.lat, homeLocation.lng)
         : null;
-    const cityId =
-      fromPin?.id ?? draft?.commutePrefs?.cityId ?? "karachi";
+    const cityId = fromPin?.id ?? draft?.commutePrefs?.cityId ?? "karachi";
     const cityName =
       fromPin?.name ?? draft?.commutePrefs?.cityName ?? "Karachi";
     return buildCommutePrefsPatch(draft?.commutePrefs, {
@@ -323,7 +330,7 @@ function OnboardingFlow() {
       weeklySchedule: {
         ...weeklySchedule,
         completedAt: weeklySchedule.days.some((d) => d.enabled)
-          ? weeklySchedule.completedAt ?? new Date().toISOString()
+          ? (weeklySchedule.completedAt ?? new Date().toISOString())
           : null,
       },
       monthWeeks,
@@ -488,30 +495,30 @@ function OnboardingFlow() {
               </p>
             ) : null}
             <PrimaryContinue
-            label="Continue"
-            loading={saving}
-            disabled={!locationValid}
-            onClick={() => {
-              void (async () => {
-                try {
-                  await persist(
-                    buildLocationStepPatch({
-                      homeArea,
-                      workArea,
-                      homeLat: homeLocation?.lat,
-                      homeLng: homeLocation?.lng,
-                      workLat: workLocation?.lat,
-                      workLng: workLocation?.lng,
-                      commutePrefs: buildCommutePrefs(),
-                    }),
-                  );
-                  goTo("preferences");
-                } catch {
-                  /* error set */
-                }
-              })();
-            }}
-          />
+              label="Continue"
+              loading={saving}
+              disabled={!locationValid}
+              onClick={() => {
+                void (async () => {
+                  try {
+                    await persist(
+                      buildLocationStepPatch({
+                        homeArea,
+                        workArea,
+                        homeLat: homeLocation?.lat,
+                        homeLng: homeLocation?.lng,
+                        workLat: workLocation?.lat,
+                        workLng: workLocation?.lng,
+                        commutePrefs: buildCommutePrefs(),
+                      }),
+                    );
+                    goTo("preferences");
+                  } catch {
+                    /* error set */
+                  }
+                })();
+              }}
+            />
           </>
         ) : step === "preferences" ? (
           <PrimaryContinue
@@ -565,7 +572,9 @@ function OnboardingFlow() {
               minimal={preLaunch}
               email={email}
               form={identity}
-              onChange={(patch) => setIdentity((prev) => ({ ...prev, ...patch }))}
+              onChange={(patch) =>
+                setIdentity((prev) => ({ ...prev, ...patch }))
+              }
               consentsAccepted={consentsAccepted}
               acceptTerms={acceptTerms}
               acceptPrivacy={acceptPrivacy}
@@ -605,7 +614,7 @@ function OnboardingFlow() {
           {step === "preferences" ? (
             <>
               <aside className="rounded-[18px] border border-[color-mix(in_srgb,var(--color-brand)_22%,transparent)] bg-[color-mix(in_srgb,var(--color-brand)_8%,var(--color-bg))] px-4 py-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+                <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
                   Comfort first. Always.
                 </p>
                 <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-fg-secondary)]">
@@ -615,7 +624,7 @@ function OnboardingFlow() {
               </aside>
 
               <div>
-                <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+                <p className="mb-2 text-[12px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
                   Your gender
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -632,7 +641,7 @@ function OnboardingFlow() {
 
               {!preLaunch && isCaptain ? (
                 <div>
-                  <p className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+                  <p className="mb-1 text-[12px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
                     As a Captain you&apos;ll prefer
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -649,7 +658,7 @@ function OnboardingFlow() {
               ) : null}
 
               <div>
-                <p className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+                <p className="mb-1 text-[12px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
                   As a Circler you&apos;ll prefer
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -667,17 +676,17 @@ function OnboardingFlow() {
           ) : null}
 
           {step === "confirm" ? (
-            <div className="rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-5 py-2">
-              <SummaryRow label="Name" value={identity.fullName.trim() || "—"} />
+            <div className="rounded-[20px] bg-[var(--color-bg-elevated)] px-5 py-2 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
+              <SummaryRow
+                label="Name"
+                value={identity.fullName.trim() || "—"}
+              />
               <SummaryRow label="Email" value={email.trim() || "—"} />
               <SummaryRow
                 label="Number"
                 value={identity.phoneE164.trim() || "—"}
               />
-              <SummaryRow
-                label="CNIC"
-                value={identity.nic.trim() || "—"}
-              />
+              <SummaryRow label="CNIC" value={identity.nic.trim() || "—"} />
               <SummaryRow
                 label="Profile type"
                 value={personaLabel(identity.persona)}
@@ -708,13 +717,13 @@ function OnboardingFlow() {
               ) : null}
               <SummaryRow
                 label="Route"
-                value={
-                  homeArea && workArea ? `${homeArea} → ${workArea}` : "—"
-                }
+                value={homeArea && workArea ? `${homeArea} → ${workArea}` : "—"}
               />
               <SummaryRow
                 label="Stops"
-                value={stops.length ? stops.map((s) => s.label).join(" · ") : "None"}
+                value={
+                  stops.length ? stops.map((s) => s.label).join(" · ") : "None"
+                }
               />
               <SummaryRow
                 label="Week"

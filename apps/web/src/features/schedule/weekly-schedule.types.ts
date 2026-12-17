@@ -67,12 +67,49 @@ export function validateWeeklyScheduleClient(
     if (!day.departureTime) {
       return `${WEEK_DAY_META[day.day].label}: add a departure time.`;
     }
-    if (day.returnTime && parseMinutes(day.returnTime) <= parseMinutes(day.departureTime)) {
+    if (
+      day.returnTime &&
+      parseMinutes(day.returnTime) <= parseMinutes(day.departureTime)
+    ) {
       return `${WEEK_DAY_META[day.day].label}: return must be after departure.`;
     }
   }
 
   return null;
+}
+
+const WEEKDAY_IDS: WeekDayId[] = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+
+/** One leave and return time, written onto every day in the week. */
+export function withSharedTravelTime(
+  days: WeeklyDayEntry[],
+  departureTime: string,
+  returnTime: string | null,
+): WeeklyDayEntry[] {
+  return days.map((day) => ({
+    ...day,
+    departureTime,
+    returnTime,
+  }));
+}
+
+/** Turn a set of days on together and give them the same times. */
+export function setTravelDays(
+  days: WeeklyDayEntry[],
+  enabledDays: readonly WeekDayId[],
+  times: { departureTime: string; returnTime: string | null },
+): WeeklyDayEntry[] {
+  const enabled = new Set<string>(enabledDays);
+  return days.map((day) => ({
+    ...day,
+    enabled: enabled.has(day.day),
+    departureTime: times.departureTime,
+    returnTime: times.returnTime,
+  }));
+}
+
+export function weekdayIds(): WeekDayId[] {
+  return [...WEEKDAY_IDS];
 }
 
 export function formatScheduleSummary(schedule: WeeklySchedule): string {

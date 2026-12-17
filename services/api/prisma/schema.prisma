@@ -328,15 +328,32 @@ model DailyRoute {
   status           DailyRouteStatus @default(active)
   createdAt        DateTime         @default(now()) @map("created_at")
   updatedAt        DateTime         @updatedAt @map("updated_at")
+  /// Set (by raw SQL) to updated_at once the route's geo cells are written; see route-cell-index.service.
+  cellsIndexedAt   DateTime?        @map("cells_indexed_at")
 
   account      Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
   commuteRoute CommuteRoute  @relation(fields: [commuteRouteId], references: [id], onDelete: Cascade)
   stops        RouteStop[]
+  cells        RouteCell[]
   rideRequests RideRequest[]
   commuteTrips CommuteTrip[]
 
   @@index([accountId, status])
+  @@index([status, seatsAvailable])
+  // Partial index daily_routes_cells_stale_idx (cells_indexed_at IS DISTINCT FROM updated_at)
+  // lives in migration 20261207230000_route_cell_index; Prisma can't express it.
   @@map("daily_routes")
+}
+
+/// Coarse geo index for ride search: the ~2.8 km grid cells a route's road passes through (with ring).
+model RouteCell {
+  dailyRouteId String     @map("daily_route_id") @db.Uuid
+  cell         String
+  dailyRoute   DailyRoute @relation(fields: [dailyRouteId], references: [id], onDelete: Cascade)
+
+  @@id([dailyRouteId, cell])
+  @@index([cell])
+  @@map("route_cells")
 }
 
 model RouteStop {
@@ -733,7 +750,8 @@ model CommuteTrip {
   account Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
   route   DailyRoute @relation(fields: [dailyRouteId], references: [id], onDelete: Cascade)
 
-  @@unique([accountId, dailyRouteId, serviceDate])
+  // Several trips per route per day (morning, evening, extra runs); one open at a time.
+  @@index([accountId, dailyRouteId, serviceDate])
   @@index([accountId, serviceDate])
   @@index([accountId, status])
   @@map("commute_trips")

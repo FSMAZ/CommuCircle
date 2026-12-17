@@ -63,9 +63,12 @@ export function PlaceSuggestMenu({
 }: PlaceSuggestMenuProps) {
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [savedLabel, setSavedLabel] = useState<string | null>(null);
-  const [box, setBox] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(
-    null,
-  );
+  const [box, setBox] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+  } | null>(null);
   let cursor = -1;
 
   useLayoutEffect(() => {
@@ -107,7 +110,7 @@ export function PlaceSuggestMenu({
       ].join(" ")}
       style={
         box
-            ? {
+          ? {
               position: "fixed",
               top: box.top,
               left: box.left,
@@ -119,8 +122,8 @@ export function PlaceSuggestMenu({
       }
     >
       {showAdd ? (
-        <li className="border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 pb-2 pt-1.5">
-          <p className="px-1 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
+        <li className="border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 pt-1.5 pb-2">
+          <p className="px-1 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-[var(--color-fg-muted)] uppercase">
             Add as
           </p>
           <div className="flex gap-1">
@@ -164,7 +167,7 @@ export function PlaceSuggestMenu({
       ) : null}
       {groups.map((group) => (
         <li key={group.title} role="presentation">
-          <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
+          <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.14em] text-[var(--color-fg-muted)] uppercase">
             {group.title}
           </p>
           <ul role="presentation">
@@ -203,13 +206,16 @@ export function PlaceSuggestMenu({
                       />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
-                          <span className="truncate text-[13px] font-medium leading-snug text-[var(--color-fg)]">
+                          <span className="truncate text-[13px] leading-snug font-medium text-[var(--color-fg)]">
                             {row.title}
                           </span>
                           {row.category ? (
                             <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--color-brand)_16%,transparent)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-brand)]">
-                              {PLACE_CATEGORY_OPTIONS.find((option) => option.id === row.category)
-                                ?.label}
+                              {
+                                PLACE_CATEGORY_OPTIONS.find(
+                                  (option) => option.id === row.category,
+                                )?.label
+                              }
                             </span>
                           ) : null}
                         </span>
@@ -222,7 +228,9 @@ export function PlaceSuggestMenu({
                     </button>
                     <button
                       type="button"
-                      aria-label={row.savedId ? "Change saved category" : "Save place"}
+                      aria-label={
+                        row.savedId ? "Change saved category" : "Save place"
+                      }
                       aria-expanded={saving}
                       className="mt-2 flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] hover:text-[var(--color-brand)]"
                       onMouseDown={(event) => event.preventDefault()}
@@ -277,7 +285,7 @@ export function PlaceSuggestMenu({
       {!busy && flat.length === 0 ? (
         <li className="px-3 py-2.5 text-[12px] text-[var(--color-fg-muted)]">
           {showAdd
-            ? "No map pin for that yet. Tap Home, Office, or another icon to remember this address."
+            ? "No map pin for that yet. Open the map and tap the spot, or save the name with an icon."
             : emptyLabel}
         </li>
       ) : null}

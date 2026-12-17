@@ -50,6 +50,25 @@ FIREBASE_SERVICE_ACCOUNT_PATH=secrets/commu-circle-firebase-adminsdk-fbsvc-435ce
 
 Copy the Firebase Admin JSON into `services/api/secrets/` on the server (never commit).
 
+**Push notifications (mobile app).** The Android app is built with Firebase project
+`commucircle-2c9c5` (its `google-services.json`), while phone verification on the
+website uses project `commu-circle`. FCM only accepts a project's own device tokens,
+so push needs that project's key as well:
+
+```
+FIREBASE_MESSAGING_SERVICE_ACCOUNT_PATH=secrets/commucircle-2c9c5-firebase-adminsdk-fbsvc-8f7dd4578e.json
+```
+
+Copy that JSON into `services/api/secrets/` too. Without it, pushes to the app fail
+with "SenderId mismatch" (phone verification keeps working either way).
+
+**Migrations added for the mobile app** (run `prisma migrate deploy` as usual):
+
+- `20261207210000_multiple_trips_per_day`: a Captain can run the same route more than once a day.
+- `20261207230000_route_cell_index`: geographic route index for ride search. On first start
+  the API backfills `route_cells` for existing routes in the background; search falls back to
+  the old query until a route is indexed.
+
 If you use **host nginx** (not Docker Caddy), reload after updating `deploy/nginx-commucircle.conf` so `/v1/` and `/realtime` proxy to `127.0.0.1:3011` (API).
 
 Smoke test:

@@ -3,12 +3,7 @@
 import { Button } from "@commucircle/ui";
 import { Camera, LogOut, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { routes } from "@/constants/routes";
 import { PAYMENT_METHODS, ROLE, type PaymentMethodId } from "@/constants/roles";
@@ -45,9 +40,10 @@ const PERSONAS: Array<{ id: Persona; label: string }> = [
 ];
 
 const fieldClass =
-  "h-12 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3.5 text-[15px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]";
+  "h-12 w-full rounded-[14px] bg-[var(--color-bg-elevated)] ring-1 ring-[var(--color-border)] px-3.5 text-[15px] text-[var(--color-fg)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]";
 
-const labelClass = "mb-1.5 block text-[12px] font-semibold text-[var(--color-fg-muted)]";
+const labelClass =
+  "mb-1.5 block text-[12px] font-semibold text-[var(--color-fg-muted)]";
 
 type MemberProfilePanelProps = {
   /** Prefer auto from hasVehicle; role kept for legacy callers. */
@@ -92,9 +88,7 @@ export function MemberProfilePanel({
   const [jazzcash, setJazzcash] = useState("");
 
   const isCaptain =
-    role === "driver" ||
-    role === "captain" ||
-    me?.hasVehicle === true;
+    role === "driver" || role === "captain" || me?.hasVehicle === true;
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -108,11 +102,15 @@ export function MemberProfilePanel({
       setMe(meRes);
       setProfile(unified);
       setDraft(onboarding);
-      setDisplayName(unified.displayName || onboarding.fullName || meRes.displayName || "");
+      setDisplayName(
+        unified.displayName || onboarding.fullName || meRes.displayName || "",
+      );
       setHomeArea(unified.homeArea ?? onboarding.homeArea ?? "");
       setWorkArea(unified.workArea ?? onboarding.workArea ?? "");
       setPersona(unified.persona ?? onboarding.persona);
-      setAvatarUrl(unified.avatarUrl ?? onboarding.avatarUrl ?? meRes.avatarUrl ?? null);
+      setAvatarUrl(
+        unified.avatarUrl ?? onboarding.avatarUrl ?? meRes.avatarUrl ?? null,
+      );
       setNic(unified.nic ?? meRes.nic ?? "");
       setEmployerName(unified.employerName ?? "");
       setDesignation(unified.designation ?? "");
@@ -146,7 +144,9 @@ export function MemberProfilePanel({
       if (detailsDraft?.nic) setNic(detailsDraft.nic);
       if (detailsDraft?.avatarUrl) setAvatarUrl(detailsDraft.avatarUrl);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn’t load profile.");
+      setError(
+        err instanceof ApiError ? err.message : "Couldn’t load profile.",
+      );
     } finally {
       setLoading(false);
     }
@@ -272,7 +272,7 @@ export function MemberProfilePanel({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+        <h1 className="font-[family-name:var(--font-display)] text-[1.75rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
           Your profile
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -296,7 +296,7 @@ export function MemberProfilePanel({
                 {(displayName || "?").slice(0, 1).toUpperCase()}
               </span>
             )}
-            <span className="absolute -bottom-1 -right-1 flex size-8 items-center justify-center rounded-full bg-[var(--color-brand)] text-[var(--color-on-brand)] shadow">
+            <span className="absolute -right-1 -bottom-1 flex size-8 items-center justify-center rounded-full bg-[var(--color-brand)] text-[var(--color-on-brand)] shadow">
               <Camera className="size-3.5" />
             </span>
             <input
@@ -357,7 +357,11 @@ export function MemberProfilePanel({
             placeholder="As on your NIC"
           />
         </div>
-        <Row label="Email" value={me?.email ?? "—"} hint={me?.emailVerified ? "Verified" : "Verify from setup"} />
+        <Row
+          label="Email"
+          value={me?.email ?? "—"}
+          hint={me?.emailVerified ? "Verified" : "Verify from setup"}
+        />
         <Row
           label="Phone"
           value={me?.phoneE164 ?? "Not set"}
@@ -405,7 +409,9 @@ export function MemberProfilePanel({
         </div>
       </section>
 
-      {profile ? <ProfileCompletionBanner completion={profile.completion} /> : null}
+      {profile ? (
+        <ProfileCompletionBanner completion={profile.completion} />
+      ) : null}
 
       <section className="flex flex-col gap-4">
         <SectionTitle>Work & identity</SectionTitle>
@@ -467,89 +473,89 @@ export function MemberProfilePanel({
       </section>
 
       <section className="flex flex-col gap-4">
-          <SectionTitle>Seat preferences</SectionTitle>
+        <SectionTitle>Seat preferences</SectionTitle>
+        <div>
+          <label className={labelClass} htmlFor="prof-pickup">
+            Usual pickup area
+          </label>
+          <input
+            id="prof-pickup"
+            value={pickupArea}
+            onChange={(e) => setPickupArea(e.target.value)}
+            className={fieldClass}
+            placeholder="Where you usually board"
+          />
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="prof-drop">
+            Usual drop-off area
+          </label>
+          <input
+            id="prof-drop"
+            value={dropoffArea}
+            onChange={(e) => setDropoffArea(e.target.value)}
+            className={fieldClass}
+            placeholder="Where you usually get down"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className={labelClass} htmlFor="prof-pickup">
-              Usual pickup area
+            <label className={labelClass} htmlFor="prof-after">
+              Leave after
             </label>
             <input
-              id="prof-pickup"
-              value={pickupArea}
-              onChange={(e) => setPickupArea(e.target.value)}
-              className={fieldClass}
-              placeholder="Where you usually board"
-            />
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="prof-drop">
-              Usual drop-off area
-            </label>
-            <input
-              id="prof-drop"
-              value={dropoffArea}
-              onChange={(e) => setDropoffArea(e.target.value)}
-              className={fieldClass}
-              placeholder="Where you usually get down"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className={labelClass} htmlFor="prof-after">
-                Leave after
-              </label>
-              <input
-                id="prof-after"
-                type="time"
-                value={departAfter}
-                onChange={(e) => setDepartAfter(e.target.value)}
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <label className={labelClass} htmlFor="prof-before">
-                Leave before
-              </label>
-              <input
-                id="prof-before"
-                type="time"
-                value={departBefore}
-                onChange={(e) => setDepartBefore(e.target.value)}
-                className={fieldClass}
-              />
-            </div>
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="prof-walk">
-              Max walk to pickup (minutes)
-            </label>
-            <input
-              id="prof-walk"
-              type="number"
-              min={3}
-              max={25}
-              value={maxWalkMinutes}
-              onChange={(e) => setMaxWalkMinutes(Number(e.target.value) || 8)}
+              id="prof-after"
+              type="time"
+              value={departAfter}
+              onChange={(e) => setDepartAfter(e.target.value)}
               className={fieldClass}
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <Toggle
-              label="Prefer quieter rides"
-              checked={preferQuiet}
-              onChange={setPreferQuiet}
-            />
-            <Toggle
-              label="Women-preferred cars"
-              checked={womenPreferred}
-              onChange={setWomenPreferred}
-            />
-            <Toggle
-              label="Flexible on exact pickup point"
-              checked={flexiblePickup}
-              onChange={setFlexiblePickup}
+          <div>
+            <label className={labelClass} htmlFor="prof-before">
+              Leave before
+            </label>
+            <input
+              id="prof-before"
+              type="time"
+              value={departBefore}
+              onChange={(e) => setDepartBefore(e.target.value)}
+              className={fieldClass}
             />
           </div>
-        </section>
+        </div>
+        <div>
+          <label className={labelClass} htmlFor="prof-walk">
+            Max walk to pickup (minutes)
+          </label>
+          <input
+            id="prof-walk"
+            type="number"
+            min={3}
+            max={25}
+            value={maxWalkMinutes}
+            onChange={(e) => setMaxWalkMinutes(Number(e.target.value) || 8)}
+            className={fieldClass}
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Toggle
+            label="Prefer quieter rides"
+            checked={preferQuiet}
+            onChange={setPreferQuiet}
+          />
+          <Toggle
+            label="Women-preferred cars"
+            checked={womenPreferred}
+            onChange={setWomenPreferred}
+          />
+          <Toggle
+            label="Flexible on exact pickup point"
+            checked={flexiblePickup}
+            onChange={setFlexiblePickup}
+          />
+        </div>
+      </section>
 
       <section className="flex flex-col gap-4">
         <SectionTitle>Payment</SectionTitle>
@@ -613,14 +619,15 @@ export function MemberProfilePanel({
         {isCaptain ? (
           <>
             {!vehicles.length ? (
-              <p className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-4 text-[13px] text-[var(--color-fg-muted)]">
-                No vehicle details yet. Add car photos, plate and seats from setup.
+              <p className="rounded-[18px] bg-[var(--color-bg-elevated)] px-4 py-4 text-[13px] text-[var(--color-fg-muted)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
+                No vehicle details yet. Add car photos, plate and seats from
+                setup.
               </p>
             ) : (
               vehicles.map((v) => (
                 <article
                   key={v.id}
-                  className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3.5"
+                  className="rounded-[18px] bg-[var(--color-bg-elevated)] px-4 py-3.5 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
                 >
                   <p className="text-[14px] font-semibold text-[var(--color-fg)]">
                     {[v.color, v.brand, v.model].filter(Boolean).join(" ") ||
@@ -641,7 +648,9 @@ export function MemberProfilePanel({
               ))
             )}
             <Button asChild size="sm" variant="secondary" className="w-full">
-              <Link href={routes.detailsSetup}>Edit vehicles & verification</Link>
+              <Link href={routes.detailsSetup}>
+                Edit vehicles & verification
+              </Link>
             </Button>
             <Button asChild size="sm" variant="ghost" className="w-full">
               <Link href={routes.dailyRoutes}>Manage routes & schedule</Link>
@@ -650,8 +659,8 @@ export function MemberProfilePanel({
         ) : (
           <>
             <p className="text-[13px] text-[var(--color-fg-muted)]">
-              Have a car? Register it to become a {ROLE.captain.label}. You stay a{" "}
-              {ROLE.circler.label} until verification is complete.
+              Have a car? Register it to become a {ROLE.captain.label}. You stay
+              a {ROLE.circler.label} until verification is complete.
             </p>
             <Button asChild size="sm" className="w-full">
               <Link href={routes.captainSetup}>Register my car</Link>
@@ -666,7 +675,7 @@ export function MemberProfilePanel({
       {draft?.commutePrefs?.weeklySchedule?.days?.some((d) => d.enabled) ? (
         <section className="flex flex-col gap-2">
           <SectionTitle>Weekly schedule</SectionTitle>
-          <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3">
+          <div className="rounded-[18px] bg-[var(--color-bg-elevated)] px-4 py-3 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
             <p className="text-[14px] text-[var(--color-fg)]">
               {formatScheduleSummary(
                 draft.commutePrefs.weeklySchedule as WeeklySchedule,
@@ -695,7 +704,7 @@ export function MemberProfilePanel({
           {draft.commutePrefs.fixedSchedules.map((s) => (
             <div
               key={s.id}
-              className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3"
+              className="rounded-[18px] bg-[var(--color-bg-elevated)] px-4 py-3 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
             >
               <p className="text-[14px] font-semibold text-[var(--color-fg)]">
                 {s.label || s.category}
@@ -714,7 +723,10 @@ export function MemberProfilePanel({
       {extras}
 
       {flash ? (
-        <p className="text-[13px] font-medium text-[var(--color-brand)]" role="status">
+        <p
+          className="text-[13px] font-medium text-[var(--color-brand)]"
+          role="status"
+        >
           {flash}
         </p>
       ) : null}
@@ -752,7 +764,7 @@ export function MemberProfilePanel({
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
+    <p className="text-[13px] font-semibold tracking-[0.12em] text-[var(--color-fg-muted)] uppercase">
       {children}
     </p>
   );
@@ -768,7 +780,7 @@ function Row({
   hint?: string;
 }) {
   return (
-    <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3">
+    <div className="rounded-[16px] bg-[var(--color-bg-elevated)] px-4 py-3 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
       <div className="flex justify-between gap-3 text-[14px]">
         <span className="text-[var(--color-fg-muted)]">{label}</span>
         <span className="text-right font-medium text-[var(--color-fg)]">
@@ -784,13 +796,7 @@ function Row({
   );
 }
 
-function Badge({
-  children,
-  ok,
-}: {
-  children: ReactNode;
-  ok?: boolean;
-}) {
+function Badge({ children, ok }: { children: ReactNode; ok?: boolean }) {
   return (
     <span
       className={[
@@ -819,13 +825,15 @@ function Toggle({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className="flex items-center justify-between gap-3 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3 text-left"
+      className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--color-bg-elevated)] px-4 py-3 text-left shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
     >
       <span className="text-[14px] text-[var(--color-fg)]">{label}</span>
       <span
         className={[
           "relative h-6 w-11 shrink-0 rounded-full transition",
-          checked ? "bg-[var(--color-brand)]" : "bg-[color-mix(in_srgb,var(--color-fg)_18%,transparent)]",
+          checked
+            ? "bg-[var(--color-brand)]"
+            : "bg-[color-mix(in_srgb,var(--color-fg)_18%,transparent)]",
         ].join(" ")}
       >
         <span

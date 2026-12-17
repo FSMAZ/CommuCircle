@@ -37,7 +37,13 @@ const PERIODS: Array<{ id: SavingsPeriod; label: string }> = [
   { id: "quarter", label: "Quarter" },
 ];
 
-const FUEL_OPTIONS: FuelType[] = ["petrol", "diesel", "cng", "hybrid", "electric"];
+const FUEL_OPTIONS: FuelType[] = [
+  "petrol",
+  "diesel",
+  "cng",
+  "hybrid",
+  "electric",
+];
 
 function loadSavedInput(): SavingsCalculatorInput {
   if (typeof window === "undefined") return DEFAULT_SAVINGS_INPUT;
@@ -54,9 +60,7 @@ export function AmountSavedPanel({
   defaultDistanceKm,
   isCaptain = false,
 }: AmountSavedPanelProps) {
-  const [role, setRole] = useState<SavingsRole>(
-    isCaptain ? "driver" : "rider",
-  );
+  const [role, setRole] = useState<SavingsRole>(isCaptain ? "driver" : "rider");
   const [period, setPeriod] = useState<SavingsPeriod>("month");
   const [calcOpen, setCalcOpen] = useState(true);
   const [input, setInput] = useState<SavingsCalculatorInput>(() => ({
@@ -83,10 +87,7 @@ export function AmountSavedPanel({
     }
   }, [input]);
 
-  const breakdown = useMemo(
-    () => computeSavingsBreakdown(input),
-    [input],
-  );
+  const breakdown = useMemo(() => computeSavingsBreakdown(input), [input]);
   const totalSaved = savedForPeriod(breakdown, period);
 
   function patch(partial: Partial<SavingsCalculatorInput>) {
@@ -96,10 +97,10 @@ export function AmountSavedPanel({
   return (
     <div className="flex w-full flex-col gap-5 pb-6">
       <header className="text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
           Amount saved
         </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.45rem] font-semibold tracking-[-0.03em]">
+        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.45rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
           Your commute savings
         </h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -109,7 +110,7 @@ export function AmountSavedPanel({
       </header>
 
       {/* Role toggle — wireframe: Being Rider / Being Driver */}
-      <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-1 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-1">
+      <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-1 rounded-[14px] bg-[var(--color-bg-elevated)] p-1 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
         {(
           [
             ["rider", "Being Circler", Users],
@@ -137,7 +138,7 @@ export function AmountSavedPanel({
       <section className="mx-auto w-full max-w-md overflow-hidden rounded-[22px] bg-gradient-to-br from-[#0f5c4c] to-[#0a3d32] px-5 py-5 text-white shadow-[0_16px_40px_rgba(15,92,76,0.28)]">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
+            <p className="text-[11px] font-semibold tracking-[0.14em] text-white/70 uppercase">
               Total saved · {PERIODS.find((p) => p.id === period)?.label}
             </p>
             <p className="mt-2 font-[family-name:var(--font-display)] text-[2.1rem] font-bold tracking-[-0.04em]">
@@ -229,6 +230,7 @@ export function AmountSavedPanel({
                 min={3}
                 max={45}
                 step={0.5}
+                aria-label="One-way distance (km)"
                 value={input.distanceKmOneWay}
                 onChange={(e) =>
                   patch({ distanceKmOneWay: Number(e.target.value) })
@@ -247,6 +249,7 @@ export function AmountSavedPanel({
                   type="number"
                   min={1}
                   max={7}
+                  aria-label="Days per week"
                   value={input.daysPerWeek}
                   onChange={(e) =>
                     patch({ daysPerWeek: Number(e.target.value) || 5 })
@@ -259,6 +262,7 @@ export function AmountSavedPanel({
                   type="number"
                   min={1}
                   max={4}
+                  aria-label="Trips per day"
                   value={input.tripsPerDay}
                   onChange={(e) =>
                     patch({ tripsPerDay: Number(e.target.value) || 2 })
@@ -310,6 +314,7 @@ export function AmountSavedPanel({
                 min={5}
                 max={30}
                 step={0.5}
+                aria-label="Vehicle average (km per litre)"
                 value={input.kmPerLiter}
                 onChange={(e) =>
                   patch({ kmPerLiter: Number(e.target.value) || 11 })
@@ -351,6 +356,7 @@ export function AmountSavedPanel({
                     type="number"
                     min={25}
                     max={80}
+                    aria-label="Ride-hailing fare (PKR per km)"
                     value={input.rideHailPkrPerKm}
                     onChange={(e) =>
                       patch({
@@ -368,6 +374,7 @@ export function AmountSavedPanel({
                   type="range"
                   min={1}
                   max={4}
+                  aria-label="Average seats filled per run"
                   value={input.seatsFilled}
                   onChange={(e) =>
                     patch({ seatsFilled: Number(e.target.value) })
@@ -381,7 +388,7 @@ export function AmountSavedPanel({
             )}
 
             <div className="rounded-[14px] bg-[color-mix(in_srgb,var(--color-brand)_8%,transparent)] px-3.5 py-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand)]">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] text-[var(--color-brand)] uppercase">
                 <Fuel className="size-3.5" />
                 Calculation breakdown
               </p>
@@ -390,7 +397,9 @@ export function AmountSavedPanel({
                   <>
                     <li>
                       Without sharing:{" "}
-                      <strong>{formatPkr(breakdown.alternativeCostPerTrip)}</strong>{" "}
+                      <strong>
+                        {formatPkr(breakdown.alternativeCostPerTrip)}
+                      </strong>{" "}
                       / trip
                     </li>
                     <li>
@@ -410,8 +419,8 @@ export function AmountSavedPanel({
                   <>
                     <li>
                       Fuel cost:{" "}
-                      <strong>{formatPkr(breakdown.fuelCostPerTrip)}</strong>{" "}
-                      / trip
+                      <strong>{formatPkr(breakdown.fuelCostPerTrip)}</strong> /
+                      trip
                     </li>
                     <li>
                       From {input.seatsFilled} seats:{" "}
@@ -463,12 +472,12 @@ function StatCard({
           : "bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)]",
       ].join(" ")}
     >
-      <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+      <p className="text-[10px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
         {label}
       </p>
       <p
         className={[
-          "mt-1 text-[15px] font-bold tabular-nums tracking-[-0.02em]",
+          "mt-1 text-[15px] font-bold tracking-[-0.02em] tabular-nums",
           accent ? "text-[var(--color-brand)]" : "",
         ].join(" ")}
       >
@@ -478,16 +487,10 @@ function StatCard({
   );
 }
 
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-fg-muted)]">
+      <p className="mb-1.5 text-[11px] font-semibold tracking-[0.1em] text-[var(--color-fg-muted)] uppercase">
         {label}
       </p>
       {children}

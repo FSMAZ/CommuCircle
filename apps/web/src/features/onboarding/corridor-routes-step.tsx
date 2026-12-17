@@ -11,7 +11,7 @@ const CorridorMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-56 items-center justify-center rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] text-[13px] text-[var(--color-fg-muted)]">
+      <div className="flex h-56 items-center justify-center rounded-[22px] bg-[var(--color-bg-elevated)] text-[13px] text-[var(--color-fg-muted)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
         Loading map…
       </div>
     ),
@@ -64,16 +64,12 @@ export function CorridorRoutesStep({
       </div>
 
       {!vias.length ? (
-        <p className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-4 text-[13px] text-[var(--color-fg-muted)]">
+        <p className="rounded-[18px] bg-[var(--color-bg-elevated)] p-4 text-[13px] text-[var(--color-fg-muted)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
           Direct route: no mid stops needed between these two areas.
         </p>
       ) : (
         <div className="flex flex-col gap-2">
-          <StopRow
-            label={`A · ${start?.name ?? "Start"}`}
-            locked
-            checked
-          />
+          <StopRow label={`A · ${start?.name ?? "Start"}`} locked checked />
           {vias.map((stop, index) => {
             const on = enabledViaIds.has(stop.id);
             return (
@@ -133,7 +129,7 @@ function StopRow({
   checked?: boolean;
 }) {
   return (
-    <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-4 py-3">
+    <div className="rounded-[16px] bg-[var(--color-bg-elevated)] px-4 py-3 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
       <div className="flex items-center gap-3">
         <span className="flex size-5 shrink-0 items-center justify-center rounded-[6px] bg-[var(--color-brand)] text-[var(--color-on-brand)]">
           {checked ? <Check className="size-3.5" /> : null}

@@ -1,3 +1,4 @@
+import { workIdentity } from "../common/profile";
 import {
   BadRequestException,
   ForbiddenException,
@@ -123,6 +124,8 @@ export class RiderDashboardService {
           .filter(Boolean)
           .join(" "),
         vehicleType: driverData.vehicleType ?? null,
+        workArea: req.driver.profile?.workArea ?? null,
+        ...workIdentity(req.driver.profile?.commutePrefs),
         phoneVerified: Boolean(req.driver.phoneVerifiedAt),
         contactPhone,
       },
@@ -165,6 +168,7 @@ export class RiderDashboardService {
             in: [CommuteTripStatus.active, CommuteTripStatus.paused],
           },
         },
+        orderBy: { startedAt: "desc" },
       });
       if (req.status === RideRequestStatus.accepted) {
         tripStatus = trip?.status ?? null;
@@ -181,6 +185,7 @@ export class RiderDashboardService {
           dailyRouteId: req.dailyRouteId,
           serviceDate,
         },
+        orderBy: { startedAt: "desc" },
       });
       todayRide = this.serializeRide(req, trip?.status ?? null);
     }

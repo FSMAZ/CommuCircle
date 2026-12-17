@@ -1,14 +1,26 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { FaqPage } from "@/features/marketing/faq-page";
-import { pageMetadata } from "@/lib/seo";
+import { faqGroups } from "@/features/marketing/content/faq";
+import { breadcrumbLd, faqLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "FAQ",
+  title: "FAQ: Carpooling, Costs and Safety",
   description:
-    "CommuCircle FAQ — who can join, how Captains and Circlers share seats, safety, pricing basics, and how trust works before a ride.",
+    "Answers about CommuCircle: how matching works, Captains and Circlers, sharing costs, Captain checks, walking partners, hiring a driver and your data.",
   path: "/faq",
-  image: "/images/landing/morning-street.jpg",
+  image: "/images/landing/cc-pg-faq.jpg",
 });
 
 export default function Page() {
-  return <FaqPage />;
+  return (
+    <>
+      <JsonLd
+        data={[
+          breadcrumbLd("FAQ", "/faq"),
+          faqLd(faqGroups.flatMap((g) => g.items)),
+        ]}
+      />
+      <FaqPage />
+    </>
+  );
 }

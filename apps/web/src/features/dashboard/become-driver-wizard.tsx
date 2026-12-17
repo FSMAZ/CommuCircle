@@ -31,7 +31,7 @@ import { mediaUrl } from "@/lib/media-url";
 import { ApiError } from "@/services/api/client";
 
 const inputClass =
-  "h-12 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3.5 text-[15px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]";
+  "h-12 w-full rounded-[14px] bg-[var(--color-bg-elevated)] ring-1 ring-[var(--color-border)] px-3.5 text-[15px] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]";
 
 const VEHICLE_TYPES = [
   { id: "sedan", label: "Car" },
@@ -63,7 +63,7 @@ function PhotoPickButton({
       <button
         type="button"
         onClick={() => ref.current?.click()}
-        className="mt-2 flex w-full items-center gap-3 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-3 text-left"
+        className="mt-2 flex w-full items-center gap-3 rounded-[14px] bg-[var(--color-bg-elevated)] p-3 text-left shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
       >
         {url ? (
           <Image
@@ -298,7 +298,9 @@ export function BecomeDriverWizard({
           return;
         }
         if (!hasSocialLink()) {
-          setError("Add at least one social profile (LinkedIn, Instagram, or X).");
+          setError(
+            "Add at least one social profile (LinkedIn, Instagram, or X).",
+          );
           setSaving(false);
           return;
         }
@@ -397,7 +399,7 @@ export function BecomeDriverWizard({
             <Clock className="absolute size-6 text-[var(--color-brand)]" />
           </div>
         )}
-        <h2 className="font-[family-name:var(--font-display)] text-[1.4rem] font-semibold">
+        <h2 className="font-[family-name:var(--font-display)] text-[1.4rem] font-extrabold text-[var(--cc-color-1)]">
           {reviewStatus === "approved"
             ? "You are approved"
             : "Your request is submitted"}
@@ -409,8 +411,12 @@ export function BecomeDriverWizard({
         </p>
         <div className="w-full rounded-[16px] bg-[color-mix(in_srgb,var(--color-brand)_8%,transparent)] px-4 py-3 text-left text-[13px]">
           <p className="font-semibold text-[var(--color-fg)]">Status</p>
-          <p className="mt-1 capitalize text-[var(--color-brand)]">
-            {reviewStatus === "rejected" ? "Rejected" : reviewStatus === "approved" ? "Approved" : "Pending admin review"}
+          <p className="mt-1 text-[var(--color-brand)] capitalize">
+            {reviewStatus === "rejected"
+              ? "Rejected"
+              : reviewStatus === "approved"
+                ? "Approved"
+                : "Pending admin review"}
           </p>
         </div>
         <Button asChild size="lg" className="mt-2 w-full">
@@ -423,10 +429,10 @@ export function BecomeDriverWizard({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
           Become a Captain · Step {step} of 4
         </p>
-        <h2 className="mt-2 font-[family-name:var(--font-display)] text-[1.3rem] font-semibold">
+        <h2 className="mt-2 font-[family-name:var(--font-display)] text-[1.3rem] font-extrabold text-[var(--cc-color-1)]">
           {step === 1 && "Identity & license"}
           {step === 2 && "Your vehicle"}
           {step === 3 && "Fuel average & your rate"}
@@ -629,7 +635,7 @@ export function BecomeDriverWizard({
               value={vehicleIssues}
               onChange={(e) => setVehicleIssues(e.target.value)}
               placeholder="e.g. AC works on long routes only, minor scratch on rear door"
-              className="mt-2 min-h-[80px] w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3.5 py-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+              className="mt-2 min-h-[80px] w-full rounded-[14px] bg-[var(--color-bg-elevated)] px-3.5 py-3 text-[14px] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
             />
           </div>
           <div>
@@ -661,7 +667,9 @@ export function BecomeDriverWizard({
                 void Promise.all(
                   [...files].slice(0, 4 - photos.length).map(uploadPhoto),
                 )
-                  .then((urls) => setPhotos((prev) => [...prev, ...urls].slice(0, 4)))
+                  .then((urls) =>
+                    setPhotos((prev) => [...prev, ...urls].slice(0, 4)),
+                  )
                   .catch(() => setError("Vehicle photo upload failed."));
               }}
             />
@@ -711,13 +719,15 @@ export function BecomeDriverWizard({
               placeholder={vehicleType === "bike" ? "35" : "11"}
             />
             <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
-              Real-world average for your {vehicleType === "bike" ? "bike" : "car"}.
+              Real-world average for your{" "}
+              {vehicleType === "bike" ? "bike" : "car"}.
             </p>
           </div>
           <div>
             <AuthLabel>Choose your per-km rate</AuthLabel>
             <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
-              Based on fuel average{ac ? " and AC" : ""}. Pick a tier or set your own.
+              Based on fuel average{ac ? " and AC" : ""}. Pick a tier or set
+              your own.
             </p>
             <div className="mt-3 flex flex-col gap-2">
               {priceTiers.map((tier) => (
@@ -731,8 +741,7 @@ export function BecomeDriverWizard({
                   className={[
                     "rounded-[14px] px-4 py-3 text-left text-[14px] font-medium transition",
                     pricingMode === tier.mode &&
-                    (tier.mode !== "fixed" ||
-                      perKmChargePkr === tier.value)
+                    (tier.mode !== "fixed" || perKmChargePkr === tier.value)
                       ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
                       : "bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]",
                   ].join(" ")}
@@ -756,7 +765,7 @@ export function BecomeDriverWizard({
             </div>
           ) : null}
           <div className="border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] pt-4">
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+            <p className="text-[12px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
               Payout details
             </p>
             <div className="mt-3 grid gap-3">
@@ -813,7 +822,7 @@ export function BecomeDriverWizard({
       ) : null}
 
       {step === 4 ? (
-        <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4 text-[14px]">
+        <div className="rounded-[16px] bg-[var(--color-bg-elevated)] p-4 text-[14px] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
           <p>
             <strong>
               {brand} {model}
@@ -855,8 +864,8 @@ export function BecomeDriverWizard({
             {iban ? `${iban.slice(0, 8)}…` : "—"}
           </p>
           <p className="mt-3 text-[13px] text-[var(--color-fg-muted)]">
-            Admin will verify before your profile goes live. Route charges appear
-            automatically when you save a route.
+            Admin will verify before your profile goes live. Route charges
+            appear automatically when you save a route.
           </p>
         </div>
       ) : null}
@@ -872,7 +881,12 @@ export function BecomeDriverWizard({
             Back
           </Button>
         ) : onDismiss ? (
-          <Button type="button" variant="ghost" className="flex-1" onClick={onDismiss}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="flex-1"
+            onClick={onDismiss}
+          >
             Cancel
           </Button>
         ) : null}

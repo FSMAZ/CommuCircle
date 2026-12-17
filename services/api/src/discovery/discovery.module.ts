@@ -5,10 +5,12 @@ import {
   RideRequestsController,
 } from "./discovery.controller";
 import { DiscoveryService } from "./discovery.service";
+import { RouteCellIndexService } from "./route-cell-index.service";
 
 @Module({
   imports: [CommunityModule],
   controllers: [DiscoveryController, RideRequestsController],
-  providers: [DiscoveryService],
+  providers: [DiscoveryService, RouteCellIndexService],
+  exports: [RouteCellIndexService],
 })
 export class DiscoveryModule {}

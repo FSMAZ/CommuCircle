@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
 
-import { AuthInput, AuthLabel, AuthPasswordInput } from "@/components/auth/auth-field";
+import {
+  AuthInput,
+  AuthLabel,
+  AuthPasswordInput,
+} from "@/components/auth/auth-field";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { resetPassword } from "@/features/auth/api";
 import { routes } from "@/constants/routes";
@@ -84,11 +88,19 @@ function ResetForm() {
           {error}
         </p>
       ) : null}
-      <Button type="submit" size="lg" className="w-full" disabled={status === "loading"}>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        disabled={status === "loading"}
+      >
         {status === "loading" ? "Updating…" : "Update password"}
       </Button>
       <p className="text-center text-[13px] text-[var(--color-fg-muted)]">
-        <Link href={routes.signIn} className="text-[var(--color-fg)]">
+        <Link
+          href={routes.signIn}
+          className="inline-flex min-h-11 items-center text-[var(--color-fg)]"
+        >
           Back to sign in
         </Link>
       </p>
@@ -102,7 +114,11 @@ export function ResetPasswordPage() {
       title="Choose a new password"
       subtitle="Enter the code from your email, then set something you’ll remember."
     >
-      <Suspense fallback={<p className="text-[15px] text-[var(--color-fg-muted)]">Loading…</p>}>
+      <Suspense
+        fallback={
+          <p className="text-[15px] text-[var(--color-fg-muted)]">Loading…</p>
+        }
+      >
         <ResetForm />
       </Suspense>
     </AuthShell>

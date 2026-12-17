@@ -59,7 +59,9 @@ function DriverRoutesGate({ children }: { children: ReactNode }) {
   if (!ok) {
     return (
       <div className="flex min-h-svh items-center justify-center">
-        <p className="text-[15px] text-[var(--color-fg-muted)]">Just a moment…</p>
+        <p className="text-[15px] text-[var(--color-fg-muted)]">
+          Just a moment…
+        </p>
       </div>
     );
   }
@@ -95,7 +97,9 @@ function RoutesListContent() {
       await archiveDailyRoute(id);
       setItems((prev) => prev.filter((r) => r.id !== id));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn’t archive route.");
+      setError(
+        err instanceof ApiError ? err.message : "Couldn’t archive route.",
+      );
     }
   }
 
@@ -107,7 +111,7 @@ function RoutesListContent() {
       />
 
       <header className="relative z-10 mx-auto flex w-full max-w-lg items-center justify-between px-5 pt-6">
-        <p className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-tight text-[var(--color-fg)]">
+        <p className="font-[family-name:var(--font-display)] text-[15px] font-extrabold tracking-tight text-[var(--cc-color-1)]">
           {APP_NAME}
         </p>
         <Link
@@ -119,11 +123,11 @@ function RoutesListContent() {
         </Link>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-lg px-5 pb-20 pt-8">
-        <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-[var(--color-brand)]">
+      <main className="relative z-10 mx-auto w-full max-w-lg px-5 pt-8 pb-20">
+        <p className="text-[13px] font-medium tracking-[0.14em] text-[var(--color-brand)] uppercase">
           Drives
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--color-fg)]">
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.85rem] leading-[1.12] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
           Fixed schedules & custom routes
         </h1>
         <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -138,7 +142,10 @@ function RoutesListContent() {
         ) : null}
 
         {error ? (
-          <p className="mt-6 text-[13px] text-[var(--color-danger)]" role="alert">
+          <p
+            className="mt-6 text-[13px] text-[var(--color-danger)]"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
@@ -147,12 +154,12 @@ function RoutesListContent() {
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-10 flex flex-col items-start rounded-[24px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-6"
+            className="mt-10 flex flex-col items-start rounded-[24px] bg-[var(--color-bg-elevated)] p-6 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
           >
             <div className="flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-brand)_14%,transparent)] text-[var(--color-brand)]">
               <Route className="size-5" />
             </div>
-            <p className="mt-4 font-[family-name:var(--font-display)] text-[1.15rem] font-semibold text-[var(--color-fg)]">
+            <p className="mt-4 font-[family-name:var(--font-display)] text-[1.15rem] font-extrabold text-[var(--cc-color-1)]">
               Create your first daily route
             </p>
             <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -176,7 +183,7 @@ function RoutesListContent() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-[family-name:var(--font-display)] text-[1.05rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+                  <p className="font-[family-name:var(--font-display)] text-[1.05rem] font-extrabold tracking-[-0.02em] text-[var(--cc-color-1)]">
                     {route.name?.trim() || "Morning commute"}
                   </p>
                   <p className="mt-2 text-[14px] font-medium text-[var(--color-fg)]">

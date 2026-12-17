@@ -11,6 +11,7 @@ export function getAdminStats() {
 
 export function listAdminRegistrations(params: {
   role?: AdminRoleFilter;
+  review?: "all" | "not_required" | "pending" | "approved" | "rejected";
   search?: string;
   page?: number;
   pageSize?: number;
@@ -18,6 +19,9 @@ export function listAdminRegistrations(params: {
   const query = new URLSearchParams();
   if (params.role && params.role !== "all") {
     query.set("role", params.role);
+  }
+  if (params.review && params.review !== "all") {
+    query.set("review", params.review);
   }
   if (params.search?.trim()) {
     query.set("search", params.search.trim());
@@ -32,6 +36,72 @@ export function listAdminRegistrations(params: {
   return apiRequest<AdminRegistrationsResponse>(
     `/v1/admin/users${suffix ? `?${suffix}` : ""}`,
   );
+}
+
+export type AdminVehicle = {
+  id?: string;
+  brand?: string;
+  model?: string;
+  color?: string;
+  vehicleType?: string;
+  seatsAvailable?: number;
+  registrationNumber?: string;
+  photos?: string[];
+};
+
+export type AdminUserDetail = {
+  accountId: string;
+  email: string;
+  phoneE164: string | null;
+  phoneVerified: boolean;
+  emailVerified: boolean;
+  displayName: string;
+  avatarUrl: string | null;
+  hasVehicle: boolean | null;
+  nic: string | null;
+  reviewStatus: string;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  homeArea: string | null;
+  workArea: string | null;
+  driverData: {
+    vehicles?: AdminVehicle[];
+    brand?: string;
+    model?: string;
+    color?: string;
+    vehicleType?: string;
+    seatsAvailable?: number;
+    registrationNumber?: string;
+  } | null;
+  routes: Array<{
+    id: string;
+    name: string | null;
+    from: string | null;
+    to: string | null;
+    seatsAvailable: number | null;
+  }>;
+};
+
+export function getAdminUser(accountId: string) {
+  return apiRequest<AdminUserDetail>(`/v1/admin/users/${accountId}`);
+}
+
+export function reviewAdminCaptain(
+  accountId: string,
+  status: "approved" | "rejected",
+  note?: string,
+) {
+  return apiRequest<{
+    accountId: string;
+    displayName: string;
+    reviewStatus: string;
+    reviewNote: string | null;
+    reviewedAt: string | null;
+    message: string;
+  }>(`/v1/admin/users/${accountId}/review`, {
+    method: "PATCH",
+    body: { status, note: note?.trim() || undefined },
+  });
 }
 
 /** Permanently remove a member account (and all their data) from the database. */
@@ -88,10 +158,7 @@ export function listAdminCareerApplications(params: {
   }>(`/v1/admin/careers/applications${suffix ? `?${suffix}` : ""}`);
 }
 
-export function patchAdminCareerApplicationStatus(
-  id: string,
-  status: string,
-) {
+export function patchAdminCareerApplicationStatus(id: string, status: string) {
   return apiRequest<{
     application: { id: string; referenceNumber: string; status: string };
   }>(`/v1/admin/careers/applications/${id}/status`, {

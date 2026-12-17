@@ -34,6 +34,12 @@ tar -czf $Archive `
   --exclude=./data/*.pbf `
   --exclude="*.log" `
   --exclude=deploy/.env `
+  --exclude=services/api/.env `
+  --exclude=services/api/.env.local `
+  --exclude=apps/web/.env `
+  --exclude=apps/web/.env.local `
+  --exclude=apps/admin/.env `
+  --exclude=apps/admin/.env.local `
   --exclude=services/api/secrets `
   --exclude=geo-data/malir-cantt-askari/data `
   --exclude=geo-data/malir-cantt-askari/exports `

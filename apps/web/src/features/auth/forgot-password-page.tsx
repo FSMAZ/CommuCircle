@@ -21,7 +21,9 @@ export function ForgotPasswordPage() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = String(new FormData(event.currentTarget).get("email") ?? "").trim();
+    const value = String(
+      new FormData(event.currentTarget).get("email") ?? "",
+    ).trim();
     if (!value) {
       setStatus("error");
       setMessage("Enter your email.");
@@ -80,11 +82,19 @@ export function ForgotPasswordPage() {
               {message}
             </p>
           ) : null}
-          <Button type="submit" size="lg" className="w-full" disabled={status === "loading"}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={status === "loading"}
+          >
             {status === "loading" ? "Sending…" : "Send code"}
           </Button>
           <p className="text-center text-[13px] text-[var(--color-fg-muted)]">
-            <Link href={routes.signIn} className="text-[var(--color-fg)]">
+            <Link
+              href={routes.signIn}
+              className="inline-flex min-h-11 items-center text-[var(--color-fg)]"
+            >
               Back to sign in
             </Link>
           </p>

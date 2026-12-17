@@ -41,13 +41,7 @@ import { ApiError } from "@/services/api/client";
 const ease = [0.22, 1, 0.36, 1] as const;
 
 type Step =
-  | "welcome"
-  | "vehicles"
-  | "plates"
-  | "photos"
-  | "verify"
-  | "earnings"
-  | "done";
+  "welcome" | "vehicles" | "plates" | "photos" | "verify" | "earnings" | "done";
 
 function mediaUrl(path: string) {
   return toMediaUrl(path) ?? path;
@@ -171,7 +165,7 @@ function DetailsFlow() {
     <div className="relative min-h-svh overflow-x-hidden bg-[var(--color-bg)]">
       <PremiumAtmosphere />
       <header className="relative z-20 px-6 pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <p className="font-[family-name:var(--font-display)] text-[1.2rem] font-semibold tracking-tight text-[var(--color-fg)]">
+        <p className="font-[family-name:var(--font-display)] text-[1.2rem] font-extrabold tracking-tight text-[var(--cc-color-1)]">
           {APP_NAME}
         </p>
         <p className="mt-0.5 text-[13px] text-[var(--color-fg-muted)]">
@@ -179,7 +173,7 @@ function DetailsFlow() {
         </p>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-lg px-6 pb-16 pt-8">
+      <main className="relative z-10 mx-auto w-full max-w-lg px-6 pt-8 pb-16">
         <motion.div
           key={step}
           initial={reduce ? false : { opacity: 0, y: 14 }}
@@ -188,7 +182,7 @@ function DetailsFlow() {
         >
           {step === "welcome" ? (
             <>
-              <h1 className="font-[family-name:var(--font-display)] text-[2.2rem] font-semibold leading-[1.1] tracking-[-0.04em] text-[var(--color-fg)]">
+              <h1 className="font-[family-name:var(--font-display)] text-[2.2rem] leading-[1.1] font-extrabold tracking-[-0.04em] text-[var(--cc-color-1)]">
                 A few details next
               </h1>
               <p className="mt-3 max-w-[32ch] text-[15px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -209,7 +203,7 @@ function DetailsFlow() {
 
           {step === "vehicles" ? (
             <>
-              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
                 Your vehicles
               </h1>
               <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
@@ -354,7 +348,7 @@ function DetailsFlow() {
 
           {step === "plates" ? (
             <>
-              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
                 NIC & registration
               </h1>
               <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
@@ -422,7 +416,7 @@ function DetailsFlow() {
 
           {step === "photos" ? (
             <>
-              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
                 Photos for trust
               </h1>
               <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
@@ -430,7 +424,7 @@ function DetailsFlow() {
                 daylight photos work best.
               </p>
 
-              <div className="mt-6 rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4">
+              <div className="mt-6 rounded-[20px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
                 <p className="text-[13px] font-semibold text-[var(--color-fg)]">
                   Your photo
                 </p>
@@ -465,7 +459,7 @@ function DetailsFlow() {
                 {vehicles.map((v, i) => (
                   <div
                     key={v.id}
-                    className="rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4"
+                    className="rounded-[20px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
                   >
                     <p className="text-[13px] font-semibold text-[var(--color-fg)]">
                       Car photos · {v.brand} {v.model} (#{i + 1})
@@ -541,7 +535,7 @@ function DetailsFlow() {
 
           {step === "verify" ? (
             <>
-              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
                 Verify contact
               </h1>
               <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
@@ -549,7 +543,7 @@ function DetailsFlow() {
                 is accepted.
               </p>
 
-              <section className="mt-6 rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4">
+              <section className="mt-6 rounded-[20px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
                 <p className="text-[13px] font-semibold text-[var(--color-fg)]">
                   Phone · {draft.phoneE164 ?? "Add a number"}
                 </p>
@@ -566,7 +560,9 @@ function DetailsFlow() {
                         inputMode="numeric"
                         maxLength={6}
                         onChange={(e) =>
-                          setPhoneOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                          setPhoneOtp(
+                            e.target.value.replace(/\D/g, "").slice(0, 6),
+                          )
                         }
                       />
                     ) : null}
@@ -615,7 +611,7 @@ function DetailsFlow() {
                 )}
               </section>
 
-              <section className="mt-3 rounded-[20px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-4">
+              <section className="mt-3 rounded-[20px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
                 <p className="text-[13px] font-semibold text-[var(--color-fg)]">
                   Email · {draft.email}
                 </p>
@@ -632,7 +628,9 @@ function DetailsFlow() {
                         inputMode="numeric"
                         maxLength={6}
                         onChange={(e) =>
-                          setEmailOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                          setEmailOtp(
+                            e.target.value.replace(/\D/g, "").slice(0, 6),
+                          )
                         }
                       />
                     ) : null}
@@ -699,18 +697,18 @@ function DetailsFlow() {
 
           {step === "earnings" ? (
             <>
-              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
                 Earning expectation
               </h1>
               <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
-                Based on your seats and typical fill rates. This is an idea only,
-                not a confirmation or guarantee.
+                Based on your seats and typical fill rates. This is an idea
+                only, not a confirmation or guarantee.
               </p>
               <div className="mt-8 rounded-[28px] bg-[color-mix(in_srgb,var(--color-brand)_12%,transparent)] px-5 py-6">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
+                <p className="text-[12px] font-semibold tracking-[0.14em] text-[var(--color-brand)] uppercase">
                   Monthly idea
                 </p>
-                <p className="mt-2 font-[family-name:var(--font-display)] text-[2.6rem] font-semibold tracking-[-0.04em] text-[var(--color-fg)]">
+                <p className="mt-2 font-[family-name:var(--font-display)] text-[2.6rem] font-extrabold tracking-[-0.04em] text-[var(--cc-color-1)]">
                   {formatPkr(estimate.monthlyPkr)}
                 </p>
                 <p className="mt-2 text-[13px] text-[var(--color-fg-muted)]">
@@ -737,7 +735,7 @@ function DetailsFlow() {
 
           {step === "done" ? (
             <>
-              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+              <h1 className="font-[family-name:var(--font-display)] text-[1.85rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
                 {isDriver ? "Submitted for review" : "You’re ready"}
               </h1>
               <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
@@ -747,8 +745,8 @@ function DetailsFlow() {
               </p>
 
               {isDriver ? (
-                <div className="mt-6 rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-5">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
+                <div className="mt-6 rounded-[22px] bg-[var(--color-bg-elevated)] p-5 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
+                  <p className="text-[12px] font-semibold tracking-[0.14em] text-[var(--color-brand)] uppercase">
                     Preview · as riders see you
                   </p>
                   <div className="mt-4 flex items-start gap-3">
@@ -835,7 +833,10 @@ function DetailsFlow() {
           ) : null}
 
           {error ? (
-            <p className="mt-4 text-[13px] text-[var(--color-danger)]" role="alert">
+            <p
+              className="mt-4 text-[13px] text-[var(--color-danger)]"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}

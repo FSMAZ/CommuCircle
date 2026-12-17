@@ -5,6 +5,8 @@ import {
 } from "@/features/onboarding/pakistan-geo";
 import { apiRequest } from "@/services/api/client";
 
+import { searchCuratedLandmarks } from "./curated-landmarks";
+import { mergePlaceSuggestions } from "./location-core";
 import type { PlaceSuggestion } from "./types";
 
 export {
@@ -30,7 +32,9 @@ type NominatimApiResponse = {
   }>;
 };
 
-export function catalogHitsToSuggestions(hits: PakistanPlaceHit[]): PlaceSuggestion[] {
+export function catalogHitsToSuggestions(
+  hits: PakistanPlaceHit[],
+): PlaceSuggestion[] {
   return hits.map((hit) => ({
     id: hit.id.startsWith("catalog:") ? hit.id : `catalog:${hit.id}`,
     label: hit.fullAddress,
@@ -48,10 +52,15 @@ export function searchLocalPlaces(
 ): PlaceSuggestion[] {
   const q = query.trim();
   // Keep city focus while typing so Karachi users never see Lahore/Islamabad.
-  return catalogHitsToSuggestions(
+  const catalog = catalogHitsToSuggestions(
     searchPakistanPlaces(q, limit, {
       cityId: opts?.cityId ?? null,
     }),
+  );
+  return mergePlaceSuggestions(
+    searchCuratedLandmarks(q, limit),
+    catalog,
+    limit,
   );
 }
 

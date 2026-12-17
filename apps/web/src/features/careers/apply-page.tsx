@@ -142,10 +142,10 @@ export function CareersApplyPage({ slug }: { slug: string }) {
 
   return (
     <SiteShell>
-      <section className="mx-auto w-full max-w-[720px] px-[var(--space-page-x)] pb-20 pt-[calc(var(--space-16)+4rem)]">
+      <section className="mx-auto w-full max-w-[720px] px-[var(--space-page-x)] pt-[calc(var(--space-16)+4rem)] pb-20">
         <Link
           href={routes.careerJob(slug)}
-          className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--color-fg-muted)] transition hover:text-[var(--color-fg)]"
+          className="inline-flex min-h-11 items-center gap-2 text-[13px] font-medium text-[var(--color-fg-muted)] transition hover:text-[var(--color-fg)]"
         >
           <ArrowLeft className="size-4" aria-hidden />
           Back to role
@@ -158,7 +158,10 @@ export function CareersApplyPage({ slug }: { slug: string }) {
         ) : null}
 
         {status === "error" ? (
-          <p className="mt-8 text-[15px] text-[var(--color-danger)]" role="alert">
+          <p
+            className="mt-8 text-[15px] text-[var(--color-danger)]"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
@@ -166,16 +169,16 @@ export function CareersApplyPage({ slug }: { slug: string }) {
         {status === "success" && result ? (
           <Reveal>
             <div className="mt-8 rounded-[24px] border border-[color-mix(in_srgb,var(--color-brand)_22%,transparent)] bg-[color-mix(in_srgb,var(--color-brand)_6%,transparent)] p-8">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+              <p className="text-[12px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
                 Application submitted
               </p>
               <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(1.75rem,3vw,2.4rem)] text-[var(--color-fg)]">
                 Your application has been successfully submitted!
               </h1>
               <p className="mt-4 text-[15px] leading-relaxed text-[var(--color-fg-secondary)]">
-                Thank you for your interest in joining our team. Our HR team will
-                review your application and contact you if your profile matches
-                our requirements.
+                Thank you for your interest in joining our team. Our HR team
+                will review your application and contact you if your profile
+                matches our requirements.
               </p>
               <p className="mt-8 text-[14px] text-[var(--color-fg-secondary)]">
                 Role:{" "}
@@ -201,7 +204,7 @@ export function CareersApplyPage({ slug }: { slug: string }) {
         {(status === "ready" || status === "submitting") && job ? (
           <Reveal>
             <div className="mt-8">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+              <p className="text-[12px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
                 {job.department}
               </p>
               <h1 className="mt-2 font-[family-name:var(--font-display)] text-[clamp(1.8rem,3vw,2.5rem)] text-[var(--color-fg)]">
@@ -257,7 +260,9 @@ export function CareersApplyPage({ slug }: { slug: string }) {
                   />
                 </div>
                 <div>
-                  <AuthLabel htmlFor="cv">Upload CV / Resume (PDF preferred)</AuthLabel>
+                  <AuthLabel htmlFor="cv">
+                    Upload CV / Resume (PDF preferred)
+                  </AuthLabel>
                   <input
                     id="cv"
                     name="cv"
@@ -272,7 +277,9 @@ export function CareersApplyPage({ slug }: { slug: string }) {
                   </p>
                 </div>
                 <div>
-                  <AuthLabel htmlFor="portfolioUrl">Portfolio URL (optional)</AuthLabel>
+                  <AuthLabel htmlFor="portfolioUrl">
+                    Portfolio URL (optional)
+                  </AuthLabel>
                   <AuthInput
                     id="portfolioUrl"
                     name="portfolioUrl"
@@ -319,7 +326,10 @@ export function CareersApplyPage({ slug }: { slug: string }) {
                 </div>
 
                 {error ? (
-                  <p className="text-[13px] text-[var(--color-danger)]" role="alert">
+                  <p
+                    className="text-[13px] text-[var(--color-danger)]"
+                    role="alert"
+                  >
                     {error}
                   </p>
                 ) : null}
@@ -337,7 +347,7 @@ export function CareersApplyPage({ slug }: { slug: string }) {
 
               {hr ? (
                 <div className="mt-10 border-t border-[color-mix(in_srgb,var(--color-fg)_10%,transparent)] pt-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
+                  <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--color-fg-muted)] uppercase">
                     Contact HR
                   </p>
                   <p className="mt-3 text-[14px]">

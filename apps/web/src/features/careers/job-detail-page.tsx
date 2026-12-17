@@ -78,14 +78,17 @@ export function JobDetailPage({ slug }: { slug: string }) {
       <Section className="bg-[var(--color-bg)] pt-[calc(var(--space-16)+4rem)]">
         <Link
           href={routes.careers}
-          className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--color-fg-muted)] transition hover:text-[var(--color-fg)]"
+          className="inline-flex min-h-11 items-center gap-2 text-[13px] font-medium text-[var(--color-fg-muted)] transition hover:text-[var(--color-fg)]"
         >
           <ArrowLeft className="size-4" aria-hidden />
           All careers
         </Link>
 
         {error ? (
-          <p className="mt-8 text-[15px] text-[var(--color-danger)]" role="alert">
+          <p
+            className="mt-8 text-[15px] text-[var(--color-danger)]"
+            role="alert"
+          >
             {error}
           </p>
         ) : !job ? (
@@ -96,7 +99,7 @@ export function JobDetailPage({ slug }: { slug: string }) {
           <div className="mt-8 grid gap-12 lg:grid-cols-[1.15fr_0.85fr]">
             <div>
               <RevealText>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+                <p className="text-[12px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
                   {job.department}
                 </p>
                 <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] text-[var(--color-fg)]">
@@ -186,7 +189,7 @@ export function JobDetailPage({ slug }: { slug: string }) {
 
                   {authed && hr ? (
                     <div className="mt-8 border-t border-[color-mix(in_srgb,var(--color-fg)_10%,transparent)] pt-6">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
+                      <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--color-fg-muted)] uppercase">
                         Contact HR
                       </p>
                       <p className="mt-3 text-[14px] text-[var(--color-fg)]">

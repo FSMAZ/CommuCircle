@@ -1,7 +1,12 @@
 "use client";
 
 import { Loader2, MapPin, Navigation, Plus, Search, X } from "lucide-react";
-import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 
 import { AuthInput, AuthLabel } from "@/components/auth/auth-field";
 import {
@@ -34,9 +39,7 @@ const MONTH_WEEK_OPTIONS = [
 ] as const;
 
 export type MapPickTarget =
-  | { kind: "start" }
-  | { kind: "end" }
-  | { kind: "stop" };
+  { kind: "start" } | { kind: "end" } | { kind: "stop" };
 
 type RouteLocationScheduleStepProps = {
   preLaunch?: boolean;
@@ -70,11 +73,7 @@ function RoutePickActions({
     pickTarget?.kind === target.kind &&
     (target.kind !== "stop" || pickTarget.kind === "stop");
   const noun =
-    target.kind === "start"
-      ? "start"
-      : target.kind === "end"
-        ? "end"
-        : "stop";
+    target.kind === "start" ? "start" : target.kind === "end" ? "end" : "stop";
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -89,7 +88,7 @@ function RoutePickActions({
         ].join(" ")}
       >
         <MapPin className="size-3.5" />
-        {picking ? `Tap map for ${noun}` : `Pin ${noun} on map`}
+        {picking ? "Close map" : `Open map for ${noun}`}
       </button>
       <button
         type="button"
@@ -143,7 +142,7 @@ export function RouteLocationScheduleStep({
     homeLocation &&
     typeof homeLocation.lat === "number" &&
     typeof homeLocation.lng === "number"
-      ? nearestCity(homeLocation.lat, homeLocation.lng)?.id ?? "karachi"
+      ? (nearestCity(homeLocation.lat, homeLocation.lng)?.id ?? "karachi")
       : "karachi";
 
   function addStop() {
@@ -219,22 +218,33 @@ export function RouteLocationScheduleStep({
       source: SelectedLocation["source"],
       fallbackLabel: string,
     ) => {
-      void reverseGeocodePlace(lat, lng).then((place) => {
-        const selected: SelectedLocation = {
-          label: place?.label || fallbackLabel,
-          lat,
-          lng,
-          source,
-        };
+      const selected: SelectedLocation = {
+        label: fallbackLabel,
+        lat,
+        lng,
+        source,
+      };
+      if (target.kind === "start") onHomeChange(selected);
+      else if (target.kind === "end") onWorkChange(selected);
+      else onStopsChange((prev) => [...prev, selected]);
+      setPickTarget(null);
 
-        if (target.kind === "start") {
-          onHomeChange(selected);
-        } else if (target.kind === "end") {
-          onWorkChange(selected);
-        } else {
-          onStopsChange((prev) => [...prev, selected]);
+      void reverseGeocodePlace(lat, lng).then((place) => {
+        if (!place?.label) return;
+        const named: SelectedLocation = { ...selected, label: place.label };
+        if (target.kind === "start") onHomeChange(named);
+        else if (target.kind === "end") onWorkChange(named);
+        else {
+          onStopsChange((prev) =>
+            prev.map((stop) =>
+              stop.lat === lat &&
+              stop.lng === lng &&
+              stop.label === fallbackLabel
+                ? { ...stop, label: place.label }
+                : stop,
+            ),
+          );
         }
-        setPickTarget(null);
       });
     },
     [onHomeChange, onStopsChange, onWorkChange],
@@ -258,8 +268,7 @@ export function RouteLocationScheduleStep({
         applyCoords(target, lat, lng, "gps", "My current location");
       } catch (err) {
         const code = (err instanceof Error ? err.message : "unavailable") as
-          | DeviceLocationFailure
-          | string;
+          DeviceLocationFailure | string;
         const known: DeviceLocationFailure[] = [
           "unsupported",
           "denied",
@@ -289,12 +298,12 @@ export function RouteLocationScheduleStep({
   return (
     <>
       <aside className="rounded-[18px] border border-[color-mix(in_srgb,var(--color-brand)_22%,transparent)] bg-[color-mix(in_srgb,var(--color-brand)_8%,var(--color-bg))] px-4 py-3.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+        <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
           Your corridor. Your rhythm.
         </p>
         <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-fg-secondary)]">
-          Set your start, end, and optional stops, then choose the days and times
-          you travel.
+          Set your start, end, and optional stops, then choose the days and
+          times you travel.
         </p>
         <ul className="mt-3 flex flex-col gap-1.5 text-[12px] text-[var(--color-fg-muted)]">
           <li className="flex items-center gap-2">
@@ -372,7 +381,7 @@ export function RouteLocationScheduleStep({
             {stops.map((stop, index) => (
               <li
                 key={`${stop.label}-${index}`}
-                className="flex items-center justify-between gap-3 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-3.5 py-2.5"
+                className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--color-bg-elevated)] px-3.5 py-2.5 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
               >
                 <span className="text-[14px] text-[var(--color-fg)]">
                   {stop.label}
@@ -439,6 +448,7 @@ export function RouteLocationScheduleStep({
         vias={stops}
         mapPickEnabled={Boolean(pickTarget)}
         onMapPick={applyMapPick}
+        onCancelPick={() => setPickTarget(null)}
         pickHint={
           pickTarget
             ? `Tap the map to set your ${pickLabel(pickTarget)} point`
@@ -447,7 +457,7 @@ export function RouteLocationScheduleStep({
       />
 
       <div className="border-t border-[color-mix(in_srgb,var(--color-border)_70%,transparent)] pt-4">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+        <p className="text-[12px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
           Weekly schedule
         </p>
         <div className="mt-3 grid grid-cols-7 gap-1.5">
@@ -498,7 +508,7 @@ export function RouteLocationScheduleStep({
 
       {showMonthWeeks && onMonthWeeksChange ? (
         <div className="border-t border-[color-mix(in_srgb,var(--color-border)_70%,transparent)] pt-4">
-          <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+          <p className="text-[12px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
             Month schedule
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -536,13 +546,15 @@ export function isRouteLocationScheduleValid(
   preLaunch: boolean,
   monthWeeks: number[],
 ): boolean {
-  return getRouteLocationScheduleValidationMessage(
-    homeLabel,
-    workLabel,
-    weeklySchedule,
-    preLaunch,
-    monthWeeks,
-  ) === null;
+  return (
+    getRouteLocationScheduleValidationMessage(
+      homeLabel,
+      workLabel,
+      weeklySchedule,
+      preLaunch,
+      monthWeeks,
+    ) === null
+  );
 }
 
 /** Human-readable hint when Continue / Next is disabled. */

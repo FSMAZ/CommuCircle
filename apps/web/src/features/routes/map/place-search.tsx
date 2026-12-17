@@ -67,7 +67,7 @@ export function PlaceSearch({
         defaultValue={defaultValue}
         placeholder={placeholder}
         autoComplete="off"
-        className="h-12 w-full rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-4 text-[15px] text-[var(--color-fg)] outline-none ring-0 placeholder:text-[var(--color-fg-muted)] focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+        className="h-12 w-full rounded-[16px] bg-[var(--color-bg-elevated)] px-4 text-[15px] text-[var(--color-fg)] ring-0 ring-1 ring-[var(--color-border)] outline-none placeholder:text-[var(--color-fg-muted)] focus:ring-2 focus:ring-[var(--cc-color-3)]"
       />
     </div>
   );

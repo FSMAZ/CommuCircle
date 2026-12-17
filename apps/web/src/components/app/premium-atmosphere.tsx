@@ -11,7 +11,10 @@ export function PremiumAtmosphere({ dense = false }: { dense?: boolean }) {
   const reduce = useReducedMotion();
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      aria-hidden
+    >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_95%_58%_at_50%_-10%,color-mix(in_srgb,var(--color-brand)_16%,transparent),transparent_72%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_8%_92%,color-mix(in_srgb,var(--color-brand)_10%,transparent),transparent_44%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_94%_14%,color-mix(in_srgb,var(--cc-color-2)_11%,transparent),transparent_40%)]" />
@@ -24,7 +27,7 @@ export function PremiumAtmosphere({ dense = false }: { dense?: boolean }) {
         }}
       />
 
-      <div className="absolute -left-28 top-[16%] size-[22rem] rounded-full bg-[color-mix(in_srgb,var(--color-brand)_14%,transparent)] blur-3xl" />
+      <div className="absolute top-[16%] -left-28 size-[22rem] rounded-full bg-[color-mix(in_srgb,var(--color-brand)_14%,transparent)] blur-3xl" />
       <div className="absolute -right-24 bottom-[10%] size-[24rem] rounded-full bg-[color-mix(in_srgb,var(--cc-color-2)_11%,transparent)] blur-3xl" />
 
       {!reduce ? <AuthParticles enabled /> : null}
@@ -66,6 +69,7 @@ export function PremiumAtmosphere({ dense = false }: { dense?: boolean }) {
             <motion.circle
               r="4"
               fill="var(--color-brand)"
+              initial={{ cx: 48, cy: 118 }}
               animate={{
                 cx: [48, 170, 290, 410, 500, 592],
                 cy: [118, 55, 120, 58, 42, 96],

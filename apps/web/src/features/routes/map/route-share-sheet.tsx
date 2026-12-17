@@ -65,7 +65,10 @@ export function RouteShareSheet({
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p id="share-route-title" className="text-[16px] font-semibold text-[var(--color-fg)]">
+            <p
+              id="share-route-title"
+              className="text-[16px] font-semibold text-[var(--color-fg)]"
+            >
               Share this route
             </p>
             <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -84,11 +87,13 @@ export function RouteShareSheet({
           </button>
         </div>
 
-        <p className="mt-4 rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-3 py-3 text-[14px] text-[var(--color-fg)]">
+        <p className="mt-4 rounded-[16px] bg-[var(--color-bg-elevated)] px-3 py-3 text-[14px] text-[var(--color-fg)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
           {summary}
         </p>
         {url ? (
-          <p className="mt-2 truncate text-[12px] text-[var(--color-fg-muted)]">{url}</p>
+          <p className="mt-2 truncate text-[12px] text-[var(--color-fg-muted)]">
+            {url}
+          </p>
         ) : null}
         {googleUrl ? (
           <button
@@ -106,7 +111,11 @@ export function RouteShareSheet({
             onClick={() => void copy()}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[13px] font-semibold"
           >
-            {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
+            {copied ? (
+              <Check className="size-4" />
+            ) : (
+              <Link2 className="size-4" />
+            )}
             {copied ? "Copied" : "Copy link"}
           </button>
           <button
@@ -119,7 +128,9 @@ export function RouteShareSheet({
           </button>
           <button
             type="button"
-            onClick={() => popup(`https://wa.me/?text=${encodeURIComponent(message)}`)}
+            onClick={() =>
+              popup(`https://wa.me/?text=${encodeURIComponent(message)}`)
+            }
             className="h-11 rounded-[14px] bg-[#128C7E] text-[13px] font-semibold text-white"
           >
             WhatsApp
@@ -148,7 +159,11 @@ export function RouteShareSheet({
           </button>
           <button
             type="button"
-            onClick={() => popup(`https://t.me/share/url?url=${encodeURIComponent(url ?? "")}&text=${encodeURIComponent(summary)}`)}
+            onClick={() =>
+              popup(
+                `https://t.me/share/url?url=${encodeURIComponent(url ?? "")}&text=${encodeURIComponent(summary)}`,
+              )
+            }
             className="h-11 rounded-[14px] bg-[#229ED9] text-[13px] font-semibold text-white"
           >
             Telegram

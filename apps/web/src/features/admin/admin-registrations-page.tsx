@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { EmptyState } from "@/components/shared/empty-state";
@@ -36,7 +37,14 @@ function formatDate(value: string) {
 }
 
 function roleLabel(user: AdminRegistrationUser) {
-  return user.roleLabel || (user.role === "driver" ? "Captain" : user.role === "rider" ? "Circler" : "Unset");
+  return (
+    user.roleLabel ||
+    (user.role === "driver"
+      ? "Captain"
+      : user.role === "rider"
+        ? "Circler"
+        : "Unset")
+  );
 }
 
 function boolLabel(done: boolean) {
@@ -114,7 +122,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
       <p className="text-xs font-medium tracking-wide text-[var(--color-fg-muted)] uppercase">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-[var(--color-fg)]">
+      <p className="mt-1 text-2xl font-semibold text-[var(--color-fg)] tabular-nums">
         {value.toLocaleString()}
       </p>
     </div>
@@ -124,7 +132,7 @@ function StatCard({ label, value }: { label: string; value: number }) {
 function DetailGrid({ user }: { user: AdminRegistrationUser }) {
   const enabledDays = user.weeklySchedule.filter((d) => d.enabled);
   return (
-    <div className="border-line bg-[var(--color-bg-muted)]/40 mt-3 space-y-4 rounded-xl border p-4">
+    <div className="border-line mt-3 space-y-4 rounded-xl border bg-[var(--color-bg-muted)]/40 p-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <DetailItem label="Phone" value={user.phoneE164 || "—"} />
         <DetailItem label="Persona" value={prettyPref(user.persona)} />
@@ -141,12 +149,15 @@ function DetailGrid({ user }: { user: AdminRegistrationUser }) {
         <DetailItem label="Home / start" value={user.homeArea || "—"} />
         <DetailItem label="Work / end" value={user.workArea || "—"} />
         <DetailItem label="Route" value={routeSummary(user)} />
-        <DetailItem label="Email verified" value={boolLabel(user.emailVerified)} />
-        <DetailItem label="Phone verified" value={boolLabel(user.phoneVerified)} />
         <DetailItem
-          label="Consents"
-          value={boolLabel(user.consentsAccepted)}
+          label="Email verified"
+          value={boolLabel(user.emailVerified)}
         />
+        <DetailItem
+          label="Phone verified"
+          value={boolLabel(user.phoneVerified)}
+        />
+        <DetailItem label="Consents" value={boolLabel(user.consentsAccepted)} />
         <DetailItem
           label="Onboarding"
           value={boolLabel(user.onboardingCompleted)}
@@ -156,6 +167,24 @@ function DetailGrid({ user }: { user: AdminRegistrationUser }) {
           value={boolLabel(user.weeklyScheduleCompleted)}
         />
         <DetailItem label="Review" value={user.reviewStatus} />
+        <DetailItem
+          label="Cars"
+          value={
+            user.vehicles?.length
+              ? user.vehicles
+                  .map((car) =>
+                    [
+                      car.label,
+                      car.registrationNumber,
+                      car.photoCount ? `${car.photoCount} photos` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                  )
+                  .join("; ")
+              : "—"
+          }
+        />
       </div>
 
       {enabledDays.length ? (
@@ -217,9 +246,9 @@ function LoadingTable() {
             key={index}
             className="border-line flex h-14 items-center gap-4 border-b px-4 last:border-b-0"
           >
-            <div className="bg-[var(--color-bg-muted)] h-3 w-32 rounded" />
-            <div className="bg-[var(--color-bg-muted)] h-3 w-48 rounded" />
-            <div className="bg-[var(--color-bg-muted)] hidden h-3 w-20 rounded md:block" />
+            <div className="h-3 w-32 rounded bg-[var(--color-bg-muted)]" />
+            <div className="h-3 w-48 rounded bg-[var(--color-bg-muted)]" />
+            <div className="hidden h-3 w-20 rounded bg-[var(--color-bg-muted)] md:block" />
           </div>
         ))}
       </div>
@@ -257,7 +286,10 @@ function RegistrationsTable({
             {items.map((user) => {
               const open = openId === user.accountId;
               return (
-                <tr key={user.accountId} className="border-line border-b last:border-b-0">
+                <tr
+                  key={user.accountId}
+                  className="border-line border-b last:border-b-0"
+                >
                   <td className="px-4 py-3 align-top" colSpan={open ? 7 : 1}>
                     {!open ? (
                       <>
@@ -491,17 +523,23 @@ function AdminRegistrationsContent() {
     <AdminShell
       active="registrations"
       title="Registrations"
-      description="Every pre-launch sign-up with full profile, corridor, schedule and payment details."
+      description="Every member stays on their own account. Open a row for the corridor and schedule. Approve a Captain's car from Car approvals."
     >
       {stats ? (
         <section className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Total users" value={stats.users} />
           <StatCard label="Captains" value={stats.captains ?? stats.drivers} />
           <StatCard label="Circlers" value={stats.circlers ?? stats.riders} />
-          <StatCard
-            label="Onboarded"
-            value={stats.onboardingComplete ?? 0}
-          />
+          <StatCard label="Onboarded" value={stats.onboardingComplete ?? 0} />
+          <Link
+            href="/admin/approvals"
+            className="block rounded-xl focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] focus-visible:outline-none"
+          >
+            <StatCard
+              label="Cars waiting"
+              value={stats.pendingCaptains ?? stats.pendingDrivers}
+            />
+          </Link>
         </section>
       ) : null}
 
@@ -543,7 +581,11 @@ function AdminRegistrationsContent() {
       {error ? (
         <div className="border-line bg-surface mb-4 rounded-xl border border-[var(--color-danger-border)]/40 p-4">
           <p className="text-sm text-[var(--color-danger)]">{error}</p>
-          <Button className="mt-3" variant="secondary" onClick={() => void load()}>
+          <Button
+            className="mt-3"
+            variant="secondary"
+            onClick={() => void load()}
+          >
             Try again
           </Button>
         </div>

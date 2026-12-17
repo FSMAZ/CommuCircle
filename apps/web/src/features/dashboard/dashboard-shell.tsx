@@ -1,11 +1,19 @@
 "use client";
 
+import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
+import { CircleHelp, MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
-import { PremiumAtmosphere } from "@/components/app/premium-atmosphere";
+import {
+  ScreenIntro,
+  useScreenIntro,
+  type ScreenIntroContent,
+} from "@/components/app/screen-intro";
 import { BrandLogo } from "@/components/brand-logo";
 import { APP_NAME } from "@/constants/app";
+import { routes } from "@/constants/routes";
 import {
   MobileDashboardMenu,
   MobileMoreNavButton,
@@ -43,6 +51,8 @@ type DashboardShellProps = {
    * connect — full-bleed messaging workspace (no map).
    */
   contentLayout?: "rail" | "centered" | "split" | "connect";
+  /** First-visit explainers, keyed by tab id. */
+  intros?: Record<string, ScreenIntroContent>;
 };
 
 /**
@@ -61,6 +71,7 @@ export function DashboardShell({
   hideContent = false,
   mapOverlay,
   contentLayout = "rail",
+  intros,
 }: DashboardShellProps) {
   const isCentered = contentLayout === "centered";
   const isSplit = contentLayout === "split";
@@ -68,6 +79,9 @@ export function DashboardShell({
   const mobileTabs = tabs.filter((t) => t.mobilePrimary);
   const activeMeta = tabs.find((t) => t.id === activeTab);
   const [moreOpen, setMoreOpen] = useState(false);
+  const introContent = intros?.[activeTab];
+  const intro = useScreenIntro(introContent ? activeTab : null);
+  const initial = (userLabel.trim()[0] ?? "C").toUpperCase();
 
   const moreActive = useMemo(
     () => !mobileTabs.some((t) => t.id === activeTab),
@@ -86,74 +100,165 @@ export function DashboardShell({
 
   return (
     <div className="relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden bg-[var(--color-bg)] lg:h-svh lg:max-h-none lg:flex-row">
-      <PremiumAtmosphere dense />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_80%_0%,color-mix(in_srgb,var(--cc-color-2)_14%,transparent),transparent),radial-gradient(ellipse_50%_40%_at_100%_100%,color-mix(in_srgb,var(--cc-color-3)_8%,transparent),transparent)]"
+      />
+
+      <ScreenIntro
+        content={introContent}
+        visible={intro.visible}
+        onClose={intro.close}
+      />
 
       {/* Desktop sidebar */}
-      <aside className="relative z-30 hidden w-[220px] shrink-0 flex-col border-r border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_94%,transparent)] backdrop-blur lg:flex xl:w-[240px]">
-        <div className="border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-4 py-5">
-          <p className="font-[family-name:var(--font-display)] text-[1.15rem] font-semibold tracking-[-0.03em]">
-            {APP_NAME}
-          </p>
-          <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
-            {roleLabel} · {userLabel}
-          </p>
+      <aside className="relative z-30 hidden w-[232px] shrink-0 flex-col overflow-hidden bg-[var(--cc-color-1)] text-white lg:flex xl:w-[248px]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 -left-20 size-72 rounded-full bg-[radial-gradient(circle,rgba(112,185,75,0.28),transparent_65%)]"
+        />
+        <svg
+          aria-hidden
+          viewBox="0 0 240 400"
+          className="pointer-events-none absolute right-0 bottom-0 h-80 w-full opacity-[0.12]"
+          fill="none"
+        >
+          <path
+            d="M-10 380 C 60 300, 20 220, 110 180 S 230 90, 250 20"
+            stroke="white"
+            strokeWidth="1.5"
+            strokeDasharray="2 8"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        <div className="relative px-4 pt-5 pb-4">
+          <Link
+            href={routes.home}
+            aria-label={`${APP_NAME} home`}
+            className="inline-flex rounded-2xl bg-white px-3 py-2 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.5)]"
+          >
+            <BrandLogo size={30} link={false} />
+          </Link>
         </div>
-        <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2.5">
-          {tabs.map(({ id, label, icon: Icon, badge }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onTabChange(id)}
-              className={[
-                "flex items-center gap-2.5 rounded-[12px] px-3 py-2.5 text-left text-[13px] font-medium transition",
-                activeTab === id
-                  ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                  : "text-[var(--color-fg-muted)] hover:bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]",
-              ].join(" ")}
-            >
-              <Icon className="size-[17px] shrink-0" />
-              <span className="flex-1 truncate">{label}</span>
-              {badge ? (
-                <span className="rounded-full bg-[var(--color-on-brand)] px-1.5 text-[10px] font-bold text-[var(--color-brand)]">
-                  {badge}
-                </span>
-              ) : null}
-            </button>
-          ))}
+
+        <nav
+          aria-label="Dashboard"
+          className="relative flex flex-1 [scrollbar-width:none] flex-col gap-0.5 overflow-y-auto px-3 pb-3 [&::-webkit-scrollbar]:hidden"
+        >
+          {tabs.map(({ id, label, icon: Icon, badge }) => {
+            const on = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onTabChange(id)}
+                aria-current={on ? "page" : undefined}
+                className={[
+                  "group relative flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-[13.5px] transition-colors",
+                  on
+                    ? "font-semibold text-[var(--cc-color-1)]"
+                    : "font-medium text-white/72 hover:bg-white/[0.07] hover:text-white",
+                ].join(" ")}
+              >
+                {on ? (
+                  <motion.span
+                    layoutId="dash-nav-active"
+                    className="absolute inset-0 rounded-[14px] bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                ) : null}
+                <Icon
+                  className={[
+                    "relative size-[18px] shrink-0 transition-transform group-hover:scale-110",
+                    on ? "text-[var(--cc-color-3)]" : "",
+                  ].join(" ")}
+                />
+                <span className="relative flex-1 truncate">{label}</span>
+                {badge ? (
+                  <span className="relative min-w-5 rounded-full bg-[var(--cc-color-2)] px-1.5 text-center text-[10.5px] leading-5 font-bold text-[var(--cc-color-1)]">
+                    {badge}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </nav>
+
+        <div className="relative border-t border-white/10 p-3">
+          <div className="flex items-center gap-3 rounded-2xl bg-white/[0.07] p-2.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--cc-color-2)] font-[family-name:var(--font-display)] text-[15px] font-bold text-[var(--cc-color-1)]">
+              {initial}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[14px] font-semibold">
+                {userLabel}
+              </span>
+              <span className="block truncate text-[12px] text-white/60">
+                {roleLabel}
+              </span>
+            </span>
+            {introContent ? (
+              <button
+                type="button"
+                onClick={intro.open}
+                aria-label="What's on this screen?"
+                title="What's on this screen?"
+                className="grid size-8 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <CircleHelp className="size-[18px]" />
+              </button>
+            ) : null}
+          </div>
+        </div>
       </aside>
 
       <div
         className={[
           "relative flex min-h-0 min-w-0 flex-1 flex-col",
-          mobilePaneScroll ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto touch-pan-y",
+          mobilePaneScroll
+            ? "overflow-hidden"
+            : "touch-pan-y overflow-x-hidden overflow-y-auto",
           "lg:flex-row lg:overflow-hidden",
         ].join(" ")}
       >
-        {/* Mobile header — logo centered; ··· balanced on the right */}
+        {/* Mobile header */}
         <header
-          className="relative z-20 grid shrink-0 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-2 sm:px-4 sm:py-2.5 lg:hidden"
+          className="relative z-20 flex shrink-0 items-center gap-3 border-b border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-bg)_92%,transparent)] px-3 py-2 backdrop-blur sm:px-4 lg:hidden"
           style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}
         >
-          <div aria-hidden />
-          <div className="flex min-w-0 flex-col items-center justify-center gap-0.5 text-center">
-            <BrandLogo size={30} link={false} className="justify-center sm:hidden" />
-            <BrandLogo size={34} link={false} className="hidden justify-center sm:inline-flex" />
-            <p className="max-w-full truncate px-1 text-[10px] font-medium text-[var(--color-fg-muted)] sm:text-[11px]">
+          <Link
+            href={routes.home}
+            aria-label={`${APP_NAME} home`}
+            className="shrink-0"
+          >
+            <BrandLogo size={30} link={false} showName={false} />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-[family-name:var(--font-display)] text-[16px] leading-tight font-bold text-[var(--cc-color-1)]">
               {activeMeta?.label ?? APP_NAME}
-              <span className="mx-1 opacity-40" aria-hidden>
-                ·
-              </span>
+            </p>
+            <p className="truncate text-[11.5px] text-[var(--color-fg-muted)]">
               {roleLabel} · {userLabel}
             </p>
           </div>
+          {introContent ? (
+            <button
+              type="button"
+              onClick={intro.open}
+              aria-label="What's on this screen?"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--cc-color-3)_10%,transparent)] text-[var(--cc-color-3)]"
+            >
+              <CircleHelp className="size-5" />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            className="flex size-11 shrink-0 items-center justify-center justify-self-end rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] text-[13px] font-bold text-[var(--color-brand)]"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--cc-color-1)] text-white"
             aria-label="Open all sections"
           >
-            ···
+            <MoreHorizontal className="size-5" />
           </button>
         </header>
 
@@ -185,21 +290,21 @@ export function DashboardShell({
             className={[
               "relative z-10 flex flex-col pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:min-h-0 lg:flex-1",
               isConnect
-                ? "min-h-0 flex-1 overflow-hidden px-2 py-2 sm:px-3 sm:py-3 lg:overflow-hidden lg:px-4 lg:py-4 lg:pb-4"
+                ? "min-h-0 flex-1 overflow-hidden px-2 pt-2 sm:px-3 sm:pt-3 lg:overflow-hidden lg:px-4 lg:py-4 lg:pb-4"
                 : [
                     "lg:overflow-y-auto lg:pb-5",
                     mobilePaneScroll
-                      ? "min-h-0 flex-1 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]"
-                      : "min-h-min flex-none overflow-visible touch-pan-y",
+                      ? "min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]"
+                      : "min-h-min flex-none touch-pan-y overflow-visible",
                     isCentered
-                      ? "px-3 py-4 sm:px-4 sm:py-5 lg:flex-1 lg:px-8"
+                      ? "px-3 pt-4 sm:px-4 sm:pt-5 lg:flex-1 lg:px-8 lg:pt-9"
                       : isSplit
-                        ? "w-full shrink-0 px-3 py-4 sm:px-4 lg:w-[min(100%,440px)] lg:max-w-[480px] lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5 xl:max-w-[520px]"
+                        ? "w-full shrink-0 px-3 pt-4 sm:px-4 lg:w-[min(100%,440px)] lg:max-w-[480px] lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5 xl:max-w-[520px]"
                         : [
-                            "px-3 py-4 sm:px-4 sm:py-5 lg:shrink-0 lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5",
+                            "px-3 pt-4 sm:px-4 sm:pt-5 lg:shrink-0 lg:border-l lg:border-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] lg:px-5 lg:py-5",
                             showMap
                               ? "lg:w-[min(100%,360px)] lg:max-w-[360px] xl:max-w-[380px]"
-                              : "lg:flex-1 lg:max-w-2xl lg:px-8",
+                              : "lg:max-w-2xl lg:flex-1 lg:px-8",
                           ].join(" "),
                   ].join(" "),
             ].join(" ")}
@@ -220,32 +325,55 @@ export function DashboardShell({
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_94%,transparent)] px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl lg:hidden">
+      <nav
+        aria-label="Dashboard"
+        className="fixed right-0 bottom-0 left-0 z-40 border-t border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-bg-elevated)_96%,transparent)] px-1 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-20px_rgba(2,40,24,0.35)] backdrop-blur-xl lg:hidden"
+      >
         <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5 md:max-w-2xl">
-          {mobileTabs.map(({ id, label, icon: Icon, badge, mobileNavLabel }) => {
-            const on = activeTab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onTabChange(id)}
-                className={[
-                  "relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] py-1.5 text-[10px] font-medium active:scale-[0.97] md:min-h-[56px] md:text-[11px]",
-                  on
-                    ? "text-[var(--color-brand)]"
-                    : "text-[var(--color-fg-muted)]",
-                ].join(" ")}
-              >
-                <Icon className="size-5 shrink-0" />
-                <span className="max-w-full truncate px-0.5">
-                  {mobileNavLabel ?? label}
-                </span>
-                {badge ? (
-                  <span className="absolute right-2 top-1.5 size-2 rounded-full bg-[var(--color-brand)]" />
-                ) : null}
-              </button>
-            );
-          })}
+          {mobileTabs.map(
+            ({ id, label, icon: Icon, badge, mobileNavLabel }) => {
+              const on = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onTabChange(id)}
+                  className={[
+                    "relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[12px] py-1 text-[10px] font-medium active:scale-[0.97] md:min-h-[58px] md:text-[11px]",
+                    on
+                      ? "font-semibold text-[var(--cc-color-1)]"
+                      : "text-[var(--color-fg-muted)]",
+                  ].join(" ")}
+                >
+                  <span className="relative grid h-7 w-12 place-items-center">
+                    {on ? (
+                      <motion.span
+                        layoutId="dash-bottom-active"
+                        className="absolute inset-0 rounded-full bg-[color-mix(in_srgb,var(--cc-color-2)_30%,transparent)]"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 34,
+                        }}
+                      />
+                    ) : null}
+                    <Icon
+                      className={[
+                        "relative size-5 shrink-0",
+                        on ? "text-[var(--cc-color-3)]" : "",
+                      ].join(" ")}
+                    />
+                  </span>
+                  <span className="max-w-full truncate px-0.5">
+                    {mobileNavLabel ?? label}
+                  </span>
+                  {badge ? (
+                    <span className="absolute top-1.5 right-3 size-2 rounded-full bg-[var(--cc-color-2)] ring-2 ring-[var(--color-bg-elevated)]" />
+                  ) : null}
+                </button>
+              );
+            },
+          )}
           <MobileMoreNavButton
             active={moreActive}
             onClick={() => setMoreOpen(true)}

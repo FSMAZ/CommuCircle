@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-import { estimateFare, type FareEstimate } from "@/features/pricing/pricing-api";
+import {
+  estimateFare,
+  type FareEstimate,
+} from "@/features/pricing/pricing-api";
 import {
   estimateCaptainRouteChargePkr,
   formatPkr,
@@ -33,7 +36,8 @@ export function CaptainRouteFareEstimate({
   origin = null,
   destination = null,
 }: CaptainRouteFareEstimateProps) {
-  const [vehicleCode, setVehicleCode] = useState<(typeof VEHICLES)[number][0]>("standard_car");
+  const [vehicleCode, setVehicleCode] =
+    useState<(typeof VEHICLES)[number][0]>("standard_car");
   const [engine, setEngine] = useState<FareEstimate | null>(null);
   const [engineError, setEngineError] = useState<string | null>(null);
 
@@ -52,7 +56,8 @@ export function CaptainRouteFareEstimate({
           }
         })
         .catch(() => {
-          if (!cancelled) setEngineError("Fare engine is unavailable right now.");
+          if (!cancelled)
+            setEngineError("Fare engine is unavailable right now.");
         });
     }, 400);
     return () => {
@@ -79,12 +84,12 @@ export function CaptainRouteFareEstimate({
 
   return (
     <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-brand)_10%,transparent)] p-4">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand)]">
+      <p className="text-[12px] font-semibold tracking-[0.1em] text-[var(--color-brand)] uppercase">
         Your route estimate
       </p>
       <div className="mt-2 flex items-end justify-between gap-3">
         <div>
-          <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold text-[var(--color-fg)]">
+          <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-extrabold text-[var(--cc-color-1)]">
             {formatPkr(estimate.perSeatPkr)}
             <span className="ml-1 text-[14px] font-normal text-[var(--color-fg-muted)]">
               / seat
@@ -92,7 +97,8 @@ export function CaptainRouteFareEstimate({
           </p>
           <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
             ~{estimate.distanceKm} km
-            {durationLabel ? ` · ${durationLabel}` : ""} · {formatPkr(perKmChargePkr)}
+            {durationLabel ? ` · ${durationLabel}` : ""} ·{" "}
+            {formatPkr(perKmChargePkr)}
             /km
           </p>
         </div>
@@ -151,12 +157,17 @@ function EngineOptions({
           </button>
         ))}
       </div>
-      {error ? <p className="mt-2 text-[12px] text-[var(--color-danger)]">{error}</p> : null}
+      {error ? (
+        <p className="mt-2 text-[12px] text-[var(--color-danger)]">{error}</p>
+      ) : null}
       {engine ? (
         <p className="mt-2 text-[11px] text-[var(--color-fg-muted)]">
           {engine.fuel.stale ? "Stale" : "Verified"} {engine.fuel.fuelKind}{" "}
           {formatPkr(Math.round(engine.fuel.pricePkr))}/{engine.fuel.unit} ·{" "}
-          {engine.fuel.source} · {engine.distanceQuality === "road" ? "road distance" : "approximate distance"}
+          {engine.fuel.source} ·{" "}
+          {engine.distanceQuality === "road"
+            ? "road distance"
+            : "approximate distance"}
           {" · traffic not available"}
           {engine.passenger.pickupAdjustmentPkr
             ? ""
@@ -165,7 +176,10 @@ function EngineOptions({
       ) : null}
       <div className="mt-2 flex flex-col gap-1.5">
         {options.map((option) => (
-          <div key={option.code} className="flex items-center justify-between text-[13px]">
+          <div
+            key={option.code}
+            className="flex items-center justify-between text-[13px]"
+          >
             <span>{option.label}</span>
             <span className="font-semibold">
               {formatPkr(option.farePkr)}
@@ -179,7 +193,10 @@ function EngineOptions({
         ))}
       </div>
       {engine?.warnings.slice(0, 2).map((warning) => (
-        <p key={warning} className="mt-1 text-[11px] text-[var(--color-fg-muted)]">
+        <p
+          key={warning}
+          className="mt-1 text-[11px] text-[var(--color-fg-muted)]"
+        >
           {warning}
         </p>
       ))}

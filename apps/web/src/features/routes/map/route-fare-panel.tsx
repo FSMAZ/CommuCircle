@@ -52,7 +52,7 @@ function FareTableView({ table }: { table: RouteFareTable }) {
     <div className="rounded-[20px] bg-[color-mix(in_srgb,var(--color-brand)_8%,transparent)] p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand)]">
+          <p className="text-[13px] font-semibold tracking-[0.1em] text-[var(--color-brand)] uppercase">
             Corridor estimate
           </p>
           <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
@@ -63,7 +63,7 @@ function FareTableView({ table }: { table: RouteFareTable }) {
           </p>
         </div>
         <div className="text-right">
-          <p className="font-[family-name:var(--font-display)] text-[1.25rem] font-semibold text-[var(--color-fg)]">
+          <p className="font-[family-name:var(--font-display)] text-[1.25rem] font-extrabold text-[var(--cc-color-1)]">
             {formatPkr(table.fullRouteFarePkr)}
           </p>
           <p className="text-[11px] text-[var(--color-fg-muted)]">
@@ -72,7 +72,7 @@ function FareTableView({ table }: { table: RouteFareTable }) {
         </div>
       </div>
 
-      <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--color-fg-muted)]">
+      <p className="mt-4 text-[12px] font-semibold tracking-[0.08em] text-[var(--color-fg-muted)] uppercase">
         Stop → destination
       </p>
       <ul className="mt-2 flex flex-col gap-1.5">
@@ -97,7 +97,7 @@ function FareTableView({ table }: { table: RouteFareTable }) {
 
       {table.segments.length > 1 ? (
         <>
-          <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--color-fg-muted)]">
+          <p className="mt-4 text-[12px] font-semibold tracking-[0.08em] text-[var(--color-fg-muted)] uppercase">
             Segment (stop to next)
           </p>
           <ul className="mt-2 flex flex-col gap-1">
@@ -120,7 +120,8 @@ function FareTableView({ table }: { table: RouteFareTable }) {
 
       <p className="mt-3 text-[11px] leading-relaxed text-[var(--color-fg-muted)]">
         Seat-seekers see the same fare for their pickup → drop. Further along
-        the corridor costs more; shorter hops cost less. Rates are platform-fixed.
+        the corridor costs more; shorter hops cost less. Rates are
+        platform-fixed.
       </p>
     </div>
   );

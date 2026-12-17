@@ -5,15 +5,13 @@ import { useState } from "react";
 
 import { ROLE } from "@/constants/roles";
 import { routes } from "@/constants/routes";
-import {
-  saveDetailsSetup,
-} from "@/features/details-setup/details-setup-api";
+import { saveDetailsSetup } from "@/features/details-setup/details-setup-api";
 import { saveOnboardingDraft } from "@/features/onboarding/api";
 import type { DriverVehicle } from "@/features/onboarding/types";
 import { ApiError } from "@/services/api/client";
 
 const fieldClass =
-  "h-12 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3.5 text-[15px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]";
+  "h-12 w-full rounded-[14px] bg-[var(--color-bg-elevated)] ring-1 ring-[var(--color-border)] px-3.5 text-[15px] text-[var(--color-fg)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]";
 
 const labelClass =
   "mb-1.5 block text-[12px] font-semibold text-[var(--color-fg-muted)]";
@@ -80,10 +78,10 @@ export function VehicleQuickRegister({ onDone }: VehicleQuickRegisterProps) {
   return (
     <section className="flex flex-col gap-4 rounded-[24px] bg-[color-mix(in_srgb,var(--color-bg)_78%,transparent)] p-5 shadow-[var(--elev-1)] ring-1 ring-[color-mix(in_srgb,var(--color-fg)_7%,transparent)]">
       <div>
-        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand)]">
+        <p className="text-[12px] font-semibold tracking-[0.08em] text-[var(--color-brand)] uppercase">
           Become a {ROLE.captain.label}
         </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.25rem] font-semibold text-[var(--color-fg)]">
+        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.25rem] font-extrabold text-[var(--cc-color-1)]">
           Register your car · step {step} of 3
         </h2>
         <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
@@ -195,7 +193,7 @@ export function VehicleQuickRegister({ onDone }: VehicleQuickRegisterProps) {
 
       {step === 3 ? (
         <div className="flex flex-col gap-3">
-          <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] px-4 py-3 text-[14px] text-[var(--color-fg)]">
+          <div className="rounded-[16px] bg-[var(--color-bg-elevated)] px-4 py-3 text-[14px] text-[var(--color-fg)] shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
             <p className="font-semibold">
               {[color, brand, model].filter(Boolean).join(" ")}
             </p>
@@ -204,8 +202,8 @@ export function VehicleQuickRegister({ onDone }: VehicleQuickRegisterProps) {
             </p>
           </div>
           <p className="text-[13px] text-[var(--color-fg-muted)]">
-            You’ll become a {ROLE.captain.label} and can publish routes. Photos &amp;
-            verification can be finished later in setup.
+            You’ll become a {ROLE.captain.label} and can publish routes. Photos
+            &amp; verification can be finished later in setup.
           </p>
           {error ? (
             <p className="text-[13px] text-[var(--color-danger)]" role="alert">

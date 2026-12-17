@@ -7,15 +7,24 @@ import { routes } from "@/constants/routes";
 import { AuthGate } from "@/features/auth/auth-gate";
 import { pathAfterAuth } from "@/features/auth/session";
 import { pathAfterOnboardingComplete } from "@/features/launch/launch-routing";
-import { fetchOnboardingDraft, saveOnboardingDraft } from "@/features/onboarding/api";
+import {
+  fetchOnboardingDraft,
+  saveOnboardingDraft,
+} from "@/features/onboarding/api";
 import type { OnboardingViaStop } from "@/features/onboarding/onboarding-route-map";
-import { buildCommutePrefsPatch, buildLocationStepPatch } from "@/features/onboarding/onboarding-payload";
+import {
+  buildCommutePrefsPatch,
+  buildLocationStepPatch,
+} from "@/features/onboarding/onboarding-payload";
 import {
   getRouteLocationScheduleValidationMessage,
   isRouteLocationScheduleValid,
   RouteLocationScheduleStep,
 } from "@/features/onboarding/route-location-schedule-step";
-import { selectedFromDraft, searchLocalPlaces } from "@/features/location/location-utils";
+import {
+  selectedFromDraft,
+  searchLocalPlaces,
+} from "@/features/location/location-utils";
 import type { SelectedLocation } from "@/features/location/types";
 import {
   OnboardingShell,
@@ -52,12 +61,17 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
   const [weeklySchedule, setWeeklySchedule] = useState<WeeklySchedule>(
     defaultWeeklySchedule(),
   );
-  const [homeLocation, setHomeLocation] = useState<SelectedLocation | null>(null);
-  const [workLocation, setWorkLocation] = useState<SelectedLocation | null>(null);
-  const [stops, setStops] = useState<OnboardingViaStop[]>([]);
-  const [commutePrefsBase, setCommutePrefsBase] = useState<Record<string, unknown> | null>(
+  const [homeLocation, setHomeLocation] = useState<SelectedLocation | null>(
     null,
   );
+  const [workLocation, setWorkLocation] = useState<SelectedLocation | null>(
+    null,
+  );
+  const [stops, setStops] = useState<OnboardingViaStop[]>([]);
+  const [commutePrefsBase, setCommutePrefsBase] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
   const [monthWeeks, setMonthWeeks] = useState<number[]>([1, 2, 3, 4]);
 
   const [loading, setLoading] = useState(true);
@@ -79,7 +93,9 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
       setAlreadyCompleted(scheduleRes.completed);
 
       if (draft) {
-        setCommutePrefsBase((draft.commutePrefs ?? {}) as Record<string, unknown>);
+        setCommutePrefsBase(
+          (draft.commutePrefs ?? {}) as Record<string, unknown>,
+        );
         setHomeLocation(
           selectedFromDraft({
             label: draft.homeArea,
@@ -99,7 +115,8 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
           setStops(
             prefs.routeStops
               .filter(
-                (s): s is string => typeof s === "string" && s.trim().length > 0,
+                (s): s is string =>
+                  typeof s === "string" && s.trim().length > 0,
               )
               .map((label) => {
                 const match = searchLocalPlaces(label.trim(), 1)[0];
@@ -125,7 +142,9 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
         }
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn’t load schedule.");
+      setError(
+        err instanceof ApiError ? err.message : "Couldn’t load schedule.",
+      );
     } finally {
       setLoading(false);
     }
@@ -178,7 +197,7 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
         ...weeklySchedule,
         days,
         completedAt: days.some((d) => d.enabled)
-          ? weeklySchedule.completedAt ?? new Date().toISOString()
+          ? (weeklySchedule.completedAt ?? new Date().toISOString())
           : null,
       },
       monthWeeks:
@@ -214,7 +233,9 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
       await saveWeeklySchedule(days);
       setSuccess("Schedule saved.");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn’t save schedule.");
+      setError(
+        err instanceof ApiError ? err.message : "Couldn’t save schedule.",
+      );
     } finally {
       setSaving(false);
     }
@@ -251,7 +272,9 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
       setSuccess("Weekly schedule updated.");
       setAlreadyCompleted(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn’t save schedule.");
+      setError(
+        err instanceof ApiError ? err.message : "Couldn’t save schedule.",
+      );
     } finally {
       setSaving(false);
     }
@@ -260,7 +283,9 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
   if (loading) {
     return (
       <div className="flex min-h-svh items-center justify-center">
-        <p className="text-[15px] text-[var(--color-fg-muted)]">Loading schedule…</p>
+        <p className="text-[15px] text-[var(--color-fg-muted)]">
+          Loading schedule…
+        </p>
       </div>
     );
   }
@@ -269,7 +294,9 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
     <OnboardingShell
       progress={mode === "onboarding" ? 0.85 : 1}
       stepLabel={mode === "onboarding" ? "Route & schedule" : undefined}
-      title={mode === "onboarding" ? "Your route & schedule" : "Your weekly rhythm"}
+      title={
+        mode === "onboarding" ? "Your route & schedule" : "Your weekly rhythm"
+      }
       subtitle={
         mode === "onboarding"
           ? "Set your start and end, add stops if needed, then pick the days and times you travel."
@@ -285,7 +312,7 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
               type="button"
               disabled={saving}
               onClick={() => void handleSaveDraft()}
-              className="text-center text-[13px] font-medium text-[var(--color-brand)] disabled:opacity-50"
+              className="min-h-11 text-center text-[13px] font-medium text-[var(--color-brand)] disabled:opacity-50"
             >
               Save draft
             </button>
@@ -313,7 +340,7 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
           {mode === "edit" ? (
             <button
               type="button"
-              className="text-center text-[13px] text-[var(--color-fg-muted)]"
+              className="min-h-11 text-center text-[13px] text-[var(--color-fg-muted)]"
               onClick={() => router.push(routes.riderProfile)}
             >
               Back to profile
@@ -333,7 +360,9 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
         </p>
       ) : null}
       {validationError && mode === "onboarding" ? (
-        <p className="mb-3 text-[12px] text-[var(--color-fg-muted)]">{validationError}</p>
+        <p className="mb-3 text-[12px] text-[var(--color-fg-muted)]">
+          {validationError}
+        </p>
       ) : null}
 
       {mode === "onboarding" ? (
@@ -354,7 +383,11 @@ function WeeklyScheduleFlow({ mode }: WeeklySchedulePageProps) {
           />
         </div>
       ) : (
-        <WeeklyScheduleEditor days={days} onChange={setDays} disabled={saving} />
+        <WeeklyScheduleEditor
+          days={days}
+          onChange={setDays}
+          disabled={saving}
+        />
       )}
     </OnboardingShell>
   );

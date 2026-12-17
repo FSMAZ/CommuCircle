@@ -130,7 +130,7 @@ export function LocationSearchField({
       ) : null}
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--color-fg-muted)]"
+          className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[var(--color-fg-muted)]"
           aria-hidden
         />
         <input
@@ -143,7 +143,7 @@ export function LocationSearchField({
           value={query}
           placeholder={selectedLabel || placeholder}
           autoComplete="off"
-          className="h-11 w-full rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] pl-9 pr-9 text-[14px] text-[var(--color-fg)] outline-none placeholder:text-[var(--color-fg-muted)] focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+          className="h-11 w-full rounded-[12px] bg-[var(--color-bg-elevated)] pr-9 pl-9 text-[14px] text-[var(--color-fg)] ring-1 ring-[var(--color-border)] outline-none placeholder:text-[var(--color-fg-muted)] focus:ring-2 focus:ring-[var(--cc-color-3)]"
           onFocus={() => {
             setOpen(true);
             setActiveIdx(0);
@@ -179,7 +179,7 @@ export function LocationSearchField({
         {query ? (
           <button
             type="button"
-            className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-fg-muted)]"
+            className="absolute top-1/2 right-2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--color-fg-muted)]"
             aria-label="Clear"
             onClick={() => {
               setQuery("");

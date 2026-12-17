@@ -166,12 +166,12 @@ export function DirectionsPanel() {
     <motion.aside
       initial={{ opacity: 0, x: -16 }}
       animate={{ opacity: 1, x: 0 }}
-      className="pointer-events-auto absolute left-3 top-3 z-30 w-[min(100%-1.5rem,380px)] sm:left-4 sm:top-4"
+      className="pointer-events-auto absolute top-3 left-3 z-30 w-[min(100%-1.5rem,380px)] sm:top-4 sm:left-4"
     >
       <div className="overflow-hidden rounded-2xl border border-black/8 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.18),0_8px_28px_rgba(0,0,0,0.12)]">
         <div className="flex items-center justify-between border-b border-black/6 px-4 py-3">
           <div>
-            <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#80868b]">
+            <div className="text-[11px] font-medium tracking-[0.14em] text-[#80868b] uppercase">
               CommuCircle
             </div>
             <div className="text-base font-semibold text-[#202124]">
@@ -190,9 +190,7 @@ export function DirectionsPanel() {
 
         <div className="space-y-0 px-3 py-3">
           <FieldRow
-            icon={
-              <Circle className="size-3.5 fill-[#1a73e8] text-[#1a73e8]" />
-            }
+            icon={<Circle className="size-3.5 fill-[#1a73e8] text-[#1a73e8]" />}
             label="Start location"
             placeholder="Search gali, building, area…"
             value={startQ}
@@ -227,7 +225,7 @@ export function DirectionsPanel() {
                 <div className="mt-1 w-px flex-1 border-l border-dashed border-black/15" />
               </div>
               <div className="min-w-0 flex-1 rounded-xl border border-black/8 bg-[#f8f9fa] px-3 py-2.5">
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#80868b]">
+                <div className="text-[10px] tracking-[0.12em] text-[#80868b] uppercase">
                   Stop {idx + 1}
                 </div>
                 <div className="truncate text-sm font-medium text-[#202124]">
@@ -447,11 +445,12 @@ function FieldRow({
             : "border-black/8 bg-[#f8f9fa]"
         }`}
       >
-        <div className="text-[10px] uppercase tracking-[0.12em] text-[#80868b]">
+        <div className="text-[10px] tracking-[0.12em] text-[#80868b] uppercase">
           {label}
         </div>
         <input
           ref={inputRef}
+          aria-label={label}
           value={value}
           onFocus={onFocus}
           onChange={(e) => onChange(e.target.value)}

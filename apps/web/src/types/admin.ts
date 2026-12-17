@@ -1,10 +1,7 @@
 export type AdminMemberRole = "driver" | "rider" | "unset";
 
 export type AdminAccountStatusCode =
-  | "email_pending"
-  | "onboarding"
-  | "schedule_pending"
-  | "ready";
+  "email_pending" | "onboarding" | "schedule_pending" | "ready";
 
 export type AdminRegistrationUser = {
   accountId: string;
@@ -47,6 +44,12 @@ export type AdminRegistrationUser = {
     easypaisa?: string | null;
     jazzcash?: string | null;
   } | null;
+  vehicles?: Array<{
+    label: string;
+    registrationNumber: string | null;
+    photoCount: number;
+    vehicleType: string | null;
+  }>;
   routes: {
     count: number;
     primary: {

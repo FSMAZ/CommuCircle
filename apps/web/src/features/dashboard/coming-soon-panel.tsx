@@ -20,14 +20,14 @@ export function ComingSoonPanel({
         <Icon className="size-6 text-[var(--color-brand)]" />
       </span>
       <div>
-        <h2 className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold">
+        <h2 className="font-[family-name:var(--font-display)] text-[1.35rem] font-extrabold text-[var(--cc-color-1)]">
           {title}
         </h2>
         <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
           {description}
         </p>
       </div>
-      <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
+      <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--color-fg-muted)] uppercase">
         Coming soon
       </span>
     </div>

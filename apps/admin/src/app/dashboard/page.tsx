@@ -48,6 +48,14 @@ type UserRow = {
   onboardingCompleted?: boolean;
   weeklyScheduleCompleted?: boolean;
   accountStatus?: { code: string; label: string; nextStep: string };
+  vehicles?: Array<{
+    label: string;
+    registrationNumber: string | null;
+    photoCount: number;
+    vehicleType: string | null;
+  }>;
+  registeredAt?: string;
+  weeklyDays?: string[];
 };
 
 type RouteStop = {
@@ -583,8 +591,9 @@ export default function AdminDashboardPage() {
             CommuCircle control
           </h1>
           <p style={{ margin: "6px 0 0", color: "#666", fontSize: 14 }}>
-            Pre-launch ops · review Captains, Circlers, corridors and community
-            areas before go-live.
+            {launch?.preLaunch
+              ? "Pre-launch ops · review Captains before go-live. Existing accounts stay where they are."
+              : "Live operations · approve a new or changed car, then review Captains, Circlers and corridors. Existing members stay on the same account."}
           </p>
           {launch ? (
             <p
@@ -601,7 +610,7 @@ export default function AdminDashboardPage() {
                 borderRadius: 999,
               }}
             >
-              {launch.preLaunch ? "Pre-launch" : "Live"} ·{" "}
+              {launch.preLaunch ? "Pre-launch" : "Live now"} ·{" "}
               {formatLaunchLabel(launch.launchDate)} · Asia/Karachi
             </p>
           ) : null}
@@ -706,7 +715,7 @@ export default function AdminDashboardPage() {
               ["Users", stats.users],
               ["Captains", stats.captains ?? stats.drivers],
               ["Circlers", stats.circlers ?? stats.riders],
-              ["Pending Captains", stats.pendingCaptains ?? stats.pendingDrivers],
+              ["Cars waiting", stats.pendingCaptains ?? stats.pendingDrivers],
               ["Onboarded", stats.onboardingComplete ?? 0],
               ["Active routes", stats.activeRoutes],
               ["Open requests", stats.openRequests],
@@ -742,7 +751,7 @@ export default function AdminDashboardPage() {
         {(
           [
             ["all", "All registrations"],
-            ["pending", "Pending Captains"],
+            ["pending", "Car approvals"],
             ["driver", "All Captains"],
             ["rider", "Circlers"],
             ["routes", "Captain routes"],
@@ -794,11 +803,13 @@ export default function AdminDashboardPage() {
                 color: "#7a4d00",
               }}
             >
-              Review queue: showing {users.length} of {queueTotal} pending
+              Car approval queue: {users.length} of {queueTotal} Captains
+              waiting
               {queueTotal > REVIEW_QUEUE_SIZE
-                ? `. ${queueTotal - REVIEW_QUEUE_SIZE} waiting in line.`
+                ? `. ${queueTotal - REVIEW_QUEUE_SIZE} still in line.`
                 : "."}{" "}
-              Approve or reject to load the next application.
+              A new or edited car waits here. Approving keeps the same account,
+              routes and history.
             </div>
           ) : null}
           {filter === "areas"
@@ -964,6 +975,37 @@ export default function AdminDashboardPage() {
                           }}
                         >
                           {[u.homeArea, u.workArea].filter(Boolean).join(" → ")}
+                        </span>
+                      ) : null}
+                      {u.vehicles?.length ? (
+                        <span
+                          style={{
+                            display: "block",
+                            fontSize: 12,
+                            color: "#0F5C4C",
+                            marginTop: 4,
+                            fontWeight: 650,
+                          }}
+                        >
+                          {u.vehicles
+                            .map((v) =>
+                              [v.label, v.registrationNumber]
+                                .filter(Boolean)
+                                .join(" · "),
+                            )
+                            .join(" · ")}
+                        </span>
+                      ) : null}
+                      {u.weeklyDays?.length ? (
+                        <span
+                          style={{
+                            display: "block",
+                            fontSize: 11,
+                            color: "#888",
+                            marginTop: 2,
+                          }}
+                        >
+                          {u.weeklyDays.join(", ")}
                         </span>
                       ) : null}
                       <span
@@ -1608,7 +1650,7 @@ function ReviewPanel({
         </div>
       </Section>
 
-      <Section title="Pre-launch readiness">
+      <Section title="Account checks">
         <Grid
           rows={[
             [
@@ -1728,7 +1770,18 @@ function ReviewPanel({
         />
       </Section>
 
-      <Section title="Vehicles">
+      <Section
+        title={
+          detail.reviewStatus === "pending"
+            ? "Cars waiting for approval"
+            : "Cars on this account"
+        }
+      >
+        <p style={{ margin: "0 0 12px", fontSize: 13, color: "#666" }}>
+          {detail.reviewStatus === "pending"
+            ? "Check the plate, photos and NIC against this car. Approval stays on this same account. Routes and history are not moved."
+            : "These cars belong to this member. Editing a car sends it back to the approval queue."}
+        </p>
         {!vehicles.length ? (
           <p style={{ margin: 0, color: "#888", fontSize: 14 }}>
             No vehicle details on file.
@@ -1965,7 +2018,8 @@ function ReviewPanel({
               {detail.reviewedAt
                 ? ` · ${new Date(detail.reviewedAt).toLocaleString()}`
                 : ""}
-              . Captain dashboard unlocks after launch (and approval).
+              . This Captain stays on the same account. The car can be used
+              now.
             </div>
           ) : null}
           {detail.reviewStatus === "rejected" ? (
@@ -2009,7 +2063,7 @@ function ReviewPanel({
               onClick={() => onReview("approved")}
               style={btn("#0F5C4C")}
             >
-              {busy ? "Saving…" : "Approve Captain"}
+              {busy ? "Saving…" : "Approve car"}
             </button>
             <button
               type="button"
@@ -2021,8 +2075,8 @@ function ReviewPanel({
             </button>
           </div>
           <p style={{ margin: "10px 0 0", fontSize: 12, color: "#777" }}>
-            Approve only if face, car photos, plate and NIC look consistent and
-            real. Captain gets an in-app alert immediately.
+            Approve only if the face, car photos, plate and NIC match. The
+            member keeps the same account. They get an in-app alert.
           </p>
         </Section>
       ) : (

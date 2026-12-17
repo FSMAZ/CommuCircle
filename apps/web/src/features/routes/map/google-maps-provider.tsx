@@ -36,12 +36,11 @@ export function isGoogleMapsConfigured(): boolean {
 export function MapsMissingState() {
   return (
     <div className="flex h-full min-h-[50vh] flex-col items-center justify-center bg-[color-mix(in_srgb,var(--color-fg)_4%,var(--color-bg))] px-8 text-center">
-      <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+      <p className="font-[family-name:var(--font-display)] text-[1.35rem] font-extrabold tracking-[-0.02em] text-[var(--cc-color-1)]">
         Google Maps optional
       </p>
       <p className="mt-3 max-w-[36ch] text-[14px] leading-relaxed text-[var(--color-fg-muted)]">
-        Dashboard & route maps use Leaflet (no API key). For Google Maps JS,
-        set{" "}
+        Dashboard & route maps use Leaflet (no API key). For Google Maps JS, set{" "}
         <code className="rounded bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-1.5 py-0.5 text-[12px]">
           NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
         </code>{" "}

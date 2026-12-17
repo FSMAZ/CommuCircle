@@ -29,10 +29,7 @@ import {
   type MapPickTarget,
 } from "@/features/routes/map/route-builder-panel";
 import { RouteFarePanel } from "@/features/routes/map/route-fare-panel";
-import {
-  DEFAULT_KM_PER_LITER,
-  type FuelType,
-} from "@/lib/commute-pricing";
+import { DEFAULT_KM_PER_LITER, type FuelType } from "@/lib/commute-pricing";
 import {
   LeafletRouteMap,
   RouteMapCanvas,
@@ -51,7 +48,10 @@ import {
   emptyDraft,
   useRouteDraft,
 } from "@/features/routes/use-route-draft";
-import { useOsrmRoute, type RouteRoutingState } from "@/features/routes/use-osrm-route";
+import {
+  useOsrmRoute,
+  type RouteRoutingState,
+} from "@/features/routes/use-osrm-route";
 import type { PlacePoint } from "@/features/routes/types";
 import { canAccessCaptainApp } from "@/features/auth/captain-access";
 import { ApiError } from "@/services/api/client";
@@ -442,7 +442,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
   return (
     <div className="flex h-svh flex-col overflow-hidden bg-[var(--color-bg)] lg:flex-row">
       {/* Left sidebar — route editor */}
-      <aside className="order-2 flex w-full flex-col border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[var(--color-bg)] lg:order-1 lg:h-full lg:w-[min(420px,36vw)] lg:shrink-0 lg:border-r lg:border-t-0">
+      <aside className="order-2 flex w-full flex-col border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[var(--color-bg)] lg:order-1 lg:h-full lg:w-[min(420px,36vw)] lg:shrink-0 lg:border-t-0 lg:border-r">
         <div className="flex items-center gap-2 border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-4 py-3">
           <Link
             href={routes.driverDashboard}
@@ -488,7 +488,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
           ))}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-visible px-4 py-3">
+        <div className="min-h-0 flex-1 overflow-x-visible overflow-y-auto px-4 py-3">
           {panel === "stops" ? (
             <div className="flex flex-col gap-3 pb-2">
               <RouteBuilderPanel
@@ -522,7 +522,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
                 onPickTarget={setPickTarget}
               />
 
-              <details className="rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-3 py-2">
+              <details className="rounded-[14px] bg-[var(--color-bg-elevated)] px-3 py-2 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
                 <summary className="cursor-pointer text-[13px] font-semibold text-[var(--color-fg)]">
                   Route options
                 </summary>
@@ -534,7 +534,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
                       setDraft((d) => ({ ...d, name: e.target.value }))
                     }
                     placeholder="Route name (optional)"
-                    className="h-11 w-full rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+                    className="h-11 w-full rounded-[12px] bg-[var(--color-bg-elevated)] px-3 text-[14px] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     {(
@@ -563,13 +563,13 @@ function PlannerInner({ routeId }: { routeId?: string }) {
             </div>
           ) : panel === "fares" ? (
             <div className="flex flex-col gap-3 pb-2">
-              <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-3.5">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--color-fg-muted)]">
+              <div className="rounded-[16px] bg-[var(--color-bg-elevated)] p-3.5 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
+                <p className="text-[12px] font-semibold tracking-[0.08em] text-[var(--color-fg-muted)] uppercase">
                   Your vehicle
                 </p>
                 <p className="mt-1 text-[12px] text-[var(--color-fg-muted)]">
-                  We compute fares from fuel price ÷ your mileage. Adjust these to
-                  match your car or bike.
+                  We compute fares from fuel price ÷ your mileage. Adjust these
+                  to match your car or bike.
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <label className="flex flex-col gap-1 text-[12px] font-medium text-[var(--color-fg)]">
@@ -581,7 +581,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
                         setFuelType(next);
                         setKmPerLiter(DEFAULT_KM_PER_LITER[next]);
                       }}
-                      className="h-11 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+                      className="h-11 rounded-[12px] bg-[var(--color-bg-elevated)] px-3 text-[14px] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
                     >
                       <option value="petrol">Petrol</option>
                       <option value="diesel">Diesel</option>
@@ -600,7 +600,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
                       onChange={(e) =>
                         setKmPerLiter(Math.max(0, Number(e.target.value)))
                       }
-                      className="h-11 rounded-[12px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+                      className="h-11 rounded-[12px] bg-[var(--color-bg-elevated)] px-3 text-[14px] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
                     />
                   </label>
                 </div>
@@ -623,9 +623,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
                 onToggleDay={toggleDay}
                 onLeaveAfter={(value) =>
                   setHome(
-                    draft.home
-                      ? { ...draft.home, arrivalTime: value }
-                      : null,
+                    draft.home ? { ...draft.home, arrivalTime: value } : null,
                   )
                 }
                 onLeaveBefore={(value) =>
@@ -646,7 +644,10 @@ function PlannerInner({ routeId }: { routeId?: string }) {
           )}
 
           {error ? (
-            <p className="mt-2 text-[13px] text-[var(--color-danger)]" role="alert">
+            <p
+              className="mt-2 text-[13px] text-[var(--color-danger)]"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
@@ -716,7 +717,7 @@ function PlannerInner({ routeId }: { routeId?: string }) {
         {pendingPick ? (
           <div className="absolute inset-x-0 bottom-4 z-[500] flex justify-center px-4">
             <div className="w-full max-w-sm rounded-[20px] border border-[color-mix(in_srgb,var(--color-fg)_10%,transparent)] bg-[var(--color-bg)] p-4 shadow-xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand)]">
+              <p className="text-[11px] font-semibold tracking-[0.12em] text-[var(--color-brand)] uppercase">
                 Selected location
               </p>
               <p className="mt-2 text-[14px] leading-snug text-[var(--color-fg)]">
@@ -784,7 +785,9 @@ function DriverRoutesGate({ children }: { children: ReactNode }) {
   if (!ok) {
     return (
       <div className="flex min-h-svh items-center justify-center">
-        <p className="text-[15px] text-[var(--color-fg-muted)]">Just a moment…</p>
+        <p className="text-[15px] text-[var(--color-fg-muted)]">
+          Just a moment…
+        </p>
       </div>
     );
   }

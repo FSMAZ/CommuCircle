@@ -40,8 +40,7 @@ export function buildLaunchAuthorizationContext(
 function isLocalDevFullProductUnlock(): boolean {
   if (process.env.NODE_ENV === "production") return false;
   const raw = process.env.COMMUCIRCLE_LAUNCH_DEV_UNLOCK?.trim().toLowerCase();
-  if (raw === "false" || raw === "0") return false;
-  return process.env.NODE_ENV === "development" || raw === "true" || raw === "1";
+  return raw === "true" || raw === "1";
 }
 
 export function getLaunchStateForAccount(

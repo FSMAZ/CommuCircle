@@ -5,12 +5,12 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: "Sign up",
+    title: "Sign up free",
     description:
-      "Create a CommuCircle account and join a trusted circle for your daily commute.",
+      "Create a free CommuCircle account. Add your route and times, and find people from your office, campus or area who travel your way.",
     path: "/sign-up",
   }),
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
 };
 
 export default function Page() {

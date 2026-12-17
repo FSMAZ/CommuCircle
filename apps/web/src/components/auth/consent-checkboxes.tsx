@@ -21,10 +21,10 @@ export function ConsentCheckboxes({
 }: ConsentCheckboxesProps) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">
+      <p className="text-[12px] font-semibold tracking-wider text-[var(--color-fg-muted)] uppercase">
         A couple of quiet agreements
       </p>
-      <label className="flex cursor-pointer items-start gap-3">
+      <label className="flex cursor-pointer items-start gap-3 py-1">
         <input
           type="checkbox"
           checked={terms}
@@ -44,7 +44,7 @@ export function ConsentCheckboxes({
           .
         </span>
       </label>
-      <label className="flex cursor-pointer items-start gap-3">
+      <label className="flex cursor-pointer items-start gap-3 py-1">
         <input
           type="checkbox"
           checked={privacy}

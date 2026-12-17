@@ -51,7 +51,7 @@ function ProfileGate({ children }: { children: ReactNode }) {
 
 function ProfileNav({ hasVehicle }: { hasVehicle: boolean }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_88%,transparent)] px-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_88%,transparent)] px-2 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
       <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
         <Link
           href={hasVehicle ? routes.driverDashboard : routes.riderDashboard}
@@ -102,11 +102,11 @@ export function RiderProfilePage() {
       <div className="relative min-h-svh bg-[var(--color-bg)]">
         <PremiumAtmosphere />
         <header className="relative z-20 flex items-center justify-between px-6 pt-[max(1.4rem,env(safe-area-inset-top))] sm:px-10">
-          <p className="font-[family-name:var(--font-display)] text-[1.15rem] font-semibold tracking-[-0.03em] text-[var(--color-fg)]">
+          <p className="font-[family-name:var(--font-display)] text-[1.15rem] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
             {APP_NAME}
           </p>
         </header>
-        <main className="relative z-10 mx-auto w-full max-w-lg px-5 pb-28 pt-6 sm:px-8">
+        <main className="relative z-10 mx-auto w-full max-w-lg px-5 pt-6 pb-28 sm:px-8">
           <MemberProfilePanel />
         </main>
         <ProfileNav hasVehicle={hasVehicle} />

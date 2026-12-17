@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@commucircle/ui";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Bell,
@@ -44,8 +44,19 @@ import {
   type CaptainSetupState,
 } from "@/features/captain-setup/captain-setup-api";
 import { AmountSavedPanel } from "@/features/dashboard/amount-saved-panel";
-import { ComingSoonPanel } from "@/features/dashboard/coming-soon-panel";
+import {
+  EmptyState,
+  IconBubble,
+  Initials,
+  ListRow,
+  PanelHeader,
+  SectionLabel,
+  SoftCard,
+  pillPrimary,
+  pillSecondary,
+} from "@/components/app/app-ui";
 import { MemberProfileTab } from "@/features/dashboard/member-profile-tab";
+import { memberScreenIntros } from "@/features/dashboard/screen-intros";
 import { MemberSettingsPanel } from "@/features/dashboard/member-settings-panel";
 import { HireDriverPanel } from "@/features/dashboard/hire-driver-panel";
 import { WalkingPartnerMapPanel } from "@/features/dashboard/walking-partner-map";
@@ -132,11 +143,7 @@ const TABS: DashboardTabDef[] = [
   { id: "settings", label: "Settings", icon: Settings },
 ];
 
-const HIDDEN_TABS = new Set<MemberTabId>([
-  "wallet",
-  "reviews",
-  "leaderboard",
-]);
+const HIDDEN_TABS = new Set<MemberTabId>(["wallet", "reviews", "leaderboard"]);
 
 const VISIBLE_TABS = TABS.filter((t) => !HIDDEN_TABS.has(t.id as MemberTabId));
 
@@ -218,7 +225,9 @@ export function MemberDashboardFlow() {
 
   useEffect(() => {
     void reload().catch((err) =>
-      setError(err instanceof ApiError ? err.message : "Couldn’t load dashboard."),
+      setError(
+        err instanceof ApiError ? err.message : "Couldn’t load dashboard.",
+      ),
     );
   }, [reload]);
 
@@ -232,9 +241,7 @@ export function MemberDashboardFlow() {
   const tabsWithBadges = useMemo(() => {
     const unread = dash?.unreadNotifications ?? 0;
     return VISIBLE_TABS.map((t) =>
-      t.id === "requests" && unread > 0
-        ? { ...t, badge: unread }
-        : t,
+      t.id === "requests" && unread > 0 ? { ...t, badge: unread } : t,
     );
   }, [dash?.unreadNotifications]);
 
@@ -279,7 +286,11 @@ export function MemberDashboardFlow() {
   }
 
   useEffect(() => {
-    if (activeTab === "find" && profile && !isExtendedProfileComplete(profile)) {
+    if (
+      activeTab === "find" &&
+      profile &&
+      !isExtendedProfileComplete(profile)
+    ) {
       setProfileSetupOpen(true);
     }
   }, [activeTab, profile]);
@@ -295,7 +306,9 @@ export function MemberDashboardFlow() {
   }
 
   const firstName = profile.displayName.split(" ")[0] || "there";
-  const todayLabel = new Date().toLocaleDateString(undefined, { weekday: "long" });
+  const todayLabel = new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+  });
   const todayShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][
     new Date().getDay()
   ]!;
@@ -333,6 +346,7 @@ export function MemberDashboardFlow() {
           dash={dash}
           profileComplete={profileComplete}
           onFindClick={onFindClick}
+          onOpenTab={changeTab}
         />
       );
       break;
@@ -355,11 +369,7 @@ export function MemberDashboardFlow() {
       );
       break;
     case "driver":
-      panel = (
-        <BecomeDriverWizard
-          onComplete={() => void reload()}
-        />
-      );
+      panel = <BecomeDriverWizard onComplete={() => void reload()} />;
       break;
     case "schedule":
       panel = (
@@ -373,8 +383,11 @@ export function MemberDashboardFlow() {
           <div className="border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] pt-4">
             <RouteCaptainsPanel
               riderCompanyPref={
-                (profile.commutePrefs as { companyAsRider?: CompanyPrefFilter } | null)
-                  ?.companyAsRider ?? null
+                (
+                  profile.commutePrefs as {
+                    companyAsRider?: CompanyPrefFilter;
+                  } | null
+                )?.companyAsRider ?? null
               }
               routeFrom={home?.label ?? profile.homeArea}
               routeTo={work?.label ?? profile.workArea}
@@ -453,10 +466,7 @@ export function MemberDashboardFlow() {
       break;
     case "profile":
       panel = (
-        <MemberProfileTab
-          profile={profile}
-          onSaved={() => void reload()}
-        />
+        <MemberProfileTab profile={profile} onSaved={() => void reload()} />
       );
       break;
     case "settings":
@@ -466,8 +476,7 @@ export function MemberDashboardFlow() {
       panel = null;
   }
 
-  const useInteractiveMap =
-    activeTab === "route" || activeTab === "schedule";
+  const useInteractiveMap = activeTab === "route" || activeTab === "schedule";
   const hideContent = activeTab === "route";
 
   return (
@@ -534,6 +543,7 @@ export function MemberDashboardFlow() {
                   : "rail"
           }
           hideContent={hideContent}
+          intros={memberScreenIntros}
           mapOverlay={
             hideContent ? (
               <MemberRouteBuilderOverlay
@@ -541,18 +551,16 @@ export function MemberDashboardFlow() {
                 onBack={() => {
                   setPendingRouteKind(null);
                   setActiveTab("my-routes");
-                  router.replace(
-                    `${routes.riderDashboard}?tab=my-routes`,
-                    { scroll: false },
-                  );
+                  router.replace(`${routes.riderDashboard}?tab=my-routes`, {
+                    scroll: false,
+                  });
                 }}
                 onDone={() => {
                   setPendingRouteKind(null);
                   setActiveTab("my-routes");
-                  router.replace(
-                    `${routes.riderDashboard}?tab=my-routes`,
-                    { scroll: false },
-                  );
+                  router.replace(`${routes.riderDashboard}?tab=my-routes`, {
+                    scroll: false,
+                  });
                 }}
               />
             ) : null
@@ -585,7 +593,10 @@ export function MemberDashboardFlow() {
           }
         >
           {error ? (
-            <p className="mb-4 text-[13px] text-[var(--color-danger)]" role="alert">
+            <p
+              className="mb-4 text-[13px] text-[var(--color-danger)]"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
@@ -595,6 +606,36 @@ export function MemberDashboardFlow() {
     </>
   );
 }
+
+const easeOut = [0.22, 1, 0.36, 1] as const;
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+const quickActions = [
+  {
+    id: "find",
+    label: "Find a ride",
+    note: "Seats on your road",
+    icon: Search,
+  },
+  {
+    id: "driver",
+    label: "Share a ride",
+    note: "Offer your seats",
+    icon: Car,
+  },
+  {
+    id: "walking",
+    label: "Walking partner",
+    note: "Walk with someone",
+    icon: Footprints,
+  },
+] as const;
 
 function HomeTab({
   firstName,
@@ -607,6 +648,7 @@ function HomeTab({
   dash,
   profileComplete,
   onFindClick,
+  onOpenTab,
 }: {
   firstName: string;
   cityName: string | null;
@@ -618,124 +660,212 @@ function HomeTab({
   dash: RiderDashboard;
   profileComplete: boolean;
   onFindClick: () => void;
+  onOpenTab: (id: string) => void;
 }) {
+  const reduce = useReducedMotion();
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+    <div className="flex flex-col gap-5 pb-2">
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: easeOut }}
+      >
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--cc-color-2)_20%,transparent)] px-3 py-1 text-[12px] font-semibold text-[var(--cc-color-1)]">
+          <CalendarDays className="size-3.5" />
           {todayLabel}
+          {cityName ? ` · ${cityName}` : ""}
         </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-[1.65rem] font-semibold tracking-[-0.03em]">
-          Hi {firstName}
-          {cityName ? (
-            <span className="block text-[1rem] font-normal text-[var(--color-fg-muted)]">
-              {cityName}
-            </span>
-          ) : null}
+        <h1 className="mt-3 font-[family-name:var(--font-display)] text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
+          {greeting()}, {firstName}!
         </h1>
-      </div>
+        <p className="mt-1 text-[14.5px] text-[var(--color-fg-secondary)]">
+          Let&apos;s find your next ride.
+        </p>
+      </motion.div>
 
       {!profileComplete ? (
-        <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-brand)_10%,transparent)] px-4 py-4">
-          <p className="text-[14px] font-medium text-[var(--color-fg)]">
-            Complete your work profile to find seats
+        <div className="relative overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,var(--cc-color-3),var(--cc-color-1))] p-4 text-white">
+          <div
+            className="absolute -top-10 -right-8 size-32 rounded-full bg-white/10"
+            aria-hidden
+          />
+          <p className="relative text-[15px] font-semibold">
+            One step left before you can find seats
           </p>
-          <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
-            Company, designation, photo, and CNIC — about 2 minutes.
+          <p className="relative mt-1 text-[13px] text-white/80">
+            Company, designation, photo and CNIC. About 2 minutes.
           </p>
-          <Button type="button" size="sm" className="mt-3" onClick={onFindClick}>
-            Continue setup
-            <ArrowRight className="ml-1.5 size-3.5" />
-          </Button>
+          <button
+            type="button"
+            onClick={onFindClick}
+            className="relative mt-3 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[var(--cc-color-1)] transition-transform hover:translate-x-0.5"
+          >
+            Finish my profile
+            <ArrowRight className="size-3.5" />
+          </button>
         </div>
       ) : null}
 
-      <section className="rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-5">
+      <div className="grid grid-cols-3 gap-2">
+        {quickActions.map((q, i) => (
+          <motion.button
+            key={q.id}
+            type="button"
+            onClick={() => (q.id === "find" ? onFindClick() : onOpenTab(q.id))}
+            className="group flex flex-col items-center gap-2 rounded-[20px] bg-[var(--color-bg-elevated)] px-2 py-3.5 text-center ring-1 ring-[var(--color-border)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-22px_rgba(2,40,24,0.55)]"
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.45,
+              delay: 0.1 + i * 0.07,
+              ease: easeOut,
+            }}
+          >
+            <span className="grid size-11 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--cc-color-3)_12%,transparent)] text-[var(--cc-color-3)] transition-transform group-hover:scale-110 group-hover:rotate-[-4deg]">
+              <q.icon className="size-5" />
+            </span>
+            <span>
+              <span className="block text-[13px] leading-tight font-semibold text-[var(--cc-color-1)]">
+                {q.label}
+              </span>
+              <span className="mt-0.5 block text-[11px] leading-tight text-[var(--color-fg-muted)]">
+                {q.note}
+              </span>
+            </span>
+          </motion.button>
+        ))}
+      </div>
+
+      <section className="relative overflow-hidden rounded-[24px] bg-[var(--cc-color-1)] p-5 text-white">
+        <svg
+          aria-hidden
+          viewBox="0 0 300 120"
+          className="absolute right-0 bottom-0 h-28 w-full opacity-25"
+          fill="none"
+        >
+          <path
+            d="M0 100 C 70 40, 140 120, 210 60 S 290 30, 310 50"
+            stroke="var(--cc-color-2)"
+            strokeWidth="2"
+            strokeDasharray="2 7"
+            strokeLinecap="round"
+          />
+        </svg>
         {pickup ? (
-          <>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
+          <div className="relative">
+            <p className="text-[12px] font-semibold tracking-[0.14em] text-[var(--cc-color-2)] uppercase">
               Today&apos;s pickup
             </p>
-            <h2 className="mt-2 text-[1.2rem] font-semibold">
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-[1.3rem] leading-tight font-bold">
               {pickup.address.split(",")[0]}
             </h2>
-            <p className="mt-2 flex flex-wrap gap-3 text-[13px] text-[var(--color-fg-muted)]">
-              {pickup.arrivalTime ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock3 className="size-3.5" />
-                  By {pickup.arrivalTime}
-                </span>
-              ) : null}
-            </p>
-            {ride ? (
-              <p className="mt-2 text-[14px]">
-                {ride.driver.displayName}
-                {ride.driver.vehicle ? ` · ${ride.driver.vehicle}` : ""}
+            {pickup.arrivalTime ? (
+              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[13px]">
+                <Clock3 className="size-3.5" />
+                Be there by {pickup.arrivalTime}
               </p>
             ) : null}
-          </>
+            {ride ? (
+              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/[0.08] p-3">
+                <Initials
+                  name={ride.driver.displayName}
+                  tone="light"
+                  size="sm"
+                />
+                <span className="min-w-0">
+                  <span className="block truncate text-[14px] font-semibold">
+                    {ride.driver.displayName}
+                  </span>
+                  {ride.driver.vehicle ? (
+                    <span className="block truncate text-[12.5px] text-white/70">
+                      {ride.driver.vehicle}
+                    </span>
+                  ) : null}
+                </span>
+              </div>
+            ) : null}
+          </div>
         ) : (
-          <>
-            <h2 className="text-[1.15rem] font-semibold">Where next?</h2>
-            <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
-              Find a seat on your corridor or browse matched Captains.
+          <div className="relative">
+            <p className="text-[12px] font-semibold tracking-[0.14em] text-[var(--cc-color-2)] uppercase">
+              Nothing booked yet
             </p>
-            <Button type="button" className="mt-4 w-full" onClick={onFindClick}>
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-[1.3rem] leading-tight font-bold">
+              Where are you headed next?
+            </h2>
+            <p className="mt-1.5 text-[13.5px] text-white/75">
+              See Captains already driving your road, and ask for a seat.
+            </p>
+            <button
+              type="button"
+              onClick={onFindClick}
+              className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--cc-color-2)] text-[14.5px] font-semibold text-[var(--cc-color-1)] transition-colors hover:bg-white"
+            >
               Find a seat
-              <ArrowRight className="ml-2 size-4" />
-            </Button>
-          </>
+              <ArrowRight className="size-4" />
+            </button>
+          </div>
         )}
       </section>
 
       {schedules.length ? (
         <section>
-          <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
-            <CalendarDays className="size-3.5 text-[var(--color-brand)]" />
-            My routes
-          </p>
-          <div className="flex flex-col gap-2">
-            {schedules.map((s) => (
-              <div
-                key={s.id}
-                className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3"
+          <SectionLabel
+            icon={Route}
+            action={
+              <button
+                type="button"
+                onClick={() => onOpenTab("my-routes")}
+                className="text-[12.5px] font-semibold text-[var(--cc-color-3)] hover:underline"
               >
-                <p className="text-[12px] font-medium text-[var(--color-brand)]">
-                  {s.label}
-                  {s.days.includes(todayShort) ? " · Today" : ""}
-                </p>
-                <p className="mt-1 text-[15px] font-semibold">
-                  {s.from} → {s.to}
-                </p>
-                <p className="mt-0.5 text-[12px] text-[var(--color-fg-muted)]">
-                  {s.leaveAfter} – {s.leaveBefore}
-                </p>
-              </div>
-            ))}
+                View all
+              </button>
+            }
+          >
+            My routes
+          </SectionLabel>
+          <div className="flex flex-col gap-2">
+            {schedules.map((s, i) => {
+              const today = s.days.includes(todayShort);
+              return (
+                <ListRow
+                  key={s.id}
+                  index={i}
+                  onClick={() => onOpenTab("my-routes")}
+                  leading={
+                    <IconBubble
+                      icon={today ? Clock3 : Route}
+                      tone={today ? "dark" : "light"}
+                    />
+                  }
+                  title={`${s.from} → ${s.to}`}
+                  subtitle={`${s.label}${today ? " · Today" : ""} · ${s.leaveAfter}–${s.leaveBefore}`}
+                />
+              );
+            })}
           </div>
         </section>
       ) : null}
 
       {dash.matchedRoutes.length ? (
         <section>
-          <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">
-            <Users className="size-3.5 text-[var(--color-brand)]" />
-            Matched Captains
-          </p>
+          <SectionLabel icon={Users}>Captains on your road</SectionLabel>
           <div className="flex flex-col gap-2">
-            {dash.matchedRoutes.slice(0, 4).map((r) => (
-              <Link
+            {dash.matchedRoutes.slice(0, 4).map((r, i) => (
+              <ListRow
                 key={r.id}
+                index={i}
                 href={routes.suggestedRides}
-                className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3 transition hover:ring-1 hover:ring-[color-mix(in_srgb,var(--color-brand)_25%,transparent)]"
-              >
-                <p className="font-semibold">
-                  {r.from.split(",")[0]} → {r.to.split(",")[0]}
-                </p>
-                <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
-                  {r.driverName} · {r.seatsAvailable} seats
-                </p>
-              </Link>
+                leading={<Initials name={r.driverName} />}
+                title={r.driverName}
+                subtitle={`${r.from.split(",")[0]} → ${r.to.split(",")[0]}`}
+                trailing={
+                  <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--cc-color-3)_12%,transparent)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--cc-color-1)]">
+                    {r.seatsAvailable}{" "}
+                    {r.seatsAvailable === 1 ? "seat" : "seats"}
+                  </span>
+                }
+              />
             ))}
           </div>
         </section>
@@ -746,18 +876,17 @@ function HomeTab({
 
 function FindSetupPrompt({ onContinue }: { onContinue: () => void }) {
   return (
-    <div className="flex flex-col gap-4 py-2">
-      <h2 className="font-[family-name:var(--font-display)] text-[1.25rem] font-semibold">
-        Finish your profile
-      </h2>
-      <p className="text-[14px] text-[var(--color-fg-muted)]">
-        Company, designation, photo, and CNIC — same quick steps as onboarding.
-      </p>
-      <Button type="button" className="w-full" onClick={onContinue}>
-        Continue setup
-        <ArrowRight className="ml-2 size-4" />
-      </Button>
-    </div>
+    <EmptyState
+      icon={UserRound}
+      title="Finish your profile first"
+      body="Company, designation, photo and CNIC. The same quick steps as onboarding, so Captains know who's asking."
+      action={
+        <button type="button" className={pillPrimary} onClick={onContinue}>
+          Continue setup
+          <ArrowRight className="size-4" />
+        </button>
+      }
+    />
   );
 }
 
@@ -775,151 +904,191 @@ function FindTab({
   onCaptainBuildRoute: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-6 py-2">
-      <section className="flex flex-col gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
-            Need a seat
-          </p>
-          <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.25rem] font-semibold">
-            Find a Captain
-          </h2>
-          <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
-            Matched drivers on your route. Send interest, chat, and pay.
-          </p>
-        </div>
-        <Button
+    <div className="flex flex-col gap-5 pb-2">
+      <PanelHeader
+        eyebrow="Find"
+        title="Find a ride"
+        description="See who already drives your road, or offer your own seats."
+      />
+
+      <section className="relative overflow-hidden rounded-[24px] bg-[var(--cc-color-1)] p-5 text-white">
+        <div
+          className="absolute -top-12 -right-10 size-40 rounded-full bg-[radial-gradient(circle,rgba(112,185,75,0.4),transparent_65%)]"
+          aria-hidden
+        />
+        <span className="relative grid size-11 place-items-center rounded-2xl bg-white/10 text-[var(--cc-color-2)]">
+          <Search className="size-5" />
+        </span>
+        <h3 className="relative mt-3 font-[family-name:var(--font-display)] text-[1.2rem] font-bold">
+          Need a seat?
+        </h3>
+        <p className="relative mt-1 text-[13.5px] text-white/75">
+          Matched Captains on your route. Send a request, chat, and agree the
+          details.
+        </p>
+        <button
           type="button"
-          size="lg"
-          className="min-h-[48px] w-full"
           onClick={onBrowseRoutes}
+          className="relative mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--cc-color-2)] text-[14.5px] font-semibold text-[var(--cc-color-1)] transition-colors hover:bg-white"
         >
           Captains on my route
-          <ArrowRight className="ml-2 size-4" />
-        </Button>
-        <Button asChild variant="ghost" className="w-full">
-          <Link href={routes.suggestedRides}>Full discovery map</Link>
-        </Button>
-        <Button asChild variant="ghost" className="w-full">
-          <Link href={routes.rideRequests}>My seat requests</Link>
-        </Button>
+          <ArrowRight className="size-4" />
+        </button>
       </section>
 
-      <section className="flex flex-col gap-4 border-t border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] pt-6">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
-            Offer seats
-          </p>
-          <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.25rem] font-semibold">
-            Register as Captain
-          </h2>
-          <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
-            4 steps — CNIC, license, vehicle photos, fuel average, and your
-            per-km rate. Route charges show after you define your corridor.
-          </p>
+      <div className="flex flex-col gap-2">
+        <ListRow
+          href={routes.suggestedRides}
+          leading={<IconBubble icon={MapPinned} />}
+          title="Full discovery map"
+          subtitle="Browse every route near you"
+        />
+        <ListRow
+          index={1}
+          href={routes.rideRequests}
+          leading={<IconBubble icon={Bell} />}
+          title="My seat requests"
+          subtitle="Pending, accepted and past"
+        />
+      </div>
+
+      <SoftCard className="p-5">
+        <div className="flex items-start gap-3">
+          <IconBubble icon={Car} tone="dark" />
+          <div className="min-w-0">
+            <p className="text-[11.5px] font-semibold tracking-[0.14em] text-[var(--cc-color-3)] uppercase">
+              Offer seats
+            </p>
+            <h3 className="mt-0.5 font-[family-name:var(--font-display)] text-[1.1rem] font-bold text-[var(--cc-color-1)]">
+              {captainRegistered ? "You're a Captain" : "Register as a Captain"}
+            </h3>
+          </div>
         </div>
         {captainRegistered ? (
           <>
-            <p className="rounded-[14px] bg-[color-mix(in_srgb,var(--color-brand)_10%,transparent)] px-4 py-3 text-[13px] text-[var(--color-fg-muted)]">
+            <p className="mt-3 rounded-[14px] bg-[color-mix(in_srgb,var(--cc-color-3)_8%,transparent)] px-3.5 py-2.5 text-[13px] text-[var(--color-fg-secondary)]">
               {captainPending
-                ? "Registration submitted. Admin review is pending. You can still build your route."
-                : "Vehicle registered. Define your route to see km and charges."}
+                ? "Registration submitted. Our team is reviewing it. You can still build your route."
+                : "Vehicle registered. Define your route to see distance and charges."}
             </p>
-            <Button
+            <button
               type="button"
-              size="lg"
-              className="min-h-[48px] w-full"
+              className={`${pillPrimary} mt-4 w-full`}
               onClick={onCaptainBuildRoute}
             >
               Define my route
-              <ArrowRight className="ml-2 size-4" />
-            </Button>
+              <ArrowRight className="size-4" />
+            </button>
           </>
         ) : (
-          <Button
-            type="button"
-            size="lg"
-            variant="outline"
-            className="min-h-[48px] w-full"
-            onClick={onCaptainRegister}
-          >
-            Start Captain registration
-            <ArrowRight className="ml-2 size-4" />
-          </Button>
+          <>
+            <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--color-fg-secondary)]">
+              4 steps: CNIC, licence, vehicle photos, fuel average and your
+              per-km rate. Route charges show once your route is set.
+            </p>
+            <button
+              type="button"
+              className={`${pillSecondary} mt-4 w-full`}
+              onClick={onCaptainRegister}
+            >
+              Start Captain registration
+              <ArrowRight className="size-4" />
+            </button>
+          </>
         )}
-      </section>
+      </SoftCard>
     </div>
   );
 }
 
 function HistoryTab({ dash }: { dash: RiderDashboard }) {
   const items = dash.rideHistory;
-  if (!items.length) {
-    return (
-      <ComingSoonPanel
-        title="Ride history"
-        description="Completed and cancelled rides will appear here — All, Completed, and Canceled filters."
-        icon={History}
-      />
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold">
-        Recent rides
-      </h2>
-      <div className="flex flex-col gap-2">
-        {items.map((h) => (
-          <div
-            key={h.requestId}
-            className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3"
-          >
-            <p className="font-medium">{h.driver.displayName}</p>
-            <p className="mt-0.5 text-[13px] text-[var(--color-fg-muted)]">
-              {h.pickup.address.split(",")[0]}
-            </p>
-          </div>
-        ))}
-      </div>
+    <div className="flex flex-col gap-5">
+      <PanelHeader
+        eyebrow="History"
+        title="Your past rides"
+        description="Everyone you've travelled with, most recent first."
+      />
+      {items.length ? (
+        <div className="flex flex-col gap-2">
+          {items.map((h, i) => (
+            <ListRow
+              key={h.requestId}
+              index={i}
+              leading={<Initials name={h.driver.displayName} />}
+              title={h.driver.displayName}
+              subtitle={`Picked up at ${h.pickup.address.split(",")[0]}`}
+              trailing={<span />}
+            />
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon={History}
+          title="No rides yet"
+          body="Once you finish your first shared ride, it'll be listed here."
+        />
+      )}
     </div>
   );
 }
 
+const statusTone: Record<string, string> = {
+  accepted:
+    "bg-[color-mix(in_srgb,var(--cc-color-3)_14%,transparent)] text-[var(--cc-color-1)]",
+  confirmed:
+    "bg-[color-mix(in_srgb,var(--cc-color-3)_14%,transparent)] text-[var(--cc-color-1)]",
+  pending: "bg-[#fdf1dc] text-[#8a5a00]",
+  declined: "bg-[#fbe4e4] text-[#8f2a2a]",
+  cancelled: "bg-[var(--color-bg-muted)] text-[var(--color-fg-muted)]",
+};
+
 function RequestsTab({ dash }: { dash: RiderDashboard }) {
   const open = dash.openRequests;
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="font-[family-name:var(--font-display)] text-[1.35rem] font-semibold">
-        Seat requests
-      </h2>
+    <div className="flex flex-col gap-5">
+      <PanelHeader
+        eyebrow="Requests"
+        title="Seat requests"
+        description="Requests you've sent, and offers from Captains."
+        action={
+          <Link
+            href={routes.rideRequests}
+            className="shrink-0 text-[13px] font-semibold text-[var(--cc-color-3)] hover:underline"
+          >
+            Open all
+          </Link>
+        }
+      />
       <FareOffersPanel />
       {open.length ? (
         <div className="flex flex-col gap-2">
-          {open.map((req) => (
-            <Link
+          {open.map((req, i) => (
+            <ListRow
               key={req.requestId}
+              index={i}
               href={routes.rideRequests}
-              className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-3"
-            >
-              <p className="text-[12px] font-medium capitalize text-[var(--color-brand)]">
-                {req.status}
-              </p>
-              <p className="mt-1 font-semibold">
-                {req.driver.displayName}
-                {req.driver.vehicle ? ` · ${req.driver.vehicle}` : ""}
-              </p>
-            </Link>
+              leading={<Initials name={req.driver.displayName} />}
+              title={req.driver.displayName}
+              subtitle={req.driver.vehicle ?? "Captain"}
+              trailing={
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold capitalize ${statusTone[req.status] ?? statusTone.cancelled}`}
+                >
+                  {req.status}
+                </span>
+              }
+            />
           ))}
         </div>
       ) : (
-        <p className="text-[14px] text-[var(--color-fg-muted)]">
-          No open requests. Find a seat to send your first request.
-        </p>
+        <EmptyState
+          icon={Bell}
+          title="No open requests"
+          body="Find a seat on your road and send your first request. It'll show up here."
+        />
       )}
-      <Button asChild variant="ghost">
-        <Link href={routes.rideRequests}>Open all requests</Link>
-      </Button>
     </div>
   );
 }

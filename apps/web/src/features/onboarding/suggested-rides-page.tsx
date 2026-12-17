@@ -32,12 +32,12 @@ function RideCard({ ride, index }: { ride: SuggestedRide; index: number }) {
       className="relative overflow-hidden rounded-[24px] border border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_88%,var(--color-brand))] p-5 shadow-[0_18px_40px_-28px_color-mix(in_srgb,var(--color-fg)_35%,transparent)]"
     >
       <div
-        className="pointer-events-none absolute -right-8 -top-10 size-32 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-brand)_18%,transparent),transparent_70%)]"
+        className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--color-brand)_18%,transparent),transparent_70%)]"
         aria-hidden
       />
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          <p className="font-[family-name:var(--font-display)] text-[1.05rem] font-semibold tracking-[-0.02em] text-[var(--color-fg)]">
+          <p className="font-[family-name:var(--font-display)] text-[1.05rem] font-extrabold tracking-[-0.02em] text-[var(--cc-color-1)]">
             {ride.driverName}
           </p>
           <p className="mt-1 text-[13px] text-[var(--color-fg-muted)]">
@@ -137,7 +137,7 @@ function SuggestedRidesContent() {
       />
 
       <header className="relative z-10 mx-auto flex w-full max-w-lg items-center justify-between px-6 pt-6">
-        <p className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-tight text-[var(--color-fg)]">
+        <p className="font-[family-name:var(--font-display)] text-[15px] font-extrabold tracking-tight text-[var(--cc-color-1)]">
           {APP_NAME}
         </p>
         <button
@@ -150,7 +150,7 @@ function SuggestedRidesContent() {
         </button>
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-lg px-6 pb-16 pt-10">
+      <main className="relative z-10 mx-auto w-full max-w-lg px-6 pt-10 pb-16">
         <AnimatePresence mode="wait">
           {!data && !error ? (
             <motion.p
@@ -184,10 +184,10 @@ function SuggestedRidesContent() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-[var(--color-brand)]">
+              <p className="text-[13px] font-medium tracking-[0.14em] text-[var(--color-brand)] uppercase">
                 For your commute
               </p>
-              <h1 className="mt-3 font-[family-name:var(--font-display)] text-[1.85rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--color-fg)]">
+              <h1 className="mt-3 font-[family-name:var(--font-display)] text-[1.85rem] leading-[1.12] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
                 {data.headline}
               </h1>
               <p className="mt-3 max-w-[34ch] text-[15px] leading-relaxed text-[var(--color-fg-muted)]">

@@ -112,6 +112,25 @@ describe("karachi-city-search", () => {
     assert.ok(cp6.some((h) => /check\s*post\s*6|cp6/i.test(h.label)));
   });
 
+  it("finds Prestige Trade Centre by centre or center spelling", () => {
+    for (const q of [
+      "prestige trade",
+      "prestige trade centre",
+      "prestige trade center",
+      "prestige",
+    ]) {
+      const hits = searchKarachiCityPlaces(q, 5);
+      assert.ok(
+        hits.some((h) => /prestige trade/i.test(h.label)),
+        `expected Prestige Trade Centre for ${q}`,
+      );
+      const hit = hits.find((h) => /prestige trade/i.test(h.label))!;
+      assert.ok(hit.lat > 24.87 && hit.lat < 24.9);
+      assert.ok(hit.lng > 67.04 && hit.lng < 67.07);
+      assert.equal(hit.approximate, false);
+    }
+  });
+
   it("finds a nearby curated POI for a map pin", () => {
     const near = nearestKarachiCityPlace(24.83452, 67.15597, 80);
     assert.ok(near);

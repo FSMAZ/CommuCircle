@@ -1,14 +1,20 @@
+import { JsonLd } from "@/components/seo/json-ld";
 import { AboutPage } from "@/features/marketing/about-page";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "About",
   description:
-    "About CommuCircle — Pakistan’s trusted daily commute sharing circle for workplaces and campuses. Why we built calmer, verified shared journeys.",
+    "Why CommuCircle exists: people on the same road, at the same time, sharing one car instead of four. Built in Pakistan, for Pakistani commutes.",
   path: "/about",
-  image: "/images/landing/morning-street.jpg",
+  image: "/images/landing/cc-about-karachi.jpg",
 });
 
 export default function Page() {
-  return <AboutPage />;
+  return (
+    <>
+      <JsonLd data={[breadcrumbLd("About", "/about")]} />
+      <AboutPage />
+    </>
+  );
 }

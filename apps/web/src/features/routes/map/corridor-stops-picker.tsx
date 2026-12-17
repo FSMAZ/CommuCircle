@@ -43,7 +43,7 @@ export function CorridorStopsPicker({
   const checkedCount = suggestions.filter((s) => checkedIds.has(s.id)).length;
 
   return (
-    <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] p-3">
+    <div className="rounded-[18px] bg-[var(--color-bg-elevated)] p-3 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div>
           <p className="text-[13px] font-semibold text-[var(--color-fg)]">
@@ -97,14 +97,14 @@ export function CorridorStopsPicker({
                         onChange={(e) =>
                           onChangeKind(s.id, e.target.value as StopKind)
                         }
-                        className="h-7 rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)] outline-none"
+                        className="h-7 rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 text-[10px] font-semibold tracking-wide text-[var(--color-fg-muted)] uppercase outline-none"
                         aria-label="Stop type"
                       >
                         <option value="pickup">Pickup</option>
                         <option value="dropoff">Drop-off</option>
                       </select>
                     ) : (
-                      <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
+                      <span className="rounded-full bg-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--color-fg-muted)] uppercase">
                         {s.kind === "pickup" ? "Pickup" : "Drop-off"}
                       </span>
                     )}

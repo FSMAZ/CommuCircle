@@ -44,7 +44,14 @@ const STEPS: StepId[] = [
   "summary",
 ];
 
-const VEHICLE_TYPES = ["Sedan", "Hatchback", "SUV", "Crossover", "Van", "Other"];
+const VEHICLE_TYPES = [
+  "Sedan",
+  "Hatchback",
+  "SUV",
+  "Crossover",
+  "Van",
+  "Other",
+];
 const COLORS = ["White", "Black", "Silver", "Grey", "Blue", "Red", "Other"];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -83,7 +90,8 @@ const META: Record<StepId, { title: string; subtitle?: string }> = {
   },
   summary: {
     title: "Ready to publish",
-    subtitle: "Your car profile looks solid. First shared ride is one tap away.",
+    subtitle:
+      "Your car profile looks solid. First shared ride is one tap away.",
   },
 };
 
@@ -221,7 +229,8 @@ function DriverSetupFlow() {
           <PrimaryContinue
             label="Continue"
             disabled={
-              !draft.defaultRoute?.from?.trim() || !draft.defaultRoute?.to?.trim()
+              !draft.defaultRoute?.from?.trim() ||
+              !draft.defaultRoute?.to?.trim()
             }
             onClick={() => {
               void persist({
@@ -274,21 +283,22 @@ function DriverSetupFlow() {
           transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col gap-3"
         >
-          {step === "vehicle_type" ? (
-            VEHICLE_TYPES.map((type) => (
-              <ChoiceCard
-                key={type}
-                selected={draft.vehicleType === type}
-                title={type}
-                onClick={() => {
-                  setDraft((d) => (d ? { ...d, vehicleType: type } : d));
-                  void persist({ vehicleType: type, step: "vehicle_type" }).then(
-                    goNext,
-                  );
-                }}
-              />
-            ))
-          ) : null}
+          {step === "vehicle_type"
+            ? VEHICLE_TYPES.map((type) => (
+                <ChoiceCard
+                  key={type}
+                  selected={draft.vehicleType === type}
+                  title={type}
+                  onClick={() => {
+                    setDraft((d) => (d ? { ...d, vehicleType: type } : d));
+                    void persist({
+                      vehicleType: type,
+                      step: "vehicle_type",
+                    }).then(goNext);
+                  }}
+                />
+              ))
+            : null}
 
           {step === "brand" ? (
             <div>
@@ -302,7 +312,8 @@ function DriverSetupFlow() {
                   setDraft((d) => (d ? { ...d, brand: e.target.value } : d))
                 }
                 onBlur={() => {
-                  if (draft.brand?.trim()) void persist({ brand: draft.brand.trim() });
+                  if (draft.brand?.trim())
+                    void persist({ brand: draft.brand.trim() });
                 }}
               />
             </div>
@@ -320,7 +331,8 @@ function DriverSetupFlow() {
                   setDraft((d) => (d ? { ...d, model: e.target.value } : d))
                 }
                 onBlur={() => {
-                  if (draft.model?.trim()) void persist({ model: draft.model.trim() });
+                  if (draft.model?.trim())
+                    void persist({ model: draft.model.trim() });
                 }}
               />
             </div>
@@ -358,9 +370,10 @@ function DriverSetupFlow() {
                       label="Continue"
                       disabled={!draft.color || draft.color === "Other"}
                       onClick={() =>
-                        void persist({ color: draft.color, step: "color" }).then(
-                          goNext,
-                        )
+                        void persist({
+                          color: draft.color,
+                          step: "color",
+                        }).then(goNext)
                       }
                     />
                   </div>
@@ -523,11 +536,19 @@ function DriverSetupFlow() {
           ) : null}
 
           {step === "summary" ? (
-            <div className="flex flex-col gap-3 rounded-[22px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-5">
+            <div className="flex flex-col gap-3 rounded-[22px] bg-[var(--color-bg-elevated)] p-5 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
               {[
-                ["Vehicle", `${draft.color ?? ""} ${draft.brand ?? ""} ${draft.model ?? ""}`.trim()],
+                [
+                  "Vehicle",
+                  `${draft.color ?? ""} ${draft.brand ?? ""} ${draft.model ?? ""}`.trim(),
+                ],
                 ["Type", draft.vehicleType ?? "Not set"],
-                ["Seats", draft.seatsAvailable ? String(draft.seatsAvailable) : "Not set"],
+                [
+                  "Seats",
+                  draft.seatsAvailable
+                    ? String(draft.seatsAvailable)
+                    : "Not set",
+                ],
                 [
                   "Registration",
                   draft.registrationNumber?.trim() || "Add later",

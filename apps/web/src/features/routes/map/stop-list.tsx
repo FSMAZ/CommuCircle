@@ -54,11 +54,11 @@ export function StopList({
         return (
           <div
             key={stop.clientId}
-            className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-4"
+            className="rounded-[18px] bg-[var(--color-bg-elevated)] p-4 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand)]">
+                <p className="text-[13px] font-semibold tracking-[0.08em] text-[var(--color-brand)] uppercase">
                   Stop {index + 1}
                 </p>
                 <p className="mt-1 truncate text-[14px] font-medium text-[var(--color-fg)]">
@@ -162,7 +162,7 @@ function AnchorCard({
 
   return (
     <div className="rounded-[18px] bg-[color-mix(in_srgb,var(--color-brand)_8%,transparent)] p-4">
-      <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand)]">
+      <p className="text-[13px] font-semibold tracking-[0.08em] text-[var(--color-brand)] uppercase">
         {title}
       </p>
       <p className="mt-1 text-[14px] font-medium text-[var(--color-fg)]">
@@ -216,6 +216,7 @@ function StopFields({
           min={100}
           max={800}
           step={50}
+          aria-label={`Pickup radius, ${place.radiusMeters} metres`}
           value={place.radiusMeters}
           onChange={(e) => onChange({ radiusMeters: Number(e.target.value) })}
           className="w-full accent-[var(--color-brand)]"
@@ -229,7 +230,7 @@ function StopFields({
           type="time"
           value={place.arrivalTime ?? ""}
           onChange={(e) => onChange({ arrivalTime: e.target.value || null })}
-          className="h-11 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3 text-[14px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]"
+          className="h-11 w-full rounded-[14px] bg-[var(--color-bg-elevated)] px-3 text-[14px] text-[var(--color-fg)] ring-1 ring-[var(--color-border)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]"
         />
       </div>
     </div>

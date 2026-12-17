@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { LayoutGrid, X } from "lucide-react";
 
 import type { DashboardTabDef } from "@/features/dashboard/dashboard-shell";
 
@@ -34,16 +34,22 @@ export function MobileDashboardMenu({
         role="dialog"
         aria-modal="true"
         aria-label="All sections"
-        className="fixed inset-x-0 bottom-0 z-[46] flex max-h-[min(78vh,560px)] flex-col rounded-t-[22px] border-t border-[color-mix(in_srgb,var(--color-fg)_10%,transparent)] bg-[var(--color-bg)] shadow-[0_-12px_40px_rgba(2,40,24,0.18)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-[46] flex max-h-[min(80vh,580px)] flex-col overflow-hidden rounded-t-[28px] bg-[var(--color-bg-elevated)] shadow-[0_-16px_50px_rgba(2,40,24,0.25)] lg:hidden"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
-        <div className="flex items-center justify-between border-b border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] px-4 py-3">
-          <p className="text-[15px] font-semibold">All sections</p>
+        <div
+          className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-[var(--color-border-strong)]"
+          aria-hidden
+        />
+        <div className="flex items-center justify-between px-5 pt-3 pb-2">
+          <p className="font-[family-name:var(--font-display)] text-[18px] font-bold text-[var(--cc-color-1)]">
+            Everything in CommuCircle
+          </p>
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="flex size-10 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)]"
+            className="flex size-10 items-center justify-center rounded-full bg-[var(--color-bg-muted)]"
           >
             <X className="size-5" />
           </button>
@@ -61,18 +67,27 @@ export function MobileDashboardMenu({
                     onClose();
                   }}
                   className={[
-                    "relative flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-[14px] px-2 py-3 text-center transition active:scale-[0.98]",
+                    "relative flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-[18px] px-2 py-3 text-center transition active:scale-[0.97]",
                     on
-                      ? "bg-[var(--color-brand)] text-[var(--color-on-brand)]"
-                      : "bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] text-[var(--color-fg)]",
+                      ? "bg-[var(--cc-color-1)] text-white"
+                      : "bg-[var(--color-bg-muted)] text-[var(--color-fg)]",
                   ].join(" ")}
                 >
-                  <Icon className="size-5 shrink-0" />
-                  <span className="line-clamp-2 text-[11px] font-semibold leading-tight">
+                  <span
+                    className={[
+                      "grid size-9 place-items-center rounded-full",
+                      on
+                        ? "bg-white/15 text-[var(--cc-color-2)]"
+                        : "bg-white text-[var(--cc-color-3)]",
+                    ].join(" ")}
+                  >
+                    <Icon className="size-[18px] shrink-0" />
+                  </span>
+                  <span className="line-clamp-2 text-[11px] leading-tight font-semibold">
                     {label}
                   </span>
                   {badge ? (
-                    <span className="absolute right-2 top-2 size-2 rounded-full bg-[var(--color-brand)] ring-2 ring-[var(--color-bg)]" />
+                    <span className="absolute top-2 right-2 size-2.5 rounded-full bg-[var(--cc-color-2)] ring-2 ring-[var(--color-bg-elevated)]" />
                   ) : null}
                 </button>
               );
@@ -96,19 +111,21 @@ export function MobileMoreNavButton({
       type="button"
       onClick={onClick}
       className={[
-        "relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-[12px] py-2 text-[10px] font-medium",
+        "relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[12px] py-1 text-[10px] font-medium md:min-h-[58px] md:text-[11px]",
         active
-          ? "text-[var(--color-brand)]"
+          ? "font-semibold text-[var(--cc-color-1)]"
           : "text-[var(--color-fg-muted)]",
       ].join(" ")}
     >
       <span
         className={[
-          "grid size-5 place-items-center rounded-md text-[13px] font-bold leading-none",
-          active ? "text-[var(--color-brand)]" : "",
+          "grid h-7 w-12 place-items-center rounded-full",
+          active
+            ? "bg-[color-mix(in_srgb,var(--cc-color-2)_30%,transparent)] text-[var(--cc-color-3)]"
+            : "",
         ].join(" ")}
       >
-        ···
+        <LayoutGrid className="size-5" />
       </span>
       More
     </button>

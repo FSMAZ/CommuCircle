@@ -47,14 +47,15 @@ export function RouteCaptainsPanel({
   const savedPref = defaultCompanyFilter(riderCompanyPref);
   const filterOptions = allowedCompanyFilters(riderCompanyPref);
 
-  const [activeFilter, setActiveFilter] = useState<CompanyPrefFilter>(savedPref);
+  const [activeFilter, setActiveFilter] =
+    useState<CompanyPrefFilter>(savedPref);
   const [interestById, setInterestById] = useState<
     Record<string, InterestState>
   >({});
   const [routing, setRouting] = useState(simulateRouting);
-  const [apiCaptains, setApiCaptains] = useState<
-    ReturnType<typeof mapDiscoveryToCaptainMatches> | null
-  >(null);
+  const [apiCaptains, setApiCaptains] = useState<ReturnType<
+    typeof mapDiscoveryToCaptainMatches
+  > | null>(null);
   const [searchError, setSearchError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -122,10 +123,10 @@ export function RouteCaptainsPanel({
   return (
     <div className="mx-auto flex w-full max-w-[520px] flex-col gap-4 pb-2">
       <header className="text-center sm:text-left">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand)]">
+        <p className="text-[11px] font-semibold tracking-[0.14em] text-[var(--color-brand)] uppercase">
           Your route
         </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.25rem] font-semibold leading-tight tracking-[-0.03em]">
+        <h2 className="mt-1 font-[family-name:var(--font-display)] text-[1.25rem] leading-tight font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
           Captains on your corridor
         </h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -143,7 +144,7 @@ export function RouteCaptainsPanel({
       </header>
 
       <div
-        className="grid grid-cols-3 gap-1 rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_5%,transparent)] p-1"
+        className="grid grid-cols-3 gap-1 rounded-[14px] bg-[var(--color-bg-elevated)] p-1 shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]"
         role="group"
         aria-label="Company preference filter"
       >
@@ -178,7 +179,7 @@ export function RouteCaptainsPanel({
           </p>
         </div>
       ) : !captains.length ? (
-        <div className="rounded-[16px] bg-[color-mix(in_srgb,var(--color-fg)_4%,transparent)] px-4 py-8 text-center">
+        <div className="rounded-[16px] bg-[var(--color-bg-elevated)] px-4 py-8 text-center shadow-[0_12px_30px_-26px_rgba(2,40,24,0.5)] ring-1 ring-[var(--color-border)]">
           <MapPin className="mx-auto size-8 text-[var(--color-fg-muted)]" />
           <p className="mt-3 text-[15px] font-semibold text-[var(--color-fg)]">
             No Captains available on this route yet

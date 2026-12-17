@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Briefcase, Globe2, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Globe2, Sparkles, Users } from "lucide-react";
 
-import { PageHero } from "@/components/marketing/page-hero";
+import { BannerFacts, PageBanner } from "@/components/marketing/page-banner";
 import { Reveal, RevealText } from "@/components/marketing/reveal";
 import { Section, SectionHeading } from "@/components/marketing/section";
+import { SectionScroller } from "@/components/marketing/section-scroller";
 import { SiteShell } from "@/components/marketing/site-shell";
 import { routes } from "@/constants/routes";
 import { jobMetaPills, listCareersJobs } from "@/features/careers/api";
@@ -16,23 +17,18 @@ import { ApiError } from "@/services/api/client";
 const WHY = [
   {
     icon: Globe2,
-    title: "Remote-friendly",
-    copy: "Collaborate from anywhere with clear goals and flexible rhythms.",
+    title: "Work from where you work best",
+    copy: "Clear goals and flexible hours, not time in a chair.",
   },
   {
     icon: Sparkles,
-    title: "Learn by building",
-    copy: "Grow through real product work, not busywork or theory alone.",
-  },
-  {
-    icon: Briefcase,
-    title: "Real technology products",
-    copy: "Ship features people use every day across mobility and community.",
+    title: "You ship, people use it",
+    copy: "What you build is in someone's commute the same month.",
   },
   {
     icon: Users,
-    title: "Collaborative culture",
-    copy: "Work with a focused team that values craft, curiosity, and kindness.",
+    title: "A small, kind team",
+    copy: "We care about craft and curiosity, and we're easy to work with.",
   },
 ] as const;
 
@@ -63,59 +59,32 @@ export function CareersPage() {
 
   return (
     <SiteShell>
-      <PageHero
-        brand="Careers"
-        title="Build Your Career With Us"
-        description="Join a growing technology-driven team building trusted daily commute experiences. Explore open roles and apply in a few clear steps."
-        imageSrc="/images/landing/cc-dawn-journey.jpg"
-        imageAlt="Dawn commute path representing career growth"
-        actions={
-          <a
-            href="#open-positions"
-            className="inline-flex min-h-12 items-center justify-center rounded-[14px] bg-[var(--color-brand)] px-6 text-[15px] font-semibold text-white transition hover:opacity-90"
-          >
-            Explore Open Positions
-          </a>
-        }
-      />
-
-      <Section className="bg-[var(--color-bg)]">
-        <RevealText>
-          <SectionHeading
-            eyebrow="Why join us"
-            title="Work that compounds your craft."
-            description="We look for people who care about clarity, ownership, and building products that feel human."
+      <SectionScroller />
+      <div data-snap-page>
+        <PageBanner
+          title="Careers"
+          lead="Help fix the daily commute for people who've put up with it for too long. Small team, real product, work you can see on the road."
+          image="/images/landing/cc-pg-careers.jpg"
+          imageAlt="Office buildings and a busy road in Karachi"
+          imageClassName="object-[50%_55%]"
+          curve="dip"
+        >
+          <BannerFacts
+            items={WHY.slice(0, 3).map((w) => ({
+              icon: w.icon,
+              title: w.title,
+              body: w.copy,
+            }))}
           />
-        </RevealText>
-        <div className="mt-[var(--space-10)] grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {WHY.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <Reveal key={item.title} delay={0.05 * index}>
-                <div className="h-full rounded-[20px] border border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-fg)_3%,transparent)] p-6">
-                  <Icon
-                    className="mb-4 size-5 text-[var(--color-brand)]"
-                    aria-hidden
-                  />
-                  <h3 className="font-[family-name:var(--font-display)] text-[20px] text-[var(--color-fg)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-fg-secondary)]">
-                    {item.copy}
-                  </p>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
-      </Section>
+        </PageBanner>
+      </div>
 
-      <Section id="open-positions" className="bg-[var(--color-bg-elevated)]">
+      <Section id="open-positions" className="bg-[var(--color-bg-muted)]">
         <RevealText>
           <SectionHeading
             eyebrow="Open positions"
-            title="Current openings."
-            description="When roles are live they show up here. Job details stay public — you only sign in when you apply."
+            title="Roles we're hiring for."
+            description="Every open role is listed here. You can read the details without an account; you only sign in when you apply."
           />
         </RevealText>
 
@@ -133,11 +102,11 @@ export function CareersPage() {
           ) : jobs.length === 0 ? (
             <div className="rounded-[20px] border border-dashed border-[color-mix(in_srgb,var(--color-fg)_16%,transparent)] px-6 py-12 text-center">
               <p className="text-[18px] font-semibold text-[var(--color-fg)]">
-                No jobs
+                Nothing open right now
               </p>
               <p className="mx-auto mt-2 max-w-md text-[14px] leading-relaxed text-[var(--color-fg-secondary)]">
-                There are no open positions right now. New roles will appear
-                here when we start hiring again.
+                We aren&apos;t hiring right now. New roles appear here first, so
+                check back, or tell us what you do at hello@commucircle.com.
               </p>
             </div>
           ) : (
@@ -146,7 +115,7 @@ export function CareersPage() {
                 <article className="rounded-[22px] border border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[var(--color-bg)] p-6 shadow-[0_18px_50px_-36px_rgba(20,18,16,0.45)] sm:p-7">
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand)]">
+                      <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--color-brand)] uppercase">
                         {job.department}
                       </p>
                       <h3 className="mt-2 font-[family-name:var(--font-display)] text-[26px] leading-tight text-[var(--color-fg)]">

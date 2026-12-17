@@ -22,7 +22,7 @@ const MODES: Array<{ id: ScheduleMode; label: string; hint: string }> = [
 ];
 
 const fieldClass =
-  "h-12 w-full rounded-[14px] bg-[color-mix(in_srgb,var(--color-fg)_6%,transparent)] px-3.5 text-[15px] text-[var(--color-fg)] outline-none focus:shadow-[0_0_0_1.5px_var(--color-brand)]";
+  "h-12 w-full rounded-[14px] bg-[var(--color-bg-elevated)] ring-1 ring-[var(--color-border)] px-3.5 text-[15px] text-[var(--color-fg)] outline-none focus:ring-2 focus:ring-[var(--cc-color-3)]";
 
 export function ScheduleEditor({
   mode,
@@ -98,7 +98,10 @@ export function ScheduleEditor({
         </p>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-[11px] text-[var(--color-fg-muted)]" htmlFor="sched-after">
+            <label
+              className="mb-1 block text-[11px] text-[var(--color-fg-muted)]"
+              htmlFor="sched-after"
+            >
               Leave after
             </label>
             <input
@@ -110,7 +113,10 @@ export function ScheduleEditor({
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] text-[var(--color-fg-muted)]" htmlFor="sched-before">
+            <label
+              className="mb-1 block text-[11px] text-[var(--color-fg-muted)]"
+              htmlFor="sched-before"
+            >
               Leave before
             </label>
             <input
