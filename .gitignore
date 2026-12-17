@@ -47,9 +47,12 @@ temp/
 *.mobileprovision
 *.orig.*
 
-# Uploaded media (local/dev only; production uses a volume)
+# Uploaded media (local/dev only; production uses a volume).
+# Do not ignore the upload API source under services/api/src/uploads.
 services/api/uploads/
 **/uploads/**
+!services/api/src/uploads/
+!services/api/src/uploads/**
 
 # Private career CVs (never commit; never serve statically)
 services/api/private/
