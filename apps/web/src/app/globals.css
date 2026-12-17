@@ -39,8 +39,16 @@
   }
 }
 
+/* Slow march along a dashed route line. */
+@keyframes cc-dash {
+  to {
+    stroke-dashoffset: -110;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [class*="cc-float"] {
+  [class*="cc-float"],
+  [class*="cc-dash"] {
     animation: none !important;
   }
 }
