@@ -61,6 +61,8 @@ services:
       JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
       CORS_ORIGINS: ${CORS_ORIGINS}
       COOKIE_SECURE: "true"
+      # "true" only if DNS is proxied through Cloudflare (orange cloud).
+      TRUST_CLOUDFLARE: ${TRUST_CLOUDFLARE:-false}
       COOKIE_DOMAIN: ${COOKIE_DOMAIN:-.commucircle.com}
       WEB_APP_URL: ${WEB_APP_URL:-https://commucircle.com}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}

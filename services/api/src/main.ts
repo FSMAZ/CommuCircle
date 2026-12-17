@@ -9,6 +9,7 @@ import { AppModule } from "./app.module";
 import { HttpExceptionFilter } from "./common/http-exception.filter";
 import { isCorsOriginAllowed } from "./common/cors-origin";
 import { assertProductionRuntime } from "./common/production-security";
+import { RejectPrototypeKeysPipe } from "./common/reject-prototype-keys.pipe";
 import { securityHeaders } from "./common/security-headers";
 import { createUploadGuard } from "./common/upload-file";
 import { PrismaService } from "./prisma/prisma.service";
@@ -43,6 +44,7 @@ async function bootstrap() {
     redirect: false,
   });
   app.useGlobalPipes(
+    new RejectPrototypeKeysPipe(),
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,

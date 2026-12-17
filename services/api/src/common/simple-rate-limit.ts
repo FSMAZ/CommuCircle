@@ -10,6 +10,11 @@ export function assertRateLimit(
   windowMs: number,
 ): { ok: true } | { ok: false; retryAfterSec: number } {
   const now = Date.now();
+  // Keep memory bounded when many keys (IPs, accounts) pile up under attack.
+  if (buckets.size > 20_000) {
+    for (const [k, b] of buckets) if (b.resetAt <= now) buckets.delete(k);
+    if (buckets.size > 50_000) buckets.clear();
+  }
   const cur = buckets.get(key);
   if (!cur || cur.resetAt <= now) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });

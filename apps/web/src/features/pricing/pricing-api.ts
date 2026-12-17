@@ -82,9 +82,22 @@ export function estimateFare(body: {
   driverLocation?: { lat: number; lng: number };
   tollsPkr?: number;
 }) {
+  // Callers often pass full places; the API only accepts bare coordinates.
+  const point = (p: { lat: number; lng: number }) => ({
+    lat: p.lat,
+    lng: p.lng,
+  });
   return apiRequest<FareEstimate>("/v1/me/pricing/estimate", {
     method: "POST",
-    body,
+    body: {
+      vehicleCode: body.vehicleCode,
+      origin: point(body.origin),
+      destination: point(body.destination),
+      ...(body.driverLocation
+        ? { driverLocation: point(body.driverLocation) }
+        : {}),
+      ...(body.tollsPkr !== undefined ? { tollsPkr: body.tollsPkr } : {}),
+    },
   });
 }
 

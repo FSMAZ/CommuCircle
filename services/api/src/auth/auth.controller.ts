@@ -20,6 +20,7 @@ import {
 } from "./auth.dto";
 import { AuthGuard } from "../common/auth.guard";
 import { CurrentUser, Public, type AuthUser } from "../common/auth.decorators";
+import { clientIp } from "../common/client-ip";
 import { enforceRateLimit } from "../common/simple-rate-limit";
 
 @Controller("v1/auth")
@@ -37,7 +38,7 @@ export class AuthController {
     enforceRateLimit(res, authKey(req, "register"), 8, 15 * 60_000);
     const result = await this.auth.register({
       ...body,
-      ip: req.ip,
+      ip: clientIp(req),
       userAgent: req.headers["user-agent"],
     });
     this.auth.setAuthCookies(res, {
@@ -63,9 +64,13 @@ export class AuthController {
       20,
       15 * 60_000,
     );
+    // Same account from many IPs (password spraying) and one IP trying many
+    // accounts (credential stuffing) are both capped.
+    enforceRateLimit(res, accountKey("login", body.email), 40, 15 * 60_000);
+    enforceRateLimit(res, authKey(req, "login-any"), 60, 15 * 60_000);
     const result = await this.auth.login({
       ...body,
-      ip: req.ip,
+      ip: clientIp(req),
       userAgent: req.headers["user-agent"],
     });
     this.auth.setAuthCookies(res, {
@@ -88,7 +93,7 @@ export class AuthController {
     enforceRateLimit(res, authKey(req, "google"), 20, 15 * 60_000);
     const result = await this.auth.googleSignIn({
       ...body,
-      ip: req.ip,
+      ip: clientIp(req),
       userAgent: req.headers["user-agent"],
     });
     this.auth.setAuthCookies(res, {
@@ -119,7 +124,7 @@ export class AuthController {
     }
     const result = await this.auth.refresh(
       refreshToken,
-      req.ip,
+      clientIp(req),
       req.headers["user-agent"],
     );
     this.auth.setAuthCookies(res, {
@@ -150,6 +155,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     enforceRateLimit(res, authKey(req, "forgot", body.email), 5, 15 * 60_000);
+    enforceRateLimit(res, accountKey("forgot", body.email), 10, 60 * 60_000);
     return this.auth.forgotPassword(body.email);
   }
 
@@ -162,12 +168,18 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     enforceRateLimit(res, authKey(req, "reset", body.email), 8, 15 * 60_000);
+    enforceRateLimit(res, accountKey("reset", body.email), 20, 60 * 60_000);
     await this.auth.resetPassword(body);
   }
 }
 
 function authKey(req: Request, action: string, email?: string): string {
-  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const ip = clientIp(req);
   const who = email?.trim().toLowerCase();
   return who ? `auth:${action}:${ip}:${who}` : `auth:${action}:${ip}`;
+}
+
+/** Rate-limit key for one account, whatever IP the request comes from. */
+function accountKey(action: string, email: string): string {
+  return `auth:${action}:acct:${String(email ?? "").trim().toLowerCase()}`;
 }

@@ -2,11 +2,14 @@ import {
   BadRequestException,
   Controller,
   Get,
+  HttpException,
+  HttpStatus,
   Query,
   ServiceUnavailableException,
 } from "@nestjs/common";
 
 import { CurrentUser, type AuthUser } from "../common/auth.decorators";
+import { assertRateLimit } from "../common/simple-rate-limit";
 import { MalirGeoService } from "../malir-geo/malir-geo.service";
 import { areaHitsToPlaceResults, mergeAreaAndProviderHits } from "../malir-geo/malir-geo-search";
 import { insideDatasetBbox } from "../malir-geo/malir-geo-rules";
@@ -46,9 +49,7 @@ import {
   streetNameNearPin,
 } from "./photon-search";
 
-const SEARCH_INTERVAL_MS = 350;
 const REVERSE_INTERVAL_MS = 1000;
-const lastSearchAt = new Map<string, number>();
 const lastReverseAt = new Map<string, number>();
 
 function parseCoord(raw: string | undefined): number | undefined {
@@ -204,15 +205,18 @@ export class GeoController {
     const nominatimViewbox = cityNominatimViewbox(cityId);
 
     const limit = Number.parseInt(limitRaw ?? "8", 10);
-    const now = Date.now();
-    const last = lastSearchAt.get(user.accountId) ?? 0;
-    if (now - last < SEARCH_INTERVAL_MS) {
-      throw new BadRequestException({
-        code: "RATE_LIMITED",
-        message: "Please wait a moment before searching again.",
-      });
+    // Burst-friendly limit: start and destination fields can search together,
+    // but a script hammering the geocoder is stopped.
+    const allowed = assertRateLimit(`geo-search:${user.accountId}`, 30, 15_000);
+    if (!allowed.ok) {
+      throw new HttpException(
+        {
+          code: "RATE_LIMITED",
+          message: "Please wait a moment before searching again.",
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
-    lastSearchAt.set(user.accountId, now);
 
     const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(limit, 1), 12) : 8;
     const numberedOnly = partsRaw === "numbered";

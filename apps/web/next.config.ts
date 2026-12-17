@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 import { networkInterfaces } from "os";
 
-const apiTarget =
-  process.env.API_PROXY_TARGET ?? "http://localhost:3001";
+const apiTarget = process.env.API_PROXY_TARGET ?? "http://localhost:3001";
 
 const mapsApiTarget =
   process.env.MAPS_API_PROXY_TARGET ?? "http://localhost:8000";
@@ -46,15 +45,50 @@ function getDevLanOrigins(): string[] {
 
 const isProd = process.env.NODE_ENV === "production";
 
+/**
+ * Content-Security-Policy. Scripts are limited to our own origin plus Google
+ * sign-in/analytics; nothing can frame the site, plugins are off, and forms
+ * and <base> can't be pointed elsewhere. Map tiles/styles come from several
+ * HTTPS hosts, so images and fetches allow https:.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  [
+    "script-src 'self' 'unsafe-inline'",
+    "https://accounts.google.com https://www.googletagmanager.com",
+    isProd ? "" : "'unsafe-eval'",
+  ]
+    .filter(Boolean)
+    .join(" "),
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https:",
+  isProd
+    ? "connect-src 'self' https: wss:"
+    : "connect-src 'self' https: wss: ws: http://localhost:* http://127.0.0.1:*",
+  "media-src 'self' blob: data: https:",
+  "worker-src 'self' blob:",
+  "child-src 'self' blob:",
+  "frame-src 'self' https://accounts.google.com https://www.google.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "manifest-src 'self'",
+  ...(isProd ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
 const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+  { key: "Cross-Origin-Resource-Policy", value: "same-site" },
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-DNS-Prefetch-Control", value: "off" },
   {
     key: "Permissions-Policy",
-    value:
-      "camera=(self), microphone=(self), geolocation=(self), payment=()",
+    value: "camera=(self), microphone=(self), geolocation=(self), payment=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   // Cloudflare already terminates TLS; HSTS tells browsers to stay on HTTPS.

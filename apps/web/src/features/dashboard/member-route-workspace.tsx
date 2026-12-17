@@ -3,6 +3,7 @@
 import { Button } from "@commucircle/ui";
 import dynamic from "next/dynamic";
 import { ArrowLeft, Check, Share2 } from "lucide-react";
+import { useSheetDrag } from "@/components/app/use-sheet-drag";
 import {
   createContext,
   useCallback,
@@ -1048,6 +1049,8 @@ export function MemberRouteBuilderOverlay({
     ? sharedRouteSummary(sharedRoute)
     : "CommuCircle route";
 
+  const sheet = useSheetDrag();
+
   useEffect(() => {
     setRouteKind(initialKind);
     // Kind comes from the My routes button; apply once when the overlay opens.
@@ -1057,6 +1060,7 @@ export function MemberRouteBuilderOverlay({
   return (
     <div className="pointer-events-none absolute inset-0 z-[40] flex items-end justify-center p-0 pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:items-start lg:justify-start lg:p-4 lg:pb-4">
       <div
+        ref={sheet.sheetRef}
         className={[
           "pointer-events-auto flex w-full flex-col overflow-hidden border border-[color-mix(in_srgb,var(--color-fg)_8%,transparent)] bg-[color-mix(in_srgb,var(--color-bg)_98%,transparent)] shadow-[0_-8px_40px_rgba(2,40,24,0.16)] backdrop-blur-xl lg:max-w-[360px] lg:rounded-[20px] lg:shadow-[0_20px_50px_rgba(2,40,24,0.14)]",
           "rounded-t-[22px] lg:rounded-[20px]",
@@ -1066,12 +1070,23 @@ export function MemberRouteBuilderOverlay({
         ].join(" ")}
         style={{
           paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
+          ...sheet.sheetStyle,
         }}
       >
+        {/* Grab bar: swipe down to see the map, swipe up to bring it back. */}
         <div
-          className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-[color-mix(in_srgb,var(--color-fg)_18%,transparent)] lg:hidden"
-          aria-hidden
-        />
+          {...sheet.handleProps}
+          className="flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center outline-none focus-visible:bg-[var(--color-bg-muted)] active:cursor-grabbing lg:hidden"
+        >
+          <span
+            className={[
+              "h-1.5 rounded-full transition-all duration-300",
+              sheet.collapsed
+                ? "w-14 bg-[var(--cc-color-3)]"
+                : "w-10 bg-[color-mix(in_srgb,var(--color-fg)_22%,transparent)]",
+            ].join(" ")}
+          />
+        </div>
         <div className="flex items-center gap-3 border-b border-[var(--color-border)] px-3 py-3">
           <button
             type="button"

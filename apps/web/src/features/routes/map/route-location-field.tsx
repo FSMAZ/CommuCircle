@@ -124,6 +124,7 @@ export function RouteLocationField({
     usePlaceLibrary();
 
   const debouncedQuery = useDebouncedValue(query, 400);
+  const selectedAddress = value?.address;
 
   useEffect(() => {
     setQuery(value?.address ?? "");
@@ -170,6 +171,9 @@ export function RouteLocationField({
       setRemoteBusy(false);
       return;
     }
+    // The field is just showing a place already picked: don't spend a search
+    // (and the rate limit) until the person opens or edits it.
+    if (!open && q === (selectedAddress ?? "").trim()) return;
 
     let cancelled = false;
     setRemoteBusy(true);
@@ -195,7 +199,7 @@ export function RouteLocationField({
     return () => {
       cancelled = true;
     };
-  }, [debouncedQuery, sharedCityId]);
+  }, [debouncedQuery, sharedCityId, open, selectedAddress]);
 
   const suggestions = useMemo(() => {
     const remote = sharedCityId

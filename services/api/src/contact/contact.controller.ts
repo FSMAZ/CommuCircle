@@ -10,6 +10,7 @@ import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from "class-valid
 import type { Request, Response } from "express";
 
 import { Public } from "../common/auth.decorators";
+import { clientIp } from "../common/client-ip";
 import { enforceRateLimit } from "../common/simple-rate-limit";
 import { MailService } from "../mail/mail.service";
 
@@ -52,12 +53,8 @@ export class ContactController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const ip =
-      (typeof req.headers["x-forwarded-for"] === "string"
-        ? req.headers["x-forwarded-for"].split(",")[0]?.trim()
-        : null) ||
-      req.ip ||
-      "unknown";
+    // Never trust a client-supplied X-Forwarded-For directly.
+    const ip = clientIp(req);
     enforceRateLimit(res, `contact:${ip}`, 5, 60 * 60 * 1000);
 
     // Silent success for honeypot traps — do not tip off bots.

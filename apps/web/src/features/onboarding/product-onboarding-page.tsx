@@ -569,7 +569,10 @@ function OnboardingFlow() {
       }
     >
       {error ? (
-        <p className="mb-3 text-[13px] text-[var(--color-danger)]" role="alert">
+        <p
+          className="mb-3 rounded-[12px] bg-[color-mix(in_srgb,var(--color-danger)_8%,transparent)] px-3 py-2.5 text-[13px] font-medium text-[var(--color-danger)]"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
