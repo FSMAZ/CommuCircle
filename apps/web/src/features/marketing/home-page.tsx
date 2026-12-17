@@ -287,11 +287,11 @@ function WaysToMove() {
           </p>
         </Reveal>
 
-        <div className="short:mt-7 mt-8 grid grid-cols-1 items-stretch gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="short:mt-7 mt-10 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[1.3fr_1fr_1fr]">
           <Reveal className="min-w-0">
             <Link
               href={routes.shareRide}
-              className="group relative flex h-full min-h-[24rem] flex-col justify-end overflow-hidden rounded-[1.75rem] max-sm:aspect-[4/5] max-sm:min-h-0 sm:max-xl:aspect-[16/10] sm:max-xl:min-h-0"
+              className="group relative block h-full overflow-hidden rounded-[2rem] rounded-tr-[7rem] max-sm:aspect-[4/5] lg:min-h-[min(54svh,27rem)]"
             >
               <MotionImage
                 src="/images/landing/cc-real-driving.jpg"
@@ -302,7 +302,7 @@ function WaysToMove() {
                 className="absolute inset-0"
               />
               <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,color-mix(in_srgb,var(--cc-color-1)_60%,transparent)_58%,color-mix(in_srgb,var(--cc-color-1)_95%,transparent)_100%)]" />
-              <div className="relative p-6 text-white md:p-7">
+              <div className="absolute inset-x-0 bottom-0 p-6 text-white md:p-7">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">
                   <Car className="size-3.5" />
                   If you drive
@@ -326,7 +326,7 @@ function WaysToMove() {
           <Reveal delay={0.08} className="min-w-0">
             <Link
               href={routes.walkingPartner}
-              className="group relative flex h-full min-h-[24rem] flex-col justify-end overflow-hidden rounded-[1.75rem] bg-[var(--cc-color-1)] p-6 text-white max-sm:aspect-[4/5] max-sm:min-h-0 sm:max-xl:aspect-[16/10] sm:max-xl:min-h-0 md:p-7"
+              className="group relative flex h-full flex-col justify-end overflow-hidden rounded-[2rem] rounded-bl-[7rem] bg-[var(--cc-color-1)] px-6 pt-6 pb-8 text-white max-sm:aspect-[4/5] md:px-7 md:pt-7 md:pb-10 lg:min-h-[min(54svh,27rem)]"
             >
               <MotionImage
                 src="/images/landing/cc-real-walk.jpg"
@@ -359,10 +359,10 @@ function WaysToMove() {
           </Reveal>
 
           {/* Hire a driver: a booking slip instead of a stock photo */}
-          <Reveal delay={0.16} className="min-w-0 md:col-span-2 xl:col-span-1">
+          <Reveal delay={0.16} className="min-w-0">
             <Link
               href={routes.hireDriver}
-              className="group relative flex h-full min-h-[24rem] flex-col justify-between overflow-hidden rounded-[1.75rem] border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--cc-color-2)_14%,var(--color-bg-elevated))] p-6 max-sm:aspect-[4/5] max-sm:min-h-0 sm:max-xl:min-h-[22rem] md:p-7"
+              className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[2rem] rounded-tl-[7rem] border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--cc-color-2)_14%,var(--color-bg-elevated))] p-6 max-sm:aspect-[4/5] md:p-7 lg:min-h-[min(54svh,27rem)]"
             >
               <Float className="ml-auto w-full max-w-[13.5rem]" distance={5}>
                 <div className="rotate-[2deg] rounded-2xl bg-[var(--color-bg-elevated)] p-4 shadow-[0_18px_40px_-20px_rgba(2,88,51,0.45)] ring-1 ring-[var(--color-border)] transition-transform duration-500 group-hover:rotate-0">
