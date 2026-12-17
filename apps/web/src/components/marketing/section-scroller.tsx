@@ -10,19 +10,21 @@ import { useEffect } from "react";
  *   visitor prefers reduced motion. Phones and tablets keep native scrolling.
  * - One wheel gesture moves one stop. The browser's own smooth scroll is off
  *   here so it cannot carry the page into a second section.
+ * - The glide starts immediately. After it lands, the next notch moves
+ *   again. Only a brief tail of the same gesture is ignored, so the wheel
+ *   does not sit dead.
  * - A section much taller than the screen eases inside itself, and stops at
  *   its own edge. The next gesture continues.
  */
-const DURATION = 720;
-/** Quiet time after a move finishes before another section can move. */
-const COOLDOWN = 520;
-/** Gap in the wheel stream that starts a new gesture. One gesture moves once. */
-const NEW_GESTURE_MS = 280;
+const DURATION = 640;
+/** Ignore only the small leftover deltas right after a glide. */
+const INERTIA_MS = 160;
 const KEYS_DOWN = new Set(["PageDown", "ArrowDown", " "]);
 const KEYS_UP = new Set(["PageUp", "ArrowUp"]);
 
-function easeInOutCubic(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/** Starts moving at once, then settles. Avoids the pause at the top of ease-in. */
+function easeOutCubic(t: number) {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 export function SectionScroller() {
@@ -33,10 +35,7 @@ export function SectionScroller() {
     const root = document.documentElement;
 
     let animating = false;
-    let lockUntil = 0;
-    let lastWheel = 0;
-    /** The current gesture has already moved a section. */
-    let gestureSpent = false;
+    let inertiaUntil = 0;
     let frame = 0;
     const previousScrollBehavior = root.style.scrollBehavior;
     root.style.scrollBehavior = "auto";
@@ -71,13 +70,13 @@ export function SectionScroller() {
       const t0 = performance.now();
       const step = (now: number) => {
         const t = Math.min(1, (now - t0) / DURATION);
-        window.scrollTo(0, start + distance * easeInOutCubic(t));
+        window.scrollTo(0, start + distance * easeOutCubic(t));
         if (t < 1) {
           frame = requestAnimationFrame(step);
         } else {
           root.style.scrollBehavior = prevBehavior;
           animating = false;
-          lockUntil = performance.now() + COOLDOWN;
+          inertiaUntil = performance.now() + INERTIA_MS;
         }
       };
       frame = requestAnimationFrame(step);
@@ -98,8 +97,8 @@ export function SectionScroller() {
       const current = list[idx];
 
       // A section only a little taller than the screen still counts as one stop.
-      // Anything taller moves inside itself, and never past its own edge.
-      if (current.height > vh + 96) {
+      // Anything much taller moves inside itself, and never past its own edge.
+      if (current.height > vh * 1.45) {
         const limit =
           direction === 1 ? current.top + current.height - vh : current.top;
         const atEdge =
@@ -136,14 +135,12 @@ export function SectionScroller() {
         return;
 
       event.preventDefault();
-      const now = performance.now();
-      const delta = Math.abs(event.deltaY);
-      const gap = now - lastWheel;
-      lastWheel = now;
-      if (delta < 1 || animating || now < lockUntil) return;
-      // The tail of the same notch must not advance a second section.
-      if (gestureSpent && gap <= NEW_GESTURE_MS) return;
-      if (move(event.deltaY > 0 ? 1 : -1)) gestureSpent = true;
+      const delta = event.deltaY;
+      // While the page is gliding, and for a short moment after it lands,
+      // ignore the rest of the same gesture. The next notch moves straight away.
+      if (Math.abs(delta) < 1 || animating || performance.now() < inertiaUntil)
+        return;
+      move(delta > 0 ? 1 : -1);
     }
 
     function onKey(event: KeyboardEvent) {
