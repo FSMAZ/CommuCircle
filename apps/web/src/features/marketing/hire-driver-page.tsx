@@ -21,6 +21,10 @@ import {
   ClosingBand,
   SideNote,
 } from "@/components/marketing/blocks";
+import {
+  ComingSoonCard,
+  ComingSoonTag,
+} from "@/components/marketing/coming-soon";
 import { Float, MotionImage } from "@/components/marketing/motion-image";
 import { PageBanner } from "@/components/marketing/page-banner";
 import { Reveal } from "@/components/marketing/reveal";
@@ -33,10 +37,12 @@ import {
 } from "@/components/marketing/screen";
 import { SectionScroller } from "@/components/marketing/section-scroller";
 import { SiteShell } from "@/components/marketing/site-shell";
+import { isComingSoon } from "@/constants/coming-soon";
 import { appTab, routes } from "@/constants/routes";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const DRAFT_KEY = "cc-hire-driver-draft";
+const soon = isComingSoon("need-driver");
 
 function RequestForm() {
   const router = useRouter();
@@ -346,24 +352,45 @@ export function HireDriverPage() {
       <SectionScroller />
       <div data-snap-page>
         <PageBanner
-          eyebrow="Early access"
+          eyebrow={soon ? <ComingSoonTag /> : "Early access"}
           title="Hire a driver"
           lead="Your car, someone else at the wheel. A regular, checked driver for your daily office run."
           image="/images/landing/cc-pg-hire.jpg"
           imageAlt="A driver in a dark suit standing at the open door of a black car"
           imageClassName="object-[55%_55%]"
           curve="wave"
-          note="Early access: we're adding drivers area by area. Post your request now and we'll get in touch when there's a good fit."
+          roomy={soon}
+          note={
+            soon
+              ? undefined
+              : "Early access: we're adding drivers area by area. Post your request now and we'll get in touch when there's a good fit."
+          }
         >
-          <RequestForm />
+          {soon ? (
+            <ComingSoonCard
+              title="Hire a driver isn't open yet"
+              body="We're still working on it. Below is how it will work."
+            />
+          ) : (
+            <RequestForm />
+          )}
         </PageBanner>
         <TheHour />
         <YourTerms />
         <Requirements />
         <ClosingBand
-          eyebrow="Start with your shift"
-          title="Tell us your route and your hours. We'll do the looking."
-          body="It's free to post a request. You only commit once you've met the driver and agreed the terms."
+          comingSoon={soon}
+          eyebrow={soon ? "Coming soon" : "Start with your shift"}
+          title={
+            soon
+              ? "A driver for your own car, soon."
+              : "Tell us your route and your hours. We'll do the looking."
+          }
+          body={
+            soon
+              ? "You'll be able to post your car, your route and your hours here once it opens."
+              : "It's free to post a request. You only commit once you've met the driver and agreed the terms."
+          }
           primary={{ href: appTab("need-driver"), label: "Post a request" }}
           secondary={{
             href: routes.shareRide,

@@ -19,6 +19,8 @@ export type FeatureLandingContent = {
   badge: { icon: LucideIcon; title: string; text: string };
   steps: { icon: LucideIcon; title: string; text: string }[];
   cta: string;
+  /** The tool isn't open yet: this page always shows and never leads into it. */
+  comingSoon?: boolean;
   /** One honest line under the buttons. */
   footnote?: string;
 };
@@ -175,6 +177,14 @@ export function FeatureLanding({
           </span>
           {content.eyebrow}
         </motion.p>
+        {content.comingSoon ? (
+          <motion.span
+            {...rise(0.08)}
+            className="ml-2 inline-flex h-8 items-center rounded-full bg-[#fdf0d2] px-3 align-top text-[12px] font-semibold text-[#8a5a00]"
+          >
+            Coming soon
+          </motion.span>
+        ) : null}
 
         <motion.h1
           {...rise(0.12)}
@@ -211,9 +221,11 @@ export function FeatureLanding({
               >
                 <span className="relative grid size-10 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_srgb,var(--cc-color-2)_22%,transparent)] text-[var(--cc-color-3)] transition-transform group-hover:scale-110 group-hover:-rotate-6">
                   <StepIcon className="size-[18px]" />
-                  <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-[var(--cc-color-1)] text-[10px] font-bold text-white">
-                    {i + 1}
-                  </span>
+                  {content.comingSoon ? null : (
+                    <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-[var(--cc-color-1)] text-[10px] font-bold text-white">
+                      {i + 1}
+                    </span>
+                  )}
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[14px] font-semibold text-[var(--cc-color-1)]">

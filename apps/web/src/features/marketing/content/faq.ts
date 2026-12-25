@@ -121,11 +121,11 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "What is a walking partner?",
-        a: "It pairs you with someone walking the same stretch at the same time, such as from the bus stop to the office gate, in the morning, on the way home, or both. You set where you start, the time, how far you are happy to walk and your pace.",
+        a: "It's coming soon. It will pair you with someone walking the same stretch at the same time, such as from the bus stop to the office gate, in the morning, on the way home, or both. You'll set where you start, the time, how far you are happy to walk and your pace.",
       },
       {
         q: "Can I hire a driver through CommuCircle?",
-        a: "Hire a driver is in early access. Car owners can post what they need, such as route, shift, pay and licence requirements, and we get in touch as suitable, checked drivers join in their area. The working arrangement is between the owner and the driver.",
+        a: "Not yet, it's coming soon. Car owners will be able to post what they need, such as route, shift, pay and licence requirements. The working arrangement will be between the owner and the driver.",
       },
       {
         q: "What information do you ask for?",

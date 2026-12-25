@@ -33,6 +33,8 @@ export type DashboardTabDef = {
   /** Shorter label under bottom nav icon. */
   mobileNavLabel?: string;
   badge?: number;
+  /** Not open yet: marked "Soon" in the menus. */
+  soon?: boolean;
 };
 
 type DashboardShellProps = {
@@ -92,7 +94,8 @@ export function DashboardShell({
   const introContent = landingContent ? undefined : intros?.[activeTab];
   const intro = useScreenIntro(introContent ? activeTab : null);
   const openHelp = landingContent ? landing.reopen : intro.open;
-  const onLanding = Boolean(landingContent) && landing.visible;
+  const comingSoon = landingContent?.comingSoon === true;
+  const onLanding = Boolean(landingContent) && (comingSoon || landing.visible);
   const initial = (userLabel.trim()[0] ?? "C").toUpperCase();
 
   const moreActive = useMemo(
@@ -158,7 +161,7 @@ export function DashboardShell({
           aria-label="Dashboard"
           className="relative flex flex-1 [scrollbar-width:none] flex-col gap-0.5 overflow-y-auto px-3 pb-3 [&::-webkit-scrollbar]:hidden"
         >
-          {tabs.map(({ id, label, icon: Icon, badge }) => {
+          {tabs.map(({ id, label, icon: Icon, badge, soon }) => {
             const on = activeTab === id;
             return (
               <button
@@ -190,6 +193,18 @@ export function DashboardShell({
                 {badge ? (
                   <span className="relative min-w-5 rounded-full bg-[var(--cc-color-2)] px-1.5 text-center text-[10.5px] leading-5 font-bold text-[var(--cc-color-1)]">
                     {badge}
+                  </span>
+                ) : null}
+                {soon ? (
+                  <span
+                    className={[
+                      "relative -mr-1.5 -ml-2 rounded-full px-1.5 text-[10.5px] leading-5 font-semibold",
+                      on
+                        ? "bg-[#fdf0d2] text-[#8a5a00]"
+                        : "bg-white/12 text-white/80",
+                    ].join(" ")}
+                  >
+                    Soon
                   </span>
                 ) : null}
               </button>
@@ -302,7 +317,7 @@ export function DashboardShell({
             <FeatureLanding
               key={activeTab}
               content={landingContent}
-              onEnter={landing.enter}
+              onEnter={comingSoon ? () => onTabChange("find") : landing.enter}
               onBack={
                 activeTab === "home" ? undefined : () => onTabChange("home")
               }

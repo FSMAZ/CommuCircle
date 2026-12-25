@@ -33,6 +33,7 @@ import {
 } from "react";
 
 import { signInReturningHere } from "@/features/auth/session";
+import { isComingSoon } from "@/constants/coming-soon";
 import { routes } from "@/constants/routes";
 import { getMe, refreshSession } from "@/features/auth/api";
 import {
@@ -151,7 +152,9 @@ const TABS: DashboardTabDef[] = [
 
 const HIDDEN_TABS = new Set<MemberTabId>(["wallet", "reviews", "leaderboard"]);
 
-const VISIBLE_TABS = TABS.filter((t) => !HIDDEN_TABS.has(t.id as MemberTabId));
+const VISIBLE_TABS = TABS.filter(
+  (t) => !HIDDEN_TABS.has(t.id as MemberTabId),
+).map((t) => (isComingSoon(t.id) ? { ...t, soon: true } : t));
 
 const MAP_TABS = new Set<MemberTabId>(["home", "find", "route", "schedule"]);
 const SPLIT_MAP_TABS = new Set<MemberTabId>(["walking", "need-driver"]);
@@ -749,7 +752,7 @@ function HomeTab({
                 {q.label}
               </span>
               <span className="mt-0.5 block text-[11px] leading-tight text-[var(--color-fg-muted)]">
-                {q.note}
+                {isComingSoon(q.id) ? "Coming soon" : q.note}
               </span>
             </span>
           </motion.button>

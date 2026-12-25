@@ -34,6 +34,7 @@ export function PageBanner({
   curve = "dip",
   children,
   note,
+  roomy = false,
 }: {
   title: ReactNode;
   lead: ReactNode;
@@ -46,6 +47,8 @@ export function PageBanner({
   /** The card that sits on the curve. */
   children?: ReactNode;
   note?: ReactNode;
+  /** More room above the photo on phones, for a label over the title. */
+  roomy?: boolean;
 }) {
   const reduce = useReducedMotion();
   const d = curves[curve];
@@ -59,10 +62,14 @@ export function PageBanner({
         className={cn(
           "relative isolate flex-1 lg:flex lg:min-h-0 lg:flex-col lg:justify-center",
           children ? "min-h-[37rem] md:min-h-[36rem]" : "min-h-[32rem]",
+          roomy && "min-h-[41rem]",
         )}
       >
         <motion.div
-          className="absolute inset-x-0 top-[15.5rem] bottom-0 -z-10 overflow-hidden md:top-[17rem] lg:top-0 lg:left-auto lg:w-[70%]"
+          className={cn(
+            "absolute inset-x-0 bottom-0 -z-10 overflow-hidden md:top-[17rem] lg:top-0 lg:left-auto lg:w-[70%]",
+            roomy ? "top-[17rem]" : "top-[15.5rem]",
+          )}
           initial={reduce ? false : { opacity: 0, scale: 1.06 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.4, ease }}

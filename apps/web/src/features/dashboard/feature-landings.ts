@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import type { FeatureLandingContent } from "@/components/app/feature-landing";
+import { isComingSoon } from "@/constants/coming-soon";
 
 /**
  * The page each dashboard tool opens on the first time. Tabs listed here show
@@ -181,3 +182,71 @@ export const memberFeatureLandings: Record<string, FeatureLandingContent> = {
     cta: "Build my route",
   },
 };
+
+/** Shown in place of the tools that are switched off in constants/coming-soon. */
+const comingSoonLandings: Record<string, FeatureLandingContent> = {
+  "need-driver": {
+    ...memberFeatureLandings["need-driver"]!,
+    comingSoon: true,
+    title: "A driver for your own car.",
+    body: "Have a car but would rather not drive it yourself? Soon you'll be able to look for a driver here.",
+    badge: {
+      icon: Handshake,
+      title: "Not open yet",
+      text: "We're still working on this one.",
+    },
+    steps: [
+      {
+        icon: Car,
+        title: "For your own car",
+        text: "Your car, your usual route, someone else at the wheel.",
+      },
+      {
+        icon: Clock3,
+        title: "Your hours",
+        text: "Set the days and timings that suit your work.",
+      },
+      {
+        icon: IdCard,
+        title: "Licence and experience",
+        text: "Say what licence and how many years you're looking for.",
+      },
+    ],
+    cta: "Find a ride instead",
+    footnote: "It will open here. There's nothing to fill in for now.",
+  },
+  walking: {
+    ...memberFeatureLandings.walking!,
+    comingSoon: true,
+    title: "Someone to walk with.",
+    body: "The walk to your pickup is nicer with company. Soon you'll be able to find someone going the same way.",
+    badge: {
+      icon: Footprints,
+      title: "Not open yet",
+      text: "We're still working on this one.",
+    },
+    steps: [
+      {
+        icon: MapPin,
+        title: "Same pickup point",
+        text: "Meet someone who walks to the stop you use.",
+      },
+      {
+        icon: Clock3,
+        title: "Same time",
+        text: "Morning, evening, or both ways.",
+      },
+      {
+        icon: Users,
+        title: "Company you're comfortable with",
+        text: "You'll choose who you'd like to walk with.",
+      },
+    ],
+    cta: "Find a ride instead",
+    footnote: "It will open here. There's nothing to fill in for now.",
+  },
+};
+
+for (const [id, content] of Object.entries(comingSoonLandings)) {
+  if (isComingSoon(id)) memberFeatureLandings[id] = content;
+}

@@ -86,12 +86,12 @@ export const sitePages = {
   walkingPartner: {
     href: routes.walkingPartner,
     label: "Walking partner",
-    note: "Company for the walk to the stop",
+    note: "Coming soon",
   },
   hireDriver: {
     href: routes.hireDriver,
     label: "Hire a driver",
-    note: "Your car, someone else at the wheel",
+    note: "Coming soon",
   },
   howItWorks: {
     href: routes.howItWorks,

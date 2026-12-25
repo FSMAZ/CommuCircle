@@ -30,6 +30,7 @@ import {
   Wrap,
 } from "@/components/marketing/screen";
 import { SiteShell } from "@/components/marketing/site-shell";
+import { isComingSoon } from "@/constants/coming-soon";
 import { routes } from "@/constants/routes";
 import { homeCopy } from "@/features/marketing/content/home";
 import { siteConfig } from "@/config/site";
@@ -351,7 +352,9 @@ function WaysToMove() {
                   safer after dark, with someone from your area beside you.
                 </p>
                 <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[var(--cc-color-1)] transition group-hover:bg-[color-mix(in_srgb,var(--cc-color-2)_25%,white)]">
-                  Walk with someone
+                  {isComingSoon("walking")
+                    ? "Coming soon"
+                    : "Walk with someone"}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
@@ -398,7 +401,9 @@ function WaysToMove() {
                   area for the office run and get that hour back.
                 </p>
                 <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--cc-color-3)] px-5 py-2.5 text-sm font-semibold text-white transition group-hover:bg-[var(--cc-color-1)]">
-                  Find a driver
+                  {isComingSoon("need-driver")
+                    ? "Coming soon"
+                    : "Find a driver"}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>

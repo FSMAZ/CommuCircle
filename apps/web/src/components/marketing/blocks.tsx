@@ -4,6 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ComingSoonButton } from "@/components/marketing/coming-soon";
 import { Reveal } from "@/components/marketing/reveal";
 import { Eyebrow, Heading, Screen, Wrap } from "@/components/marketing/screen";
 
@@ -48,6 +49,7 @@ export function ClosingBand({
   body,
   primary,
   secondary,
+  comingSoon = false,
 }: {
   id?: string;
   eyebrow: string;
@@ -55,6 +57,8 @@ export function ClosingBand({
   body: ReactNode;
   primary: { href: string; label: string };
   secondary?: { href: string; label: string };
+  /** The service isn't open yet, so the main button says so. */
+  comingSoon?: boolean;
 }) {
   return (
     <Screen id={id} className="bg-[var(--cc-color-1)]">
@@ -86,13 +90,17 @@ export function ClosingBand({
             {body}
           </p>
           <div className="short:mt-7 mt-9 flex flex-wrap justify-center gap-3">
-            <Link
-              href={primary.href}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[var(--cc-color-1)] transition-colors hover:bg-[var(--cc-color-2)]"
-            >
-              {primary.label}
-              <ArrowRight className="size-4" />
-            </Link>
+            {comingSoon ? (
+              <ComingSoonButton light />
+            ) : (
+              <Link
+                href={primary.href}
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[var(--cc-color-1)] transition-colors hover:bg-[var(--cc-color-2)]"
+              >
+                {primary.label}
+                <ArrowRight className="size-4" />
+              </Link>
+            )}
             {secondary ? (
               <Link
                 href={secondary.href}

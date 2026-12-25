@@ -56,7 +56,7 @@ export function MobileDashboardMenu({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {tabs.map(({ id, label, icon: Icon, badge }) => {
+            {tabs.map(({ id, label, icon: Icon, badge, soon }) => {
               const on = activeTab === id;
               return (
                 <button
@@ -88,6 +88,11 @@ export function MobileDashboardMenu({
                   </span>
                   {badge ? (
                     <span className="absolute top-2 right-2 size-2.5 rounded-full bg-[var(--cc-color-2)] ring-2 ring-[var(--color-bg-elevated)]" />
+                  ) : null}
+                  {soon ? (
+                    <span className="absolute top-1.5 right-1.5 rounded-full bg-[#fdf0d2] px-1.5 text-[10px] leading-[18px] font-semibold text-[#8a5a00]">
+                      Soon
+                    </span>
                   ) : null}
                 </button>
               );

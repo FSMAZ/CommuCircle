@@ -17,6 +17,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import {
+  ComingSoonButton,
+  ComingSoonCard,
+  ComingSoonTag,
+} from "@/components/marketing/coming-soon";
 import { Float, MotionImage } from "@/components/marketing/motion-image";
 import { Reveal } from "@/components/marketing/reveal";
 import {
@@ -28,6 +33,7 @@ import {
 } from "@/components/marketing/screen";
 import { SectionScroller } from "@/components/marketing/section-scroller";
 import { SiteShell } from "@/components/marketing/site-shell";
+import { isComingSoon } from "@/constants/coming-soon";
 import { appTab, routes } from "@/constants/routes";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +41,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 /** Kept in this tab only, so sign-up can pick up where the visitor left off. */
 const DRAFT_KEY = "cc-walking-partner-draft";
+const soon = isComingSoon("walking");
 
 /* ---------- 1. Banner with the walk card ---------- */
 
@@ -142,9 +149,17 @@ function Banner() {
       data-snap-section
       className="relative flex flex-col overflow-hidden bg-[var(--color-bg)] lg:min-h-svh"
     >
-      <div className="relative isolate min-h-[37rem] flex-1 md:min-h-[36rem] lg:flex lg:min-h-0 lg:flex-col lg:justify-center">
+      <div
+        className={cn(
+          "relative isolate flex-1 md:min-h-[36rem] lg:flex lg:min-h-0 lg:flex-col lg:justify-center",
+          soon ? "min-h-[41rem]" : "min-h-[37rem]",
+        )}
+      >
         <motion.div
-          className="absolute inset-x-0 top-[15.5rem] bottom-0 -z-10 overflow-hidden md:top-[17rem] lg:top-0 lg:left-auto lg:w-[70%]"
+          className={cn(
+            "absolute inset-x-0 bottom-0 -z-10 overflow-hidden md:top-[17rem] lg:top-0 lg:left-auto lg:w-[70%]",
+            soon ? "top-[17rem]" : "top-[15.5rem]",
+          )}
           initial={reduce ? false : { opacity: 0, scale: 1.06 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.4, ease }}
@@ -170,6 +185,11 @@ function Banner() {
             transition={{ duration: 0.8, delay: 0.15, ease }}
             className="max-w-md md:max-w-xl lg:max-w-md"
           >
+            {soon ? (
+              <div className="mb-3">
+                <ComingSoonTag />
+              </div>
+            ) : null}
             <h1 className="short:text-[2.75rem] font-[family-name:var(--font-display)] text-[clamp(2.4rem,5vw,3.6rem)] leading-[1.04] font-extrabold tracking-[-0.03em] text-[var(--cc-color-1)]">
               Walking partner
             </h1>
@@ -216,11 +236,20 @@ function Banner() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.5, ease }}
           >
-            <WalkCard />
-            <p className="mt-3 px-2 text-[13px] text-[var(--color-fg-muted)]">
-              Free, and separate from rides. You don&apos;t need a car or a seat
-              to use it.
-            </p>
+            {soon ? (
+              <ComingSoonCard
+                title="Walking partner isn't open yet"
+                body="We're still working on it. Below is how it will work."
+              />
+            ) : (
+              <>
+                <WalkCard />
+                <p className="mt-3 px-2 text-[13px] text-[var(--color-fg-muted)]">
+                  Free, and separate from rides. You don&apos;t need a car or a
+                  seat to use it.
+                </p>
+              </>
+            )}
           </motion.div>
         </Wrap>
       </div>
@@ -486,19 +515,27 @@ function Closing() {
       </svg>
       <Wrap className="relative text-center">
         <Reveal className="mx-auto max-w-2xl">
-          <Eyebrow light>Start tomorrow morning</Eyebrow>
+          <Eyebrow light>
+            {soon ? "Coming soon" : "Start tomorrow morning"}
+          </Eyebrow>
           <Heading light>Someone walks your lane at 7:40 too.</Heading>
           <p className="mx-auto mt-5 max-w-lg text-[17px] leading-relaxed text-white/75">
-            Add your walk once. You&apos;ll see who else is on it.
+            {soon
+              ? "You'll be able to add your walk here once it opens."
+              : "Add your walk once. You'll see who else is on it."}
           </p>
           <div className="short:mt-7 mt-9 flex flex-wrap justify-center gap-3">
-            <Link
-              href={appTab("walking")}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[var(--cc-color-1)] transition-colors hover:bg-[var(--cc-color-2)]"
-            >
-              Find a walking partner
-              <ArrowRight className="size-4" />
-            </Link>
+            {soon ? (
+              <ComingSoonButton light />
+            ) : (
+              <Link
+                href={appTab("walking")}
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-[var(--cc-color-1)] transition-colors hover:bg-[var(--cc-color-2)]"
+              >
+                Find a walking partner
+                <ArrowRight className="size-4" />
+              </Link>
+            )}
             <Link
               href={routes.findRide}
               className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-white/10"
