@@ -24,6 +24,7 @@ const pages: [string, number, "daily" | "weekly" | "monthly" | "yearly"][] = [
   [routes.guidelines, 0.4, "yearly"],
   [routes.privacy, 0.3, "yearly"],
   [routes.terms, 0.3, "yearly"],
+  [routes.deleteAccount, 0.3, "yearly"],
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

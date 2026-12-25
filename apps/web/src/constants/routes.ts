@@ -21,6 +21,7 @@ export const routes = {
   careerJob: (slug: string) => `/careers/${slug}` as const,
   careerApply: (slug: string) => `/careers/${slug}/apply` as const,
   privacy: "/privacy",
+  deleteAccount: "/delete-account",
   terms: "/terms",
   guidelines: "/community-guidelines",
   signIn: "/sign-in",
@@ -132,6 +133,7 @@ export const sitePages = {
   universities: { href: routes.universities, label: "For universities" },
   privacy: { href: routes.privacy, label: "Privacy" },
   terms: { href: routes.terms, label: "Terms" },
+  deleteAccount: { href: routes.deleteAccount, label: "Delete account" },
   guidelines: { href: routes.guidelines, label: "Community guidelines" },
 } as const;
 
@@ -192,6 +194,7 @@ export const footerColumns = [
       sitePages.guidelines,
       sitePages.privacy,
       sitePages.terms,
+      sitePages.deleteAccount,
     ],
   },
   {
